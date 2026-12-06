@@ -18,10 +18,15 @@ import type {
 } from './types/bayanset';
 import {
   clearAllLocalData,
+  loadCustomPresets,
   loadProgress,
   loadQuizHistory,
+  loadTheme,
+  saveCustomPresets,
   saveProgress,
   saveQuizAttempt,
+  saveTheme,
+  type ThemeMode,
 } from './utils/storage';
 
 const VALID_PAGES: AppPage[] = ['beranda', 'materi', 'simulator', 'kuis', 'hasil-kuis', 'tentang'];
@@ -35,7 +40,9 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>(getInitialPage);
   const [progress, setProgress] = useState<BayanSetProgress>(loadProgress);
   const [quizHistory, setQuizHistory] = useState<QuizAttempt[]>(loadQuizHistory);
+  const [customPresets, setCustomPresets] = useState<SimulatorPreset[]>(loadCustomPresets);
   const [simulatorConfig, setSimulatorConfig] = useState<SimulatorConfig>(DEFAULT_SIMULATOR_CONFIG);
+  const [theme, setTheme] = useState<ThemeMode>(loadTheme);
 
   // Active Quiz Session State
   const [quizAnswers, setQuizAnswers] = useState<Record<number, QuizAnswerState>>({});
@@ -44,6 +51,13 @@ export default function App() {
     const history = loadQuizHistory();
     return history[0] ?? null;
   });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.dataset.theme = theme;
+    saveTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -97,22 +111,29 @@ export default function App() {
     saveProgress(next);
   };
 
-  const handleLaunchPreset = (presetId: SimulatorPreset['id']) => {
-    const preset = SIMULATOR_PRESETS.find((p) => p.id === presetId);
+  const handleLaunchPreset = (presetId: string) => {
+    const preset = [...SIMULATOR_PRESETS, ...customPresets].find((p) => p.id === presetId);
     if (preset) {
       setSimulatorConfig({
+        setCount: preset.setCount,
         mode: preset.mode,
         semestaMode: preset.semestaMode,
-        op: preset.op,
+        op: null,
         setA: [...preset.setA],
         setB: [...preset.setB],
+        setC: preset.setC ? [...preset.setC] : [],
         setS: [...preset.setS],
         labelA: preset.labelA,
         labelB: preset.labelB,
+        labelC: preset.labelC ?? 'C (Himpunan C)',
         cardNs: preset.cardNs,
         cardNa: preset.cardNa,
         cardNb: preset.cardNb,
+        cardNc: preset.cardNc ?? 0,
         cardNab: preset.cardNab,
+        cardNac: preset.cardNac ?? 0,
+        cardNbc: preset.cardNbc ?? 0,
+        cardNabc: preset.cardNabc ?? 0,
         activePresetId: preset.id,
       });
     }
@@ -123,11 +144,28 @@ export default function App() {
     setSimulatorConfig((prev) => ({
       ...prev,
       ...partial,
+      setCount: partial.setCount ?? 2,
       setA: partial.setA ? [...partial.setA] : prev.setA,
       setB: partial.setB ? [...partial.setB] : prev.setB,
+      setC: partial.setC ? [...partial.setC] : prev.setC,
       setS: partial.setS ? [...partial.setS] : prev.setS,
     }));
     navigateTo('simulator');
+  };
+
+  const handleAddCustomPreset = (preset: SimulatorPreset) => {
+    const updated = [...customPresets, preset];
+    setCustomPresets(updated);
+    saveCustomPresets(updated);
+  };
+
+  const handleDeleteCustomPreset = (presetId: string) => {
+    const updated = customPresets.filter((p) => p.id !== presetId);
+    setCustomPresets(updated);
+    saveCustomPresets(updated);
+    if (simulatorConfig.activePresetId === presetId) {
+      setSimulatorConfig((prev) => ({ ...prev, activePresetId: null }));
+    }
   };
 
   const handleSelectQuizOption = (questionId: number, optionIdx: number) => {
@@ -170,12 +208,18 @@ export default function App() {
     clearAllLocalData();
     setProgress({ completedSubmateriIds: [], lastVisitedSubmateriId: 1 });
     setQuizHistory([]);
+    setCustomPresets([]);
     setLatestAttempt(null);
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-light-background text-light-on-background font-body">
-      <Navbar currentPage={currentPage} onNavigate={navigateTo} />
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={navigateTo}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+      />
 
       {currentPage === 'beranda' && (
         <BerandaPage onNavigate={navigateTo} onLaunchPreset={handleLaunchPreset} />
@@ -194,7 +238,13 @@ export default function App() {
       )}
 
       {currentPage === 'simulator' && (
-        <SimulatorPage config={simulatorConfig} onChangeConfig={setSimulatorConfig} />
+        <SimulatorPage
+          config={simulatorConfig}
+          customPresets={customPresets}
+          onChangeConfig={setSimulatorConfig}
+          onAddCustomPreset={handleAddCustomPreset}
+          onDeleteCustomPreset={handleDeleteCustomPreset}
+        />
       )}
 
       {currentPage === 'kuis' && (

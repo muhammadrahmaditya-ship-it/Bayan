@@ -288,15 +288,15 @@ export function MateriPage({
 
               {/* Mathematical Notation Box */}
               <div className="p-lg rounded-lg bg-[#FFF9E6] border-[3px] border-black shadow-[4px_4px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-md">
-                <div className="flex flex-col gap-xs">
+                <div className="flex flex-col gap-xs min-w-0">
                   <span className="font-label font-extrabold text-label-md text-black/75">
                     Notasi Matematis
                   </span>
-                  <p className="font-math font-bold text-math-lg text-black">{current.mathNotation}</p>
+                  <p className="font-math font-bold text-math-lg text-black break-words">{current.mathNotation}</p>
                 </div>
-                <div className="flex flex-col gap-xs sm:text-right">
+                <div className="flex flex-col gap-xs sm:text-right min-w-0">
                   <span className="font-label font-extrabold text-label-md text-black/75">Dibaca</span>
-                  <p className="font-body font-semibold text-body-md text-black">{current.mathReadAs}</p>
+                  <p className="font-body font-semibold text-body-md text-black text-pretty break-words">{current.mathReadAs}</p>
                 </div>
               </div>
             </section>
@@ -304,7 +304,7 @@ export function MateriPage({
             {/* Blok Contoh Konkret & Visualisasi */}
             <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
               <div className="flex items-center gap-sm">
-                <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#F472B6] border-2 border-black">
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#F472B6] border-2 border-black shrink-0">
                   <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
                     hub
                   </span>
@@ -315,31 +315,44 @@ export function MateriPage({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-xl items-center">
-                <div className="md:col-span-6 flex flex-col gap-md">
+                <div className="md:col-span-6 flex flex-col gap-md min-w-0">
                   <p className="font-body text-body-md text-black text-pretty">
                     {current.exampleIntro}
                   </p>
-                  <div className="p-md rounded-md bg-[#BAE6FD] border-[2.5px] border-black shadow-[3px_3px_0px_#000]">
-                    <p className="font-math font-bold text-math-md text-black">
+                  <div className="p-md rounded-md bg-[#BAE6FD] border-[2.5px] border-black shadow-[3px_3px_0px_#000] min-w-0">
+                    <p className="font-math font-bold text-math-md text-black break-words">
                       {current.exampleSetA}
                     </p>
                   </div>
-                  <div className="p-md rounded-md bg-[#FFEE32] border-[2.5px] border-black shadow-[3px_3px_0px_#000]">
-                    <p className="font-math font-bold text-math-md text-black">
+                  <div className="p-md rounded-md bg-[#FFEE32] border-[2.5px] border-black shadow-[3px_3px_0px_#000] min-w-0">
+                    <p className="font-math font-bold text-math-md text-black break-words">
                       {current.exampleSetB}
                     </p>
                   </div>
-                  <div className="p-md rounded-md bg-[#A3E635] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs">
-                    <p className="font-math font-bold text-math-lg text-black">{current.exampleResultTitle}</p>
-                    <p className="font-body font-medium text-body-md text-black">
+                  <div className="p-md rounded-md bg-[#A3E635] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs min-w-0">
+                    <p className="font-math font-bold text-math-lg text-black break-words">{current.exampleResultTitle}</p>
+                    <p className="font-body font-medium text-body-md text-black text-pretty break-words">
                       {current.exampleResultDetail}
                     </p>
                   </div>
                 </div>
 
-                <div className="md:col-span-6 bg-[#FFFDF5] border-[3px] border-black rounded-lg p-md">
+                <div className="md:col-span-6 bg-[#FFFDF5] border-[3px] border-black rounded-lg p-md min-w-0">
                   <VennDiagramSvg
                     highlightOp={current.diagramConfig.highlightOp}
+                    semestaCount={(() => {
+                      const all = [
+                        ...current.diagramConfig.aOnly,
+                        ...current.diagramConfig.inter,
+                        ...current.diagramConfig.bOnly,
+                        ...current.diagramConfig.outside,
+                      ];
+                      const numericSum = all.reduce((acc, item) => {
+                        const match = item.match(/^(\d+)\s+santri$/i);
+                        return acc + (match ? Number(match[1]) : 0);
+                      }, 0);
+                      return numericSum > 0 ? numericSum : new Set(all).size;
+                    })()}
                     labelA={current.diagramConfig.labelA}
                     labelB={current.diagramConfig.labelB}
                     aOnlyLines={current.diagramConfig.aOnly}
@@ -352,7 +365,7 @@ export function MateriPage({
                     }
                     compact
                   />
-                  <p className="font-label font-bold text-label-md text-black text-center mt-xs">
+                  <p className="font-label font-bold text-label-md text-black text-center mt-xs break-words">
                     {current.diagramCaption}
                   </p>
                 </div>
@@ -360,7 +373,7 @@ export function MateriPage({
 
               {/* Tombol Aksi Kontekstual */}
               <div className="pt-md border-t-[2.5px] border-black flex flex-wrap items-center justify-between gap-md">
-                <p className="font-body font-medium text-body-md text-black/80">
+                <p className="font-body font-medium text-body-md text-black/80 text-pretty min-w-0 flex-1">
                   Ingin mengubah anggota himpunan dan melihat hasilnya secara langsung?
                 </p>
                 <button
@@ -380,7 +393,7 @@ export function MateriPage({
             <section className="bg-[#FFEE32] border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-md">
               <div className="flex items-center gap-sm">
                 <span
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-white border-[2.5px] border-black text-black"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-white border-[2.5px] border-black text-black shrink-0"
                   aria-hidden="true"
                 >
                   <span className="material-symbols-outlined text-[20px]">mosque</span>
@@ -395,26 +408,26 @@ export function MateriPage({
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-md pt-xs">
-                <div className="p-md rounded-md bg-white border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm">
+                <div className="p-md rounded-md bg-white border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm min-w-0">
                   <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
                     verified_user
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="font-headline font-black text-label-lg text-black">
                       {current.islamicValueTitle}
                     </h3>
-                    <p className="font-body text-body-md text-black/85">
+                    <p className="font-body text-body-md text-black/85 text-pretty break-words">
                       {current.islamicValueDesc}
                     </p>
                   </div>
                 </div>
-                <div className="p-md rounded-md bg-white border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm">
+                <div className="p-md rounded-md bg-white border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm min-w-0">
                   <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
                     auto_stories
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="font-headline font-black text-label-lg text-black">Rujukan Sumber</h3>
-                    <p className="font-body text-body-md text-black/85">
+                    <p className="font-body text-body-md text-black/85 text-pretty break-words">
                       {current.islamicSource}
                     </p>
                   </div>
@@ -426,7 +439,7 @@ export function MateriPage({
             <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
               <div className="flex flex-wrap items-center justify-between gap-sm">
                 <div className="flex items-center gap-sm">
-                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#A3E635] border-2 border-black">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#A3E635] border-2 border-black shrink-0">
                     <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
                       quiz
                     </span>
@@ -444,34 +457,61 @@ export function MateriPage({
                 {current.quickCheck.map((q, idx) => {
                   const slot = idx === 0 ? 'q1' : 'q2';
                   const selectedVal = currentAnswers[slot];
+                  const optionLetters = ['A', 'B', 'C'];
                   return (
                     <fieldset
                       key={q.id}
-                      className="flex flex-col gap-sm p-lg rounded-lg bg-[#FFFDF5] border-[2.5px] border-black"
+                      className="flex flex-col gap-md p-lg md:p-xl rounded-lg bg-[#FFFDF5] border-[2.5px] border-black min-w-0"
                     >
-                      <legend className="font-headline font-black text-title-md text-black px-sm bg-[#FFEE32] border-2 border-black rounded-sm mb-xs">
+                      <legend className="sr-only">{q.prompt}</legend>
+                      <p className="font-headline font-black text-title-md text-black px-md py-sm bg-[#FFEE32] border-2 border-black rounded-md shadow-[2px_2px_0px_#000] text-pretty">
                         {q.prompt}
-                      </legend>
-                      {q.options.map((opt) => (
-                        <label
-                          key={opt.value}
-                          className={`flex items-center gap-sm p-md rounded-md border-2 cursor-pointer transition-all duration-state-change ${
-                            selectedVal === opt.value
-                              ? 'border-black bg-[#BAE6FD] shadow-[3px_3px_0px_#000]'
-                              : 'border-black bg-white hover:bg-[#FFF9E6]'
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={q.id}
-                            value={opt.value}
-                            checked={selectedVal === opt.value}
-                            onChange={() => handleSelectOption(slot, opt.value)}
-                            className="text-black focus:ring-black"
-                          />
-                          <span className="font-body font-semibold text-body-md text-black">{opt.label}</span>
-                        </label>
-                      ))}
+                      </p>
+                      <div className="flex flex-col gap-sm">
+                        {q.options.map((opt, optIdx) => {
+                          const isSelected = selectedVal === opt.value;
+                          const letter = optionLetters[optIdx] ?? opt.value.toUpperCase();
+                          return (
+                            <label
+                              key={opt.value}
+                              className={`flex items-center justify-between gap-md p-md rounded-md border-2 border-black cursor-pointer transition-all duration-state-change ${
+                                isSelected
+                                  ? 'bg-[#BAE6FD] shadow-[3px_3px_0px_#000] -translate-x-[1px] -translate-y-[1px]'
+                                  : 'bg-white hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#000]'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name={q.id}
+                                value={opt.value}
+                                checked={isSelected}
+                                onChange={() => handleSelectOption(slot, opt.value)}
+                                className="sr-only"
+                              />
+                              <span className="flex items-center gap-md min-w-0 flex-1">
+                                <span
+                                  className={`inline-flex items-center justify-center w-8 h-8 rounded-full border-2 border-black font-headline font-black text-label-lg shrink-0 ${
+                                    isSelected ? 'bg-[#FFEE32] text-black' : 'bg-[#FFF9E6] text-black'
+                                  }`}
+                                >
+                                  {letter}
+                                </span>
+                                <span className="font-body font-semibold text-body-md text-black break-words min-w-0">
+                                  {opt.label}
+                                </span>
+                              </span>
+                              <span
+                                className={`material-symbols-outlined text-[20px] shrink-0 ${
+                                  isSelected ? 'text-black' : 'text-black/40'
+                                }`}
+                                aria-hidden="true"
+                              >
+                                {isSelected ? 'radio_button_checked' : 'radio_button_unchecked'}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
                     </fieldset>
                   );
                 })}

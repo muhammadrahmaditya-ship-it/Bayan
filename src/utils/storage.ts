@@ -1,7 +1,28 @@
-import type { BayanSetProgress, QuizAttempt } from '../types/bayanset';
+import type { BayanSetProgress, QuizAttempt, SimulatorPreset } from '../types/bayanset';
 
 const PROGRESS_KEY = 'bayanset_progress';
 const QUIZ_HISTORY_KEY = 'bayanset_quiz_history';
+const CUSTOM_PRESETS_KEY = 'bayanset_custom_presets';
+const THEME_KEY = 'bayanset_theme';
+
+export type ThemeMode = 'light' | 'dark';
+
+export function loadTheme(): ThemeMode {
+  try {
+    const raw = window.localStorage.getItem(THEME_KEY);
+    return raw === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+export function saveTheme(theme: ThemeMode): void {
+  try {
+    window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 const DEFAULT_PROGRESS: BayanSetProgress = {
   completedSubmateriIds: [],
@@ -61,10 +82,30 @@ export function saveQuizAttempt(attempt: QuizAttempt): QuizAttempt[] {
   return updated;
 }
 
+export function loadCustomPresets(): SimulatorPreset[] {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_PRESETS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SimulatorPreset[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPresets(presets: SimulatorPreset[]): void {
+  try {
+    window.localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(presets));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function clearAllLocalData(): void {
   try {
     window.localStorage.removeItem(PROGRESS_KEY);
     window.localStorage.removeItem(QUIZ_HISTORY_KEY);
+    window.localStorage.removeItem(CUSTOM_PRESETS_KEY);
   } catch {
     // Ignore storage errors
   }

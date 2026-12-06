@@ -2,47 +2,68 @@ import { useId } from 'react';
 import type { SetOperation } from '../types/bayanset';
 
 interface VennDiagramSvgProps {
-  highlightOp: SetOperation | 'subset' | 'basic';
+  setCount?: 2 | 3;
+  highlightOp: SetOperation | 'subset' | 'basic' | 'none';
   labelA: string;
   labelB: string;
+  labelC?: string;
   aOnlyLines: string[];
   interLines: string[];
   bOnlyLines: string[];
+  cOnlyLines?: string[];
+  acOnlyLines?: string[];
+  bcOnlyLines?: string[];
+  abcLines?: string[];
   outsideText?: string;
+  semestaCount?: number;
   compact?: boolean;
   ariaLabel?: string;
 }
 
 export function VennDiagramSvg({
+  setCount = 2,
   highlightOp,
   labelA,
   labelB,
+  labelC = 'C',
   aOnlyLines,
   interLines,
   bOnlyLines,
+  cOnlyLines = [],
+  acOnlyLines = [],
+  bcOnlyLines = [],
+  abcLines = [],
   outsideText,
+  semestaCount,
   compact = false,
-  ariaLabel = 'Diagram Venn dua himpunan A dan B dalam semesta S',
+  ariaLabel,
 }: VennDiagramSvgProps) {
   const uid = useId().replace(/:/g, '');
+  const isThreeSets = setCount === 3;
 
-  const showAOnly =
-    highlightOp === 'union' ||
-    highlightOp === 'diffAB' ||
-    highlightOp === 'compB' ||
-    highlightOp === 'basic' ||
-    highlightOp === 'subset';
-  const showBOnly = highlightOp === 'union' || highlightOp === 'diffBA' || highlightOp === 'compA';
-  const showInter = highlightOp === 'union' || highlightOp === 'inter' || highlightOp === 'subset';
-  const showCompA = highlightOp === 'compA';
-  const showCompB = highlightOp === 'compB';
-  const showHatch = highlightOp !== 'basic';
+  const viewBox = isThreeSets ? '0 0 600 414' : '0 0 600 344';
+  const frameHeight = isThreeSets ? 384 : 314;
 
-  const renderLines = (lines: string[], x: number, baseY: number, isCardinality: boolean) => {
-    const visible = lines.slice(0, 4);
-    const total = visible.length + (lines.length > 4 ? 1 : 0);
-    const step = isCardinality ? 0 : 21;
-    const startY = total <= 1 ? 180 : baseY - ((total - 1) * step) / 2;
+  const defaultAriaLabel = isThreeSets
+    ? 'Diagram Venn tiga himpunan A, B, dan C dalam semesta S'
+    : 'Diagram Venn dua himpunan A dan B dalam semesta S';
+
+  const semestaLabel = semestaCount !== undefined ? `S = ${semestaCount}` : 'S';
+  const semestaBadgeWidth = Math.max(36, semestaLabel.length * 10 + 18);
+
+  const hasHighlight = highlightOp !== 'none' && highlightOp !== 'basic';
+
+  const renderLines = (
+    lines: string[],
+    x: number,
+    baseY: number,
+    isCardinality: boolean,
+    maxVisible: number
+  ) => {
+    const visible = lines.slice(0, maxVisible);
+    const total = visible.length + (lines.length > maxVisible ? 1 : 0);
+    const step = isCardinality ? 0 : isThreeSets ? 17 : 21;
+    const startY = total <= 1 ? baseY : baseY - ((total - 1) * step) / 2;
 
     return (
       <>
@@ -51,36 +72,59 @@ export function VennDiagramSvg({
             key={`${txt}-${idx}`}
             x={x}
             y={startY + idx * step}
-            fontSize={isCardinality ? 22 : 13}
+            fontSize={isCardinality ? (isThreeSets ? 19 : 22) : isThreeSets ? 11.5 : 13}
             fontWeight={isCardinality ? 900 : 700}
             fontFamily={isCardinality ? 'Source Code Pro, monospace' : 'Open Sans, sans-serif'}
           >
             {txt}
           </text>
         ))}
-        {lines.length > 4 && (
-          <text x={x} y={startY + 4 * step} fontSize={12} fontWeight={700} fill="#000000">
-            +{lines.length - 4} lainnya
+        {lines.length > maxVisible && (
+          <text
+            x={x}
+            y={startY + maxVisible * step}
+            fontSize={isThreeSets ? 10.5 : 12}
+            fontWeight={700}
+            fill="var(--venn-text)"
+          >
+            +{lines.length - maxVisible} lainnya
           </text>
         )}
       </>
     );
   };
 
-  const isCardinalityMode =
-    aOnlyLines.length === 1 &&
-    interLines.length === 1 &&
-    bOnlyLines.length === 1 &&
-    /^\d+$/.test(aOnlyLines[0]) &&
-    /^\d+$/.test(interLines[0]) &&
-    /^\d+$/.test(bOnlyLines[0]);
+  const isCardinalityMode = isThreeSets
+    ? aOnlyLines.length === 1 &&
+      bOnlyLines.length === 1 &&
+      cOnlyLines.length === 1 &&
+      interLines.length === 1 &&
+      acOnlyLines.length === 1 &&
+      bcOnlyLines.length === 1 &&
+      abcLines.length === 1 &&
+      /^\d+$/.test(aOnlyLines[0]) &&
+      /^\d+$/.test(abcLines[0])
+    : aOnlyLines.length === 1 &&
+      interLines.length === 1 &&
+      bOnlyLines.length === 1 &&
+      /^\d+$/.test(aOnlyLines[0]) &&
+      /^\d+$/.test(interLines[0]) &&
+      /^\d+$/.test(bOnlyLines[0]);
+
+  const aCx = isThreeSets ? 236 : 235;
+  const aCy = isThreeSets ? 156 : 175;
+  const bCx = isThreeSets ? 364 : 365;
+  const bCy = isThreeSets ? 156 : 175;
+  const cCx = 300;
+  const cCy = 260;
+  const radius = isThreeSets ? 96 : 108;
 
   return (
     <svg
-      viewBox="0 0 600 344"
+      viewBox={viewBox}
       className={`w-full h-auto ${compact ? 'max-h-[260px]' : ''}`}
       role="img"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? defaultAriaLabel}
     >
       <defs>
         <pattern
@@ -90,194 +134,276 @@ export function VennDiagramSvg({
           patternTransform="rotate(45 0 0)"
           patternUnits="userSpaceOnUse"
         >
-          <line x1="0" y1="0" x2="0" y2="10" stroke="#000000" strokeWidth="2.2" strokeOpacity="0.28" />
+          <line x1="0" y1="0" x2="0" y2="10" stroke="var(--venn-hatch-stroke)" strokeWidth="2.2" />
         </pattern>
+
         <clipPath id={`clip-a-${uid}`}>
-          <circle cx="235" cy="175" r="108" />
+          <circle cx={aCx} cy={aCy} r={radius} />
         </clipPath>
-        <mask id={`mask-only-a-${uid}`}>
-          <rect x="0" y="0" width="600" height="340" fill="white" />
-          <circle cx="365" cy="175" r="108" fill="black" />
-        </mask>
-        <mask id={`mask-only-b-${uid}`}>
-          <rect x="0" y="0" width="600" height="340" fill="white" />
-          <circle cx="235" cy="175" r="108" fill="black" />
-        </mask>
-        <mask id={`mask-comp-a-${uid}`}>
-          <rect x="0" y="0" width="600" height="340" fill="white" />
-          <circle cx="235" cy="175" r="108" fill="black" />
-        </mask>
-        <mask id={`mask-comp-b-${uid}`}>
-          <rect x="0" y="0" width="600" height="340" fill="white" />
-          <circle cx="365" cy="175" r="108" fill="black" />
+        <clipPath id={`clip-b-${uid}`}>
+          <circle cx={bCx} cy={bCy} r={radius} />
+        </clipPath>
+
+        {/* Single unified mask ensuring identical uniform fill + hatch across ALL selected regions */}
+        <mask id={`active-mask-${uid}`}>
+          <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
+
+          {!isThreeSets && (
+            <>
+              {(highlightOp === 'union' || highlightOp === 'subset') && (
+                <>
+                  <circle cx={aCx} cy={aCy} r={radius} fill="white" />
+                  <circle cx={bCx} cy={bCy} r={radius} fill="white" />
+                </>
+              )}
+              {highlightOp === 'inter' && (
+                <g clipPath={`url(#clip-a-${uid})`}>
+                  <circle cx={bCx} cy={bCy} r={radius} fill="white" />
+                </g>
+              )}
+              {highlightOp === 'diffAB' && (
+                <>
+                  <circle cx={aCx} cy={aCy} r={radius} fill="white" />
+                  <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'diffBA' && (
+                <>
+                  <circle cx={bCx} cy={bCy} r={radius} fill="white" />
+                  <circle cx={aCx} cy={aCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'compA' && (
+                <>
+                  <rect x="10" y="10" width="574" height={frameHeight} rx="8" fill="white" />
+                  <circle cx={aCx} cy={aCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'compB' && (
+                <>
+                  <rect x="10" y="10" width="574" height={frameHeight} rx="8" fill="white" />
+                  <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+                </>
+              )}
+            </>
+          )}
+
+          {isThreeSets && (
+            <>
+              {(highlightOp === 'union' || highlightOp === 'subset') && (
+                <>
+                  <circle cx={aCx} cy={aCy} r={radius} fill="white" />
+                  <circle cx={bCx} cy={bCy} r={radius} fill="white" />
+                  <circle cx={cCx} cy={cCy} r={radius} fill="white" />
+                </>
+              )}
+              {highlightOp === 'inter' && (
+                <g clipPath={`url(#clip-a-${uid})`}>
+                  <g clipPath={`url(#clip-b-${uid})`}>
+                    <circle cx={cCx} cy={cCy} r={radius} fill="white" />
+                  </g>
+                </g>
+              )}
+              {highlightOp === 'diffAB' && (
+                <>
+                  <circle cx={aCx} cy={aCy} r={radius} fill="white" />
+                  <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+                  <circle cx={cCx} cy={cCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'diffBA' && (
+                <>
+                  <circle cx={bCx} cy={bCy} r={radius} fill="white" />
+                  <circle cx={aCx} cy={aCy} r={radius} fill="black" />
+                  <circle cx={cCx} cy={cCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'diffCA' && (
+                <>
+                  <circle cx={cCx} cy={cCy} r={radius} fill="white" />
+                  <circle cx={aCx} cy={aCy} r={radius} fill="black" />
+                  <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'compA' && (
+                <>
+                  <rect x="10" y="10" width="574" height={frameHeight} rx="8" fill="white" />
+                  <circle cx={aCx} cy={aCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'compB' && (
+                <>
+                  <rect x="10" y="10" width="574" height={frameHeight} rx="8" fill="white" />
+                  <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+                </>
+              )}
+              {highlightOp === 'compC' && (
+                <>
+                  <rect x="10" y="10" width="574" height={frameHeight} rx="8" fill="white" />
+                  <circle cx={cCx} cy={cCy} r={radius} fill="black" />
+                </>
+              )}
+            </>
+          )}
         </mask>
       </defs>
 
       {/* Hard Neo-Brutalist Offset Shadow */}
-      <rect x="18" y="18" width="574" height="314" rx="8" fill="#000000" />
+      <rect x="18" y="18" width="574" height={frameHeight} rx="8" fill="var(--venn-shadow)" />
 
-      {/* Universal Set S Frame */}
-      <rect x="10" y="10" width="574" height="314" rx="8" fill="#FFFFFF" stroke="#000000" strokeWidth="3.5" />
-
-      {/* Complement Highlight Overlays */}
+      {/* Universal Set S Frame (pure white in light mode, obsidian in dark mode) */}
       <rect
         x="10"
         y="10"
         width="574"
-        height="314"
+        height={frameHeight}
         rx="8"
-        fill="#A3E635"
-        fillOpacity="0.55"
-        mask={`url(#mask-comp-a-${uid})`}
-        opacity={showCompA ? 1 : 0}
-        className="transition-opacity duration-diagram-highlight ease-diagram-highlight"
-      />
-      <rect
-        x="10"
-        y="10"
-        width="574"
-        height="314"
-        rx="8"
-        fill={`url(#hatch-${uid})`}
-        mask={`url(#mask-comp-a-${uid})`}
-        opacity={showCompA ? 1 : 0}
-        className="transition-opacity duration-diagram-highlight ease-diagram-highlight"
-      />
-      <rect
-        x="10"
-        y="10"
-        width="574"
-        height="314"
-        rx="8"
-        fill="#A3E635"
-        fillOpacity="0.55"
-        mask={`url(#mask-comp-b-${uid})`}
-        opacity={showCompB ? 1 : 0}
-        className="transition-opacity duration-diagram-highlight ease-diagram-highlight"
-      />
-      <rect
-        x="10"
-        y="10"
-        width="574"
-        height="314"
-        rx="8"
-        fill={`url(#hatch-${uid})`}
-        mask={`url(#mask-comp-b-${uid})`}
-        opacity={showCompB ? 1 : 0}
-        className="transition-opacity duration-diagram-highlight ease-diagram-highlight"
+        fill="var(--venn-frame-bg)"
+        stroke="var(--venn-stroke)"
+        strokeWidth="3.5"
       />
 
-      {/* Label S */}
-      <rect x="20" y="20" width="28" height="26" rx="4" fill="#FFEE32" stroke="#000000" strokeWidth="2.5" />
-      <text x="34" y="38" textAnchor="middle" fill="#000000" fontFamily="Nunito Sans, sans-serif" fontSize="15" fontWeight="900">
-        S
-      </text>
-
-      {/* Region A Only */}
-      <circle
-        cx="235"
-        cy="175"
-        r="108"
-        fill="#60A5FA"
-        fillOpacity={showAOnly ? 0.62 : 0.14}
-        mask={`url(#mask-only-a-${uid})`}
+      {/* Uniform Shading + Hatch ONLY on selected operation regions */}
+      <rect
+        x="10"
+        y="10"
+        width="574"
+        height={frameHeight}
+        rx="8"
+        fill="var(--venn-shade-bg)"
+        style={{ fillOpacity: hasHighlight ? 'var(--venn-shade-opacity)' : 0 }}
+        mask={`url(#active-mask-${uid})`}
         className="transition-all duration-diagram-highlight ease-diagram-highlight"
       />
-      <circle
-        cx="235"
-        cy="175"
-        r="108"
+      <rect
+        x="10"
+        y="10"
+        width="574"
+        height={frameHeight}
+        rx="8"
         fill={`url(#hatch-${uid})`}
-        mask={`url(#mask-only-a-${uid})`}
-        opacity={showHatch && showAOnly ? 1 : 0}
+        opacity={hasHighlight ? 1 : 0}
+        mask={`url(#active-mask-${uid})`}
         className="transition-opacity duration-diagram-highlight ease-diagram-highlight"
       />
 
-      {/* Region B Only */}
-      <circle
-        cx="365"
-        cy="175"
-        r="108"
+      {/* Dynamic Semesta Badge (S = count) */}
+      <rect
+        x="20"
+        y="20"
+        width={semestaBadgeWidth}
+        height="28"
+        rx="5"
         fill="#FFEE32"
-        fillOpacity={showBOnly ? 0.72 : 0.18}
-        mask={`url(#mask-only-b-${uid})`}
-        className="transition-all duration-diagram-highlight ease-diagram-highlight"
+        stroke="var(--venn-stroke)"
+        strokeWidth="2.5"
       />
-      <circle
-        cx="365"
-        cy="175"
-        r="108"
-        fill={`url(#hatch-${uid})`}
-        mask={`url(#mask-only-b-${uid})`}
-        opacity={showHatch && showBOnly ? 1 : 0}
-        className="transition-opacity duration-diagram-highlight ease-diagram-highlight"
-      />
-
-      {/* Region Intersection (A ∩ B) */}
-      <g clipPath={`url(#clip-a-${uid})`}>
-        <circle
-          cx="365"
-          cy="175"
-          r="108"
-          fill="#F472B6"
-          fillOpacity={showInter ? 0.78 : 0.18}
-          className="transition-all duration-diagram-highlight ease-diagram-highlight"
-        />
-        <circle
-          cx="365"
-          cy="175"
-          r="108"
-          fill={`url(#hatch-${uid})`}
-          opacity={showHatch && showInter ? 1 : 0}
-          className="transition-opacity duration-diagram-highlight ease-diagram-highlight"
-        />
-      </g>
-
-      {/* Permanent Thick Black Circle Outlines */}
-      <circle cx="235" cy="175" r="108" fill="none" stroke="#000000" strokeWidth="3.5" />
-      <circle cx="365" cy="175" r="108" fill="none" stroke="#000000" strokeWidth="3.5" />
-
-      {/* Set Titles */}
       <text
-        x="175"
-        y="52"
+        x={20 + semestaBadgeWidth / 2}
+        y="39"
         textAnchor="middle"
         fill="#000000"
         fontFamily="Nunito Sans, sans-serif"
-        fontSize="15"
+        fontSize="14"
+        fontWeight="900"
+      >
+        {semestaLabel}
+      </text>
+
+      {/* Permanent Thick Circle Outlines */}
+      <circle cx={aCx} cy={aCy} r={radius} fill="none" stroke="var(--venn-stroke)" strokeWidth="3.5" />
+      <circle cx={bCx} cy={bCy} r={radius} fill="none" stroke="var(--venn-stroke)" strokeWidth="3.5" />
+      {isThreeSets && <circle cx={cCx} cy={cCy} r={radius} fill="none" stroke="var(--venn-stroke)" strokeWidth="3.5" />}
+
+      {/* Set Titles */}
+      <text
+        x={isThreeSets ? 142 : 175}
+        y={isThreeSets ? 52 : 52}
+        textAnchor="middle"
+        fill="var(--venn-text)"
+        fontFamily="Nunito Sans, sans-serif"
+        fontSize={isThreeSets ? 14 : 15}
         fontWeight="900"
       >
         {labelA}
       </text>
       <text
-        x="425"
-        y="52"
+        x={isThreeSets ? 458 : 425}
+        y={isThreeSets ? 52 : 52}
         textAnchor="middle"
-        fill="#000000"
+        fill="var(--venn-text)"
         fontFamily="Nunito Sans, sans-serif"
-        fontSize="15"
+        fontSize={isThreeSets ? 14 : 15}
         fontWeight="900"
       >
         {labelB}
       </text>
+      {isThreeSets && (
+        <text
+          x="194"
+          y="366"
+          textAnchor="end"
+          fill="var(--venn-text)"
+          fontFamily="Nunito Sans, sans-serif"
+          fontSize="14"
+          fontWeight="900"
+        >
+          {labelC}
+        </text>
+      )}
 
-      {/* Members or Cardinalities */}
-      <g fill="#000000" textAnchor="middle">
-        {renderLines(aOnlyLines, 170, 175, isCardinalityMode)}
-      </g>
-      <g fill="#000000" textAnchor="middle" fontWeight="800">
-        {renderLines(interLines, 300, 175, isCardinalityMode)}
-      </g>
-      <g fill="#000000" textAnchor="middle">
-        {renderLines(bOnlyLines, 430, 175, isCardinalityMode)}
-      </g>
+      {/* Region Members / Cardinalities */}
+      {!isThreeSets ? (
+        <>
+          <g fill="var(--venn-text)" textAnchor="middle">
+            {renderLines(aOnlyLines, 170, 180, isCardinalityMode, 4)}
+          </g>
+          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
+            {renderLines(interLines, 300, 180, isCardinalityMode, 4)}
+          </g>
+          <g fill="var(--venn-text)" textAnchor="middle">
+            {renderLines(bOnlyLines, 430, 180, isCardinalityMode, 4)}
+          </g>
+        </>
+      ) : (
+        <>
+          {/* A only */}
+          <g fill="var(--venn-text)" textAnchor="middle">
+            {renderLines(aOnlyLines, 192, 134, isCardinalityMode, 3)}
+          </g>
+          {/* B only */}
+          <g fill="var(--venn-text)" textAnchor="middle">
+            {renderLines(bOnlyLines, 408, 134, isCardinalityMode, 3)}
+          </g>
+          {/* C only */}
+          <g fill="var(--venn-text)" textAnchor="middle">
+            {renderLines(cOnlyLines, 300, 304, isCardinalityMode, 3)}
+          </g>
+          {/* A ∩ B only */}
+          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
+            {renderLines(interLines, 300, 114, isCardinalityMode, 2)}
+          </g>
+          {/* A ∩ C only */}
+          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
+            {renderLines(acOnlyLines, 232, 224, isCardinalityMode, 2)}
+          </g>
+          {/* B ∩ C only */}
+          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
+            {renderLines(bcOnlyLines, 368, 224, isCardinalityMode, 2)}
+          </g>
+          {/* A ∩ B ∩ C */}
+          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="900">
+            {renderLines(abcLines, 300, 190, isCardinalityMode, 2)}
+          </g>
+        </>
+      )}
 
       {outsideText && (
         <text
           x="566"
-          y="306"
+          y={isThreeSets ? 378 : 306}
           textAnchor="end"
-          fill="#000000"
+          fill="var(--venn-text)"
           fontFamily="Open Sans, sans-serif"
           fontSize="12"
           fontWeight="700"

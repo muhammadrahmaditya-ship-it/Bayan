@@ -1,53 +1,152 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Modal } from '../components/Modal';
+import { OperationSelector } from '../components/OperationSelector';
 import { VennDiagramSvg } from '../components/VennDiagramSvg';
-import { DEFAULT_SIMULATOR_CONFIG, OPERATION_META, SIMULATOR_PRESETS } from '../data/simulatorPresets';
-import type { SetOperation, SimulatorConfig, SimulatorPreset } from '../types/bayanset';
+import {
+  DEFAULT_SIMULATOR_CONFIG,
+  SIMULATOR_PRESETS,
+  getOperationMetaForSetCount,
+} from '../data/simulatorPresets';
+import type { SemestaMode, SetOperation, SimulatorConfig, SimulatorPreset } from '../types/bayanset';
 
 interface SimulatorPageProps {
   config: SimulatorConfig;
+  customPresets: SimulatorPreset[];
   onChangeConfig: (next: SimulatorConfig) => void;
+  onAddCustomPreset: (preset: SimulatorPreset) => void;
+  onDeleteCustomPreset: (presetId: string) => void;
 }
 
-const OPERATIONS: SetOperation[] = ['union', 'inter', 'diffAB', 'diffBA', 'compA', 'compB'];
+const OPERATIONS_2_SETS: SetOperation[] = ['union', 'inter', 'diffAB', 'diffBA', 'compA', 'compB'];
+const OPERATIONS_3_SETS: SetOperation[] = [
+  'union',
+  'inter',
+  'diffAB',
+  'diffBA',
+  'diffCA',
+  'compA',
+  'compB',
+  'compC',
+];
 
 function unique(arr: string[]): string[] {
   return Array.from(new Set(arr));
 }
 
-export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
+function parseList(raw: string): string[] {
+  return unique(
+    raw
+      .split(/[,\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+}
+
+export function SimulatorPage({
+  config,
+  customPresets,
+  onChangeConfig,
+  onAddCustomPreset,
+  onDeleteCustomPreset,
+}: SimulatorPageProps) {
   const [inputA, setInputA] = useState('');
   const [inputB, setInputB] = useState('');
+  const [inputC, setInputC] = useState('');
   const [inputS, setInputS] = useState('');
   const [limitNotice, setLimitNotice] = useState('');
-  const [guessOpen, setGuessOpen] = useState(false);
-  const [guessInput, setGuessInput] = useState('');
-  const [guessFeedback, setGuessFeedback] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(
-    null
-  );
 
-  const effS = config.semestaMode === 'auto' ? unique([...config.setA, ...config.setB]) : config.setS;
-  const aOnly = config.setA.filter((x) => !config.setB.includes(x));
-  const bOnly = config.setB.filter((x) => !config.setA.includes(x));
-  const inter = config.setA.filter((x) => config.setB.includes(x));
-  const outside = effS.filter((x) => !config.setA.includes(x) && !config.setB.includes(x));
+  // Simulator Guide Modal State (only exists inside SimulatorPage)
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  // Custom Preset Modal State
+  const [presetModalOpen, setPresetModalOpen] = useState(false);
+  const [presetName, setPresetName] = useState('');
+  const [presetSetCount, setPresetSetCount] = useState<2 | 3>(2);
+  const [presetLabelA, setPresetLabelA] = useState('A (Himpunan A)');
+  const [presetMembersA, setPresetMembersA] = useState('Ahmad, Budi, Citra');
+  const [presetLabelB, setPresetLabelB] = useState('B (Himpunan B)');
+  const [presetMembersB, setPresetMembersB] = useState('Citra, Dina, Eka');
+  const [presetLabelC, setPresetLabelC] = useState('C (Himpunan C)');
+  const [presetMembersC, setPresetMembersC] = useState('Budi, Eka, Faris');
+  const [presetSemestaMode, setPresetSemestaMode] = useState<SemestaMode>('manual');
+  const [presetMembersS, setPresetMembersS] = useState('Ahmad, Budi, Citra, Dina, Eka, Faris, Gani');
+  const [presetError, setPresetError] = useState('');
+
+  const isThreeSets = config.setCount === 3;
+  const activeSetC = isThreeSets ? config.setC : [];
+
+  const effS =
+    config.semestaMode === 'auto'
+      ? unique([...config.setA, ...config.setB, ...activeSetC])
+      : config.setS;
+
+  // 2-set region breakdown
+  const aOnly2 = config.setA.filter((x) => !config.setB.includes(x));
+  const bOnly2 = config.setB.filter((x) => !config.setA.includes(x));
+  const inter2 = config.setA.filter((x) => config.setB.includes(x));
+
+  // 3-set region breakdown (7 disjoint regions inside A ∪ B ∪ C)
+  const aOnly3 = config.setA.filter((x) => !config.setB.includes(x) && !activeSetC.includes(x));
+  const bOnly3 = config.setB.filter((x) => !config.setA.includes(x) && !activeSetC.includes(x));
+  const cOnly3 = activeSetC.filter((x) => !config.setA.includes(x) && !config.setB.includes(x));
+  const abOnly3 = config.setA.filter((x) => config.setB.includes(x) && !activeSetC.includes(x));
+  const acOnly3 = config.setA.filter((x) => !config.setB.includes(x) && activeSetC.includes(x));
+  const bcOnly3 = config.setB.filter((x) => !config.setA.includes(x) && activeSetC.includes(x));
+  const abc3 = config.setA.filter((x) => config.setB.includes(x) && activeSetC.includes(x));
+
+  const outside = effS.filter(
+    (x) => !config.setA.includes(x) && !config.setB.includes(x) && !activeSetC.includes(x)
+  );
 
   const missingFromManualS =
     config.mode === 'anggota' && config.semestaMode === 'manual'
-      ? unique([...config.setA, ...config.setB]).filter((x) => !effS.includes(x))
+      ? unique([...config.setA, ...config.setB, ...activeSetC]).filter((x) => !effS.includes(x))
       : [];
 
-  const cardInter = Math.max(0, config.cardNab);
-  const cardAOnly = Math.max(0, config.cardNa - config.cardNab);
-  const cardBOnly = Math.max(0, config.cardNb - config.cardNab);
-  const cardUnion = config.cardNa + config.cardNb - config.cardNab;
+  // Cardinality calculations (2 sets vs 3 sets)
+  const cardAbc = isThreeSets ? Math.max(0, config.cardNabc) : 0;
+  const cardAbOnly = isThreeSets ? Math.max(0, config.cardNab - cardAbc) : Math.max(0, config.cardNab);
+  const cardAcOnly = isThreeSets ? Math.max(0, config.cardNac - cardAbc) : 0;
+  const cardBcOnly = isThreeSets ? Math.max(0, config.cardNbc - cardAbc) : 0;
+  const cardAOnly = isThreeSets
+    ? Math.max(0, config.cardNa - cardAbOnly - cardAcOnly - cardAbc)
+    : Math.max(0, config.cardNa - config.cardNab);
+  const cardBOnly = isThreeSets
+    ? Math.max(0, config.cardNb - cardAbOnly - cardBcOnly - cardAbc)
+    : Math.max(0, config.cardNb - config.cardNab);
+  const cardCOnly = isThreeSets ? Math.max(0, config.cardNc - cardAcOnly - cardBcOnly - cardAbc) : 0;
+
+  const cardUnion = isThreeSets
+    ? config.cardNa +
+      config.cardNb +
+      config.cardNc -
+      config.cardNab -
+      config.cardNac -
+      config.cardNbc +
+      config.cardNabc
+    : config.cardNa + config.cardNb - config.cardNab;
   const cardOutside = Math.max(0, config.cardNs - cardUnion);
 
   let cardinalityError = '';
   if (config.mode === 'kardinalitas') {
-    if (config.cardNab > config.cardNa || config.cardNab > config.cardNb) {
-      cardinalityError = 'Nilai n(A ∩ B) tidak boleh melebihi n(A) maupun n(B).';
-    } else if (cardUnion > config.cardNs) {
-      cardinalityError = `Nilai gabungan n(A ∪ B) = ${cardUnion} melebihi jumlah semesta n(S) = ${config.cardNs}.`;
+    if (!isThreeSets) {
+      if (config.cardNab > config.cardNa || config.cardNab > config.cardNb) {
+        cardinalityError = 'Nilai n(A ∩ B) tidak boleh melebihi n(A) maupun n(B).';
+      } else if (cardUnion > config.cardNs) {
+        cardinalityError = `Nilai gabungan n(A ∪ B) = ${cardUnion} melebihi jumlah semesta n(S) = ${config.cardNs}.`;
+      }
+    } else {
+      if (config.cardNabc > config.cardNab || config.cardNabc > config.cardNac || config.cardNabc > config.cardNbc) {
+        cardinalityError = 'Nilai n(A ∩ B ∩ C) tidak boleh melebihi irisan dua himpunan.';
+      } else if (
+        config.cardNab + config.cardNac - config.cardNabc > config.cardNa ||
+        config.cardNab + config.cardNbc - config.cardNabc > config.cardNb ||
+        config.cardNac + config.cardNbc - config.cardNabc > config.cardNc
+      ) {
+        cardinalityError = 'Jumlah irisan pada himpunan melebihi nilai kardinalitas himpunan induknya.';
+      } else if (cardUnion > config.cardNs) {
+        cardinalityError = `Nilai gabungan n(A ∪ B ∪ C) = ${cardUnion} melebihi jumlah semesta n(S) = ${config.cardNs}.`;
+      }
     }
   }
 
@@ -58,29 +157,45 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
       : '') ||
     cardinalityError;
 
-  const opMeta = OPERATION_META[config.op];
+  const opMeta = config.op ? getOperationMetaForSetCount(config.op, config.setCount) : null;
 
   let resArr: string[] = [];
-  if (config.op === 'union') resArr = unique([...config.setA, ...config.setB]);
-  if (config.op === 'inter') resArr = inter;
-  if (config.op === 'diffAB') resArr = aOnly;
-  if (config.op === 'diffBA') resArr = bOnly;
-  if (config.op === 'compA') resArr = effS.filter((x) => !config.setA.includes(x));
-  if (config.op === 'compB') resArr = effS.filter((x) => !config.setB.includes(x));
+  if (config.op === 'union') {
+    resArr = unique([...config.setA, ...config.setB, ...activeSetC]);
+  } else if (config.op === 'inter') {
+    resArr = isThreeSets ? abc3 : inter2;
+  } else if (config.op === 'diffAB') {
+    resArr = isThreeSets ? aOnly3 : aOnly2;
+  } else if (config.op === 'diffBA') {
+    resArr = isThreeSets ? bOnly3 : bOnly2;
+  } else if (config.op === 'diffCA') {
+    resArr = cOnly3;
+  } else if (config.op === 'compA') {
+    resArr = effS.filter((x) => !config.setA.includes(x));
+  } else if (config.op === 'compB') {
+    resArr = effS.filter((x) => !config.setB.includes(x));
+  } else if (config.op === 'compC') {
+    resArr = effS.filter((x) => !activeSetC.includes(x));
+  }
 
   let cardResult = 0;
   if (config.op === 'union') cardResult = cardUnion;
-  if (config.op === 'inter') cardResult = cardInter;
-  if (config.op === 'diffAB') cardResult = cardAOnly;
-  if (config.op === 'diffBA') cardResult = cardBOnly;
-  if (config.op === 'compA') cardResult = Math.max(0, config.cardNs - config.cardNa);
-  if (config.op === 'compB') cardResult = Math.max(0, config.cardNs - config.cardNb);
+  else if (config.op === 'inter') cardResult = isThreeSets ? cardAbc : config.cardNab;
+  else if (config.op === 'diffAB') cardResult = cardAOnly;
+  else if (config.op === 'diffBA') cardResult = cardBOnly;
+  else if (config.op === 'diffCA') cardResult = cardCOnly;
+  else if (config.op === 'compA') cardResult = Math.max(0, config.cardNs - config.cardNa);
+  else if (config.op === 'compB') cardResult = Math.max(0, config.cardNs - config.cardNb);
+  else if (config.op === 'compC') cardResult = Math.max(0, config.cardNs - config.cardNc);
 
-  const addMembers = (target: 'A' | 'B' | 'S') => {
-    const rawText = target === 'A' ? inputA : target === 'B' ? inputB : inputS;
-    const clearFn = target === 'A' ? setInputA : target === 'B' ? setInputB : setInputS;
-    const maxLen = target === 'S' ? 16 : 8;
-    const key = target === 'A' ? 'setA' : target === 'B' ? 'setB' : 'setS';
+  const addMembers = (target: 'A' | 'B' | 'C' | 'S') => {
+    const rawText =
+      target === 'A' ? inputA : target === 'B' ? inputB : target === 'C' ? inputC : inputS;
+    const clearFn =
+      target === 'A' ? setInputA : target === 'B' ? setInputB : target === 'C' ? setInputC : setInputS;
+    const maxLen = target === 'S' ? 20 : 8;
+    const key =
+      target === 'A' ? 'setA' : target === 'B' ? 'setB' : target === 'C' ? 'setC' : 'setS';
 
     const parsed = rawText
       .split(/[,\n]+/)
@@ -112,16 +227,17 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
     });
   };
 
-  const handleKeyDownAdd = (e: KeyboardEvent<HTMLInputElement>, target: 'A' | 'B' | 'S') => {
+  const handleKeyDownAdd = (e: KeyboardEvent<HTMLInputElement>, target: 'A' | 'B' | 'C' | 'S') => {
     if (e.key === 'Enter') {
       e.preventDefault();
       addMembers(target);
     }
   };
 
-  const removeMember = (target: 'A' | 'B' | 'S', item: string) => {
+  const removeMember = (target: 'A' | 'B' | 'C' | 'S', item: string) => {
     setLimitNotice('');
-    const key = target === 'A' ? 'setA' : target === 'B' ? 'setB' : 'setS';
+    const key =
+      target === 'A' ? 'setA' : target === 'B' ? 'setB' : target === 'C' ? 'setC' : 'setS';
     onChangeConfig({
       ...config,
       [key]: config[key].filter((x) => x !== item),
@@ -129,22 +245,45 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
     });
   };
 
+  const handleSetCountChange = (nextCount: 2 | 3) => {
+    if (nextCount === config.setCount) return;
+    setLimitNotice('');
+    const nextOp =
+      nextCount === 2 && (config.op === 'diffCA' || config.op === 'compC') ? null : config.op;
+    onChangeConfig({
+      ...config,
+      setCount: nextCount,
+      op: nextOp,
+      setC:
+        nextCount === 3 && config.setC.length === 0
+          ? ['Budi', 'Dina', 'Gani']
+          : config.setC,
+      activePresetId: null,
+    });
+  };
+
   const applyPreset = (preset: SimulatorPreset) => {
     setLimitNotice('');
-    setGuessFeedback(null);
     onChangeConfig({
+      setCount: preset.setCount ?? 2,
       mode: preset.mode,
       semestaMode: preset.semestaMode,
-      op: preset.op,
+      op: null,
       setA: [...preset.setA],
       setB: [...preset.setB],
+      setC: preset.setC ? [...preset.setC] : [],
       setS: [...preset.setS],
       labelA: preset.labelA,
       labelB: preset.labelB,
+      labelC: preset.labelC ?? 'C (Himpunan C)',
       cardNs: preset.cardNs,
       cardNa: preset.cardNa,
       cardNb: preset.cardNb,
+      cardNc: preset.cardNc ?? 0,
       cardNab: preset.cardNab,
+      cardNac: preset.cardNac ?? 0,
+      cardNbc: preset.cardNbc ?? 0,
+      cardNabc: preset.cardNabc ?? 0,
       activePresetId: preset.id,
     });
   };
@@ -153,104 +292,135 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
     setLimitNotice('');
     setInputA('');
     setInputB('');
+    setInputC('');
     setInputS('');
-    setGuessInput('');
-    setGuessFeedback(null);
     onChangeConfig({
       ...DEFAULT_SIMULATOR_CONFIG,
+      op: null,
+      setCount: 2,
       setA: [...DEFAULT_SIMULATOR_CONFIG.setA],
       setB: [...DEFAULT_SIMULATOR_CONFIG.setB],
+      setC: [...DEFAULT_SIMULATOR_CONFIG.setC],
       setS: [...DEFAULT_SIMULATOR_CONFIG.setS],
     });
   };
 
-  const handleCheckGuess = () => {
-    const trimmed = guessInput.trim();
-    if (!trimmed) {
-      setGuessFeedback({
-        tone: 'error',
-        text:
-          config.mode === 'anggota'
-            ? 'Masukkan prediksi anggota terlebih dahulu (pisahkan dengan koma, atau ketik "-" jika kosong).'
-            : 'Masukkan prediksi angka kardinalitas terlebih dahulu.',
-      });
-      return;
-    }
-
-    if (config.mode === 'kardinalitas') {
-      const parsedNum = Number(trimmed);
-      if (Number.isNaN(parsedNum)) {
-        setGuessFeedback({ tone: 'error', text: 'Pada Mode Kardinalitas, masukkan angka bulat yang valid.' });
-        return;
-      }
-      if (parsedNum === cardResult) {
-        setGuessFeedback({
-          tone: 'success',
-          text: `Tepat sekali! Prediksi Anda (${parsedNum}) sesuai dengan nilai n(${opMeta.symbol}) = ${cardResult}.`,
-        });
-      } else {
-        setGuessFeedback({
-          tone: 'info',
-          text: `Prediksi Anda ${parsedNum}, sedangkan hasil operasi ${opMeta.symbol} adalah ${cardResult}. Perhatikan wilayah arsiran pada diagram!`,
-        });
-      }
-      return;
-    }
-
-    const guessedTokens =
-      trimmed === '-' || trimmed === '∅' || trimmed === '{}'
-        ? []
-        : unique(
-            trimmed
-              .split(/[,\n]+/)
-              .map((s) => s.trim())
-              .filter(Boolean)
-          );
-
-    const normalize = (arr: string[]) => arr.map((s) => s.toLowerCase()).sort();
-    const normGuess = normalize(guessedTokens);
-    const normActual = normalize(resArr);
-
-    const exactMatch =
-      normGuess.length === normActual.length && normGuess.every((v, i) => v === normActual[i]);
-
-    if (exactMatch) {
-      setGuessFeedback({
-        tone: 'success',
-        text: `Tepat sekali! Prediksi Anda cocok dengan hasil ${opMeta.symbol} = {${resArr.join(', ')}}.`,
-      });
-    } else {
-      setGuessFeedback({
-        tone: 'info',
-        text: `Tebakan Anda belum persis sama. Bandingkan dengan Hasil Operasi: ${opMeta.symbol} = {${resArr.join(', ')}}.`,
-      });
-    }
+  const handleToggleOperation = (op: SetOperation) => {
+    const nextOp = config.op === op ? null : op;
+    onChangeConfig({ ...config, op: nextOp });
   };
+
+  const openPresetModal = () => {
+    setPresetError('');
+    setPresetName(`Preset Saya ${customPresets.length + 1}`);
+    setPresetSetCount(2);
+    setPresetLabelA('A (Himpunan A)');
+    setPresetMembersA('Ahmad, Budi, Citra');
+    setPresetLabelB('B (Himpunan B)');
+    setPresetMembersB('Citra, Dina, Eka');
+    setPresetLabelC('C (Himpunan C)');
+    setPresetMembersC('Budi, Eka, Faris');
+    setPresetSemestaMode('manual');
+    setPresetMembersS('Ahmad, Budi, Citra, Dina, Eka, Faris, Gani');
+    setPresetModalOpen(true);
+  };
+
+  const handleSaveCustomPreset = (e: FormEvent) => {
+    e.preventDefault();
+    const cleanName = presetName.trim();
+    if (!cleanName) {
+      setPresetError('Nama preset tidak boleh kosong.');
+      return;
+    }
+
+    const parsedA = parseList(presetMembersA).slice(0, 8);
+    const parsedB = parseList(presetMembersB).slice(0, 8);
+    const parsedC = presetSetCount === 3 ? parseList(presetMembersC).slice(0, 8) : [];
+    const unionAll = unique([...parsedA, ...parsedB, ...parsedC]);
+
+    if (unionAll.length === 0) {
+      setPresetError('Isi minimal satu anggota pada Himpunan A, B, atau C.');
+      return;
+    }
+
+    const parsedManualS = parseList(presetMembersS);
+    const finalS =
+      presetSemestaMode === 'auto'
+        ? unionAll
+        : unique([...unionAll, ...parsedManualS]).slice(0, 20);
+
+    const newPreset: SimulatorPreset = {
+      id: `custom-${Date.now()}`,
+      chipLabel: cleanName,
+      title: cleanName,
+      isCustom: true,
+      setCount: presetSetCount,
+      mode: 'anggota',
+      semestaMode: presetSemestaMode,
+      op: null,
+      labelA: presetLabelA.trim() || 'A (Himpunan A)',
+      labelB: presetLabelB.trim() || 'B (Himpunan B)',
+      labelC: presetLabelC.trim() || 'C (Himpunan C)',
+      setA: parsedA,
+      setB: parsedB,
+      setC: parsedC,
+      setS: finalS,
+      cardNs: finalS.length,
+      cardNa: parsedA.length,
+      cardNb: parsedB.length,
+      cardNc: parsedC.length,
+      cardNab: parsedA.filter((x) => parsedB.includes(x)).length,
+      cardNac: parsedA.filter((x) => parsedC.includes(x)).length,
+      cardNbc: parsedB.filter((x) => parsedC.includes(x)).length,
+      cardNabc: parsedA.filter((x) => parsedB.includes(x) && parsedC.includes(x)).length,
+    };
+
+    onAddCustomPreset(newPreset);
+    applyPreset(newPreset);
+    setPresetModalOpen(false);
+  };
+
+  const allPresets = [...SIMULATOR_PRESETS, ...customPresets];
+  const activeOperations = isThreeSets ? OPERATIONS_3_SETS : OPERATIONS_2_SETS;
+  const semestaCountDisplay = config.mode === 'anggota' ? effS.length : config.cardNs;
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* Page Header + Reset Simulator */}
+      {/* Page Header + Petunjuk & Reset */}
       <div className="bg-white border-b-[3px] border-black">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
-          <div className="flex flex-col gap-xs">
+          <div className="flex flex-col gap-xs min-w-0">
             <h1 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
               Simulator Diagram Venn
             </h1>
-            <p className="font-body text-body-md text-black/80">
-              Eksplorasi hubungan dua himpunan (A dan B) dalam semesta S secara interaktif.
+            <p className="font-body text-body-md text-black/80 text-pretty">
+              Eksplorasi hubungan {isThreeSets ? 'tiga himpunan (A, B, dan C)' : 'dua himpunan (A dan B)'} dalam semesta S secara interaktif.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md bg-[#FECDD3] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              restart_alt
-            </span>
-            <span>Reset Simulator</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-sm">
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#BAE6FD] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                help
+              </span>
+              <span>Petunjuk Penggunaan</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#FECDD3] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                restart_alt
+              </span>
+              <span>Reset Simulator</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -259,75 +429,141 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
           {/* 2. Baris Kontrol Atas */}
           <section
             aria-label="Kontrol mode dan preset"
-            className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col lg:flex-row lg:items-center justify-between gap-lg"
+            className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col gap-lg"
           >
-            {/* Segmented Control 1: Mode Representasi */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-sm">
-              <span className="font-label font-extrabold text-label-md text-black whitespace-nowrap">
-                Mode Representasi:
-              </span>
-              <div
-                role="group"
-                aria-label="Pilih mode representasi"
-                className="inline-flex p-xs rounded-md bg-[#FFF9E6] border-[2.5px] border-black gap-xs"
-              >
-                <button
-                  type="button"
-                  aria-pressed={config.mode === 'anggota'}
-                  onClick={() => {
-                    setGuessFeedback(null);
-                    onChangeConfig({ ...config, mode: 'anggota' });
-                  }}
-                  className={`min-h-[40px] px-lg py-xs rounded-sm border-2 font-headline font-extrabold text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                    config.mode === 'anggota'
-                      ? 'bg-[#FFEE32] text-black border-black shadow-[2px_2px_0px_#000]'
-                      : 'bg-transparent border-transparent text-black hover:bg-white'
-                  }`}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-lg">
+              {/* Segmented Control 1: Mode Representasi */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-sm">
+                <span className="font-label font-extrabold text-label-md text-black whitespace-nowrap">
+                  Mode Representasi:
+                </span>
+                <div
+                  role="group"
+                  aria-label="Pilih mode representasi"
+                  className="inline-flex flex-wrap p-xs rounded-md bg-[#FFF9E6] border-[2.5px] border-black gap-xs"
                 >
-                  Mode Anggota
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={config.mode === 'kardinalitas'}
-                  onClick={() => {
-                    setGuessFeedback(null);
-                    onChangeConfig({ ...config, mode: 'kardinalitas' });
-                  }}
-                  className={`min-h-[40px] px-lg py-xs rounded-sm border-2 font-headline font-extrabold text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                    config.mode === 'kardinalitas'
-                      ? 'bg-[#FFEE32] text-black border-black shadow-[2px_2px_0px_#000]'
-                      : 'bg-transparent border-transparent text-black hover:bg-white'
-                  }`}
+                  <button
+                    type="button"
+                    aria-pressed={config.mode === 'anggota'}
+                    onClick={() => {
+                      onChangeConfig({ ...config, mode: 'anggota' });
+                    }}
+                    className={`min-h-[40px] px-lg py-xs rounded-sm border-2 font-headline font-extrabold text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                      config.mode === 'anggota'
+                        ? 'bg-[#FFEE32] text-black border-black shadow-[2px_2px_0px_#000]'
+                        : 'bg-transparent border-transparent text-black hover:bg-white'
+                    }`}
+                  >
+                    Mode Anggota
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={config.mode === 'kardinalitas'}
+                    onClick={() => {
+                      onChangeConfig({ ...config, mode: 'kardinalitas' });
+                    }}
+                    className={`min-h-[40px] px-lg py-xs rounded-sm border-2 font-headline font-extrabold text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                      config.mode === 'kardinalitas'
+                        ? 'bg-[#FFEE32] text-black border-black shadow-[2px_2px_0px_#000]'
+                        : 'bg-transparent border-transparent text-black hover:bg-white'
+                    }`}
+                  >
+                    Mode Kardinalitas
+                  </button>
+                </div>
+              </div>
+
+              {/* Segmented Control 2: Jumlah Himpunan (Default 2, Maks 3) */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-sm">
+                <span className="font-label font-extrabold text-label-md text-black whitespace-nowrap">
+                  Jumlah Himpunan:
+                </span>
+                <div
+                  role="group"
+                  aria-label="Pilih jumlah himpunan"
+                  className="inline-flex p-xs rounded-md bg-[#FFF9E6] border-[2.5px] border-black gap-xs"
                 >
-                  Mode Kardinalitas
-                </button>
+                  <button
+                    type="button"
+                    aria-pressed={config.setCount === 2}
+                    onClick={() => handleSetCountChange(2)}
+                    className={`min-h-[40px] px-md py-xs rounded-sm border-2 font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                      config.setCount === 2
+                        ? 'bg-[#A3E635] text-black border-black shadow-[2px_2px_0px_#000]'
+                        : 'bg-transparent border-transparent text-black hover:bg-white'
+                    }`}
+                  >
+                    2 Himpunan (A, B)
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={config.setCount === 3}
+                    onClick={() => handleSetCountChange(3)}
+                    className={`min-h-[40px] px-md py-xs rounded-sm border-2 font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                      config.setCount === 3
+                        ? 'bg-[#A3E635] text-black border-black shadow-[2px_2px_0px_#000]'
+                        : 'bg-transparent border-transparent text-black hover:bg-white'
+                    }`}
+                  >
+                    3 Himpunan (Maks. 3)
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Preset Selector */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-sm">
-              <span className="font-label font-extrabold text-label-md text-black whitespace-nowrap">
-                Skenario Cepat:
-              </span>
-              <div className="flex flex-wrap gap-xs">
-                {SIMULATOR_PRESETS.map((preset) => {
-                  const active = config.activePresetId === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => applyPreset(preset)}
-                      className={`inline-flex items-center min-h-[40px] px-md py-xs rounded-full border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                        active
-                          ? 'bg-[#A3E635] text-black shadow-[3px_3px_0px_#000]'
-                          : 'bg-white text-black hover:bg-[#BAE6FD] shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
-                      }`}
-                    >
-                      {preset.chipLabel}
-                    </button>
-                  );
-                })}
+            {/* Baris Skenario Cepat + Tombol Buat Preset Mandiri */}
+            <div className="pt-md border-t-[2.5px] border-black flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-sm flex-wrap">
+                <span className="font-label font-extrabold text-label-md text-black whitespace-nowrap">
+                  Skenario Cepat:
+                </span>
+                <div className="flex flex-wrap items-center gap-xs">
+                  {allPresets.map((preset) => {
+                    const active = config.activePresetId === preset.id;
+                    return (
+                      <div key={preset.id} className="inline-flex items-center">
+                        <button
+                          type="button"
+                          onClick={() => applyPreset(preset)}
+                          className={`inline-flex items-center gap-xs min-h-[38px] px-md py-xs border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                            preset.isCustom ? 'rounded-l-full border-r-0' : 'rounded-full'
+                          } ${
+                            active
+                              ? 'bg-[#A3E635] text-black shadow-[3px_3px_0px_#000]'
+                              : 'bg-white text-black hover:bg-[#BAE6FD] shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                          }`}
+                        >
+                          <span>{preset.chipLabel}</span>
+                        </button>
+                        {preset.isCustom && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteCustomPreset(preset.id)}
+                            aria-label={`Hapus preset ${preset.chipLabel}`}
+                            title="Hapus preset kustom"
+                            className="inline-flex items-center justify-center min-h-[38px] px-xs rounded-r-full bg-[#FECDD3] hover:bg-[#FB7185] text-black border-[2.5px] border-black shadow-[2px_2px_0px_#000] transition-colors"
+                          >
+                            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                              close
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={openPresetModal}
+                className="inline-flex items-center justify-center gap-xs self-start sm:self-auto min-h-[40px] px-lg py-xs rounded-md bg-[#F472B6] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-md whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  add_circle
+                </span>
+                <span>Buat Preset</span>
+              </button>
             </div>
           </section>
 
@@ -337,7 +573,7 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
             <section aria-label="Panel input himpunan" className="lg:col-span-5 flex flex-col gap-lg">
               {config.mode === 'anggota' ? (
                 <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-xl">
-                  <div className="flex items-center justify-between gap-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-sm">
                     <h2 className="font-headline font-black text-headline-md text-black">Input Himpunan</h2>
                     <span className="px-sm py-0.5 rounded-full bg-[#FFEE32] border-2 border-black font-label font-bold text-label-md text-black">
                       Maks. 8 anggota/himpunan
@@ -367,7 +603,7 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                             : 'border-transparent text-black hover:bg-white'
                         }`}
                       >
-                        Semesta Otomatis (S = A ∪ B)
+                        {isThreeSets ? 'Otomatis (A ∪ B ∪ C)' : 'Otomatis (A ∪ B)'}
                       </button>
                       <button
                         type="button"
@@ -377,7 +613,10 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                           onChangeConfig({
                             ...config,
                             semestaMode: 'manual',
-                            setS: config.setS.length > 0 ? config.setS : unique([...config.setA, ...config.setB]),
+                            setS:
+                              config.setS.length > 0
+                                ? config.setS
+                                : unique([...config.setA, ...config.setB, ...activeSetC]),
                           });
                         }}
                         className={`min-h-[40px] px-sm py-xs rounded-sm border-2 font-headline font-extrabold text-label-md text-center transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
@@ -395,10 +634,10 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                   <div className="flex flex-col gap-sm p-lg rounded-lg bg-[#FFFDF5] border-[2.5px] border-black shadow-[4px_4px_0px_#000]">
                     <div className="flex items-center justify-between gap-sm">
                       <label htmlFor="input-s" className="font-headline font-black text-title-md text-black">
-                        Himpunan Semesta (S)
+                        Himpunan Semesta (S = {effS.length})
                       </label>
                       <span className="font-math font-bold text-label-md text-black tabular-nums">
-                        {effS.length}/16
+                        {effS.length}/20
                       </span>
                     </div>
                     <div className="flex gap-sm">
@@ -410,9 +649,11 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         onChange={(e) => setInputS(e.target.value)}
                         onKeyDown={(e) => handleKeyDownAdd(e, 'S')}
                         placeholder={
-                          config.semestaMode === 'auto' ? 'Otomatis mengikuti A ∪ B' : 'Tambah anggota S'
+                          config.semestaMode === 'auto'
+                            ? 'Otomatis mengikuti gabungan'
+                            : 'Tambah anggota S'
                         }
-                        className={`flex-1 min-h-[44px] px-md py-sm rounded-md border-[2.5px] border-black text-body-md font-medium ${
+                        className={`flex-1 min-w-0 min-h-[44px] px-md py-sm rounded-md border-[2.5px] border-black text-body-md font-medium ${
                           config.semestaMode === 'auto'
                             ? 'bg-black/5 text-black/50 cursor-not-allowed'
                             : 'bg-white text-black focus:bg-[#FFF9E6] focus:outline-none'
@@ -422,7 +663,7 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         type="button"
                         disabled={config.semestaMode === 'auto'}
                         onClick={() => addMembers('S')}
-                        className={`min-h-[44px] px-lg py-sm rounded-md border-[2.5px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
+                        className={`min-h-[44px] px-lg py-sm rounded-md border-[2.5px] border-black font-headline font-black text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change ${
                           config.semestaMode === 'auto'
                             ? 'bg-black/10 text-black/40 cursor-not-allowed'
                             : 'bg-[#A3E635] text-black shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
@@ -431,10 +672,10 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         Tambah
                       </button>
                     </div>
-                    <p className="font-label font-semibold text-label-sm text-black/75">
+                    <p className="font-label font-semibold text-label-sm text-black/75 text-pretty">
                       {config.semestaMode === 'auto'
-                        ? 'Semesta otomatis berisi seluruh anggota A dan B (maksimal 16 anggota).'
-                        : 'Tambahkan anggota S termasuk elemen di luar A dan B (maksimal 16 anggota).'}
+                        ? 'Semesta otomatis berisi seluruh anggota himpunan (maksimal 20 anggota).'
+                        : 'Tambahkan anggota S termasuk elemen di luar himpunan (maksimal 20 anggota).'}
                     </p>
                     <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan Semesta">
                       {effS.map((item) => (
@@ -478,12 +719,12 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         onChange={(e) => setInputA(e.target.value)}
                         onKeyDown={(e) => handleKeyDownAdd(e, 'A')}
                         placeholder="Contoh: Ahmad, Budi"
-                        className="flex-1 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black placeholder:text-black/45 text-body-md font-medium focus:bg-[#FFFDF5] focus:outline-none"
+                        className="flex-1 min-w-0 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black placeholder:text-black/45 text-body-md font-medium focus:bg-[#FFFDF5] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => addMembers('A')}
-                        className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                        className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                       >
                         Tambah
                       </button>
@@ -531,18 +772,18 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         onChange={(e) => setInputB(e.target.value)}
                         onKeyDown={(e) => handleKeyDownAdd(e, 'B')}
                         placeholder="Contoh: Citra, Eka"
-                        className="flex-1 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black placeholder:text-black/45 text-body-md font-medium focus:bg-[#FFFDF5] focus:outline-none"
+                        className="flex-1 min-w-0 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black placeholder:text-black/45 text-body-md font-medium focus:bg-[#FFFDF5] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => addMembers('B')}
-                        className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-[#F472B6] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                        className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-[#F472B6] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                       >
                         Tambah
                       </button>
                     </div>
                     <span className="font-label font-semibold text-label-sm text-black">
-                      Anggota yang sama di A dan B otomatis masuk ke wilayah irisan.
+                      Anggota yang sama antar himpunan otomatis masuk ke wilayah irisan.
                     </span>
                     <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan B">
                       {config.setB.map((item) => (
@@ -566,6 +807,78 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                     </div>
                   </div>
 
+                  {/* Input Himpunan C (jika 3 himpunan) atau Tombol Tambah Himpunan C (Maks. 3) */}
+                  {isThreeSets ? (
+                    <div className="flex flex-col gap-sm p-lg rounded-lg bg-[#DCFCE7] border-[2.5px] border-black shadow-[4px_4px_0px_#000]">
+                      <div className="flex items-center justify-between gap-sm">
+                        <label htmlFor="input-c" className="font-headline font-black text-title-md text-black">
+                          {config.labelC}
+                        </label>
+                        <div className="flex items-center gap-xs">
+                          <span className="font-math font-bold text-label-md text-black tabular-nums">
+                            {config.setC.length}/8
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleSetCountChange(2)}
+                            className="px-sm py-0.5 rounded-sm bg-[#FECDD3] hover:bg-[#FB7185] border-2 border-black font-headline font-extrabold text-label-sm text-black transition-colors"
+                          >
+                            Hapus C
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex gap-sm">
+                        <input
+                          id="input-c"
+                          type="text"
+                          value={inputC}
+                          onChange={(e) => setInputC(e.target.value)}
+                          onKeyDown={(e) => handleKeyDownAdd(e, 'C')}
+                          placeholder="Contoh: Budi, Gani"
+                          className="flex-1 min-w-0 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black placeholder:text-black/45 text-body-md font-medium focus:bg-[#FFFDF5] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => addMembers('C')}
+                          className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-[#A3E635] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                        >
+                          Tambah
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan C">
+                        {config.setC.map((item) => (
+                          <span
+                            key={`c-${item}`}
+                            className="inline-flex items-center min-h-[30px] gap-xs pl-md pr-xs py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
+                          >
+                            <span className="text-label-md font-body font-bold">{item}</span>
+                            <button
+                              type="button"
+                              aria-label={`Hapus ${item} dari C`}
+                              onClick={() => removeMember('C', item)}
+                              className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                            >
+                              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                                close
+                              </span>
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleSetCountChange(3)}
+                      className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-lg bg-[#FFF9E6] hover:bg-[#A3E635] text-black border-[2.5px] border-dashed border-black font-headline font-black text-label-lg transition-colors duration-state-change"
+                    >
+                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                        add_circle_outline
+                      </span>
+                      <span>Tambah Himpunan C (Maks. 3 Himpunan)</span>
+                    </button>
+                  )}
+
                   {/* Area Alert Validasi */}
                   {validationMessage && (
                     <div
@@ -584,12 +897,13 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
               ) : (
                 /* Panel Mode Kardinalitas */
                 <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-lg">
-                  <div className="flex items-center justify-between gap-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-sm">
                     <h2 className="font-headline font-black text-headline-md text-black">Input Kardinalitas</h2>
                     <span className="px-sm py-0.5 rounded-full bg-[#FFEE32] border-2 border-black font-label font-bold text-label-md text-black">
                       Hanya nilai jumlah
                     </span>
                   </div>
+
                   <div className="grid grid-cols-2 gap-md">
                     <label className="flex flex-col gap-xs">
                       <span className="font-math font-bold text-label-md text-black">n(S)</span>
@@ -627,6 +941,20 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         className="min-h-[44px] px-md py-sm rounded-md bg-[#FEF08A] border-[2.5px] border-black text-body-md font-math font-bold tabular-nums focus:outline-none"
                       />
                     </label>
+                    {isThreeSets && (
+                      <label className="flex flex-col gap-xs">
+                        <span className="font-math font-bold text-label-md text-black">n(C)</span>
+                        <input
+                          type="number"
+                          min={0}
+                          value={config.cardNc}
+                          onChange={(e) =>
+                            onChangeConfig({ ...config, cardNc: Math.max(0, parseInt(e.target.value || '0', 10)) })
+                          }
+                          className="min-h-[44px] px-md py-sm rounded-md bg-[#DCFCE7] border-[2.5px] border-black text-body-md font-math font-bold tabular-nums focus:outline-none"
+                        />
+                      </label>
+                    )}
                     <label className="flex flex-col gap-xs">
                       <span className="font-math font-bold text-label-md text-black">n(A ∩ B)</span>
                       <input
@@ -636,11 +964,61 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         onChange={(e) =>
                           onChangeConfig({ ...config, cardNab: Math.max(0, parseInt(e.target.value || '0', 10)) })
                         }
-                        className="min-h-[44px] px-md py-sm rounded-md bg-[#F472B6]/40 border-[2.5px] border-black text-body-md font-math font-bold tabular-nums focus:outline-none"
+                        className="min-h-[44px] px-md py-sm rounded-md bg-[#F472B6]/35 border-[2.5px] border-black text-body-md font-math font-bold tabular-nums focus:outline-none"
                       />
                     </label>
+                    {isThreeSets && (
+                      <>
+                        <label className="flex flex-col gap-xs">
+                          <span className="font-math font-bold text-label-md text-black">n(A ∩ C)</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={config.cardNac}
+                            onChange={(e) =>
+                              onChangeConfig({
+                                ...config,
+                                cardNac: Math.max(0, parseInt(e.target.value || '0', 10)),
+                              })
+                            }
+                            className="min-h-[44px] px-md py-sm rounded-md bg-[#F472B6]/35 border-[2.5px] border-black text-body-md font-math font-bold tabular-nums focus:outline-none"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-xs">
+                          <span className="font-math font-bold text-label-md text-black">n(B ∩ C)</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={config.cardNbc}
+                            onChange={(e) =>
+                              onChangeConfig({
+                                ...config,
+                                cardNbc: Math.max(0, parseInt(e.target.value || '0', 10)),
+                              })
+                            }
+                            className="min-h-[44px] px-md py-sm rounded-md bg-[#F472B6]/35 border-[2.5px] border-black text-body-md font-math font-bold tabular-nums focus:outline-none"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-xs">
+                          <span className="font-math font-bold text-label-md text-black">n(A ∩ B ∩ C)</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={config.cardNabc}
+                            onChange={(e) =>
+                              onChangeConfig({
+                                ...config,
+                                cardNabc: Math.max(0, parseInt(e.target.value || '0', 10)),
+                              })
+                            }
+                            className="min-h-[44px] px-md py-sm rounded-md bg-[#FFEE32] border-[2.5px] border-black text-body-md font-math font-bold tabular-nums focus:outline-none"
+                          />
+                        </label>
+                      </>
+                    )}
                   </div>
-                  <p className="font-body text-body-md text-black/80">
+
+                  <p className="font-body text-body-md text-black/80 text-pretty">
                     Mode Kardinalitas menampilkan jumlah elemen di setiap wilayah tanpa nama anggota fiktif.
                   </p>
                   {validationMessage && (
@@ -661,74 +1039,81 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
             </section>
 
             {/* KOLOM KANAN: Visualisasi, Operasi, Hasil, Status & Prediksi */}
-            <section aria-label="Visualisasi diagram dan hasil operasi" className="lg:col-span-7 flex flex-col gap-lg">
-              {/* Panel Pilihan Operasi (6 Pill Buttons) */}
-              <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg flex flex-col gap-md">
-                <div className="flex flex-wrap items-center justify-between gap-sm">
-                  <h2 className="font-headline font-black text-title-lg text-black">Pilih Operasi Himpunan</h2>
-                  <span className="px-md py-xs rounded-full bg-[#FFEE32] border-2 border-black font-label font-extrabold text-label-md text-black">
-                    Aktif: {opMeta.name} ({opMeta.symbol})
-                  </span>
-                </div>
-                <div role="radiogroup" aria-label="Pilihan operasi himpunan" className="grid grid-cols-2 sm:grid-cols-3 gap-sm">
-                  {OPERATIONS.map((op) => {
-                    const meta = OPERATION_META[op];
-                    const active = config.op === op;
-                    return (
-                      <button
-                        key={op}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => {
-                          setGuessFeedback(null);
-                          onChangeConfig({ ...config, op });
-                        }}
-                        className={`min-h-[44px] px-md py-sm rounded-md border-[2.5px] border-black font-headline font-extrabold text-left flex items-center justify-between gap-xs transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                          active
-                            ? 'bg-[#FFEE32] text-black shadow-[3px_3px_0px_#000] -translate-x-[1px] -translate-y-[1px]'
-                            : 'bg-white text-black hover:bg-[#BAE6FD] shadow-[2px_2px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
-                        }`}
-                      >
-                        <span className="text-label-md">{meta.shortName}</span>
-                        <span className="font-math font-bold text-math-md">{meta.symbol}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+            <section aria-label="Visualisasi diagram dan hasil operasi" className="lg:col-span-7 flex flex-col gap-lg min-w-0">
+              {/* Panel Pilihan Operasi (Toggleable, Unselected by Default) */}
+              <OperationSelector
+                setCount={config.setCount}
+                operations={activeOperations}
+                selectedOp={config.op}
+                onToggleOperation={handleToggleOperation}
+              />
 
               {/* Area Diagram Venn SVG */}
               <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col gap-md">
                 <div className="flex flex-wrap items-center justify-between gap-sm">
                   <h2 className="font-headline font-black text-title-md text-black">Visualisasi Diagram Venn</h2>
-                  <div className="flex items-center gap-md text-label-md font-label font-extrabold text-black">
+                  <div className="flex flex-wrap items-center gap-md text-label-md font-label font-extrabold text-black">
                     <span className="inline-flex items-center gap-xs">
-                      <span className="w-3.5 h-3.5 rounded-full bg-[#60A5FA] border-2 border-black inline-block" /> A
+                      <span
+                        className="w-4 h-4 rounded-sm border-2 border-black inline-block"
+                        style={{
+                          backgroundColor: 'var(--venn-shade-bg)',
+                          backgroundImage:
+                            'repeating-linear-gradient(45deg, transparent, transparent 2px, var(--venn-hatch-stroke) 2px, var(--venn-hatch-stroke) 4px)',
+                        }}
+                        aria-hidden="true"
+                      />
+                      Daerah Diarsir
                     </span>
                     <span className="inline-flex items-center gap-xs">
-                      <span className="w-3.5 h-3.5 rounded-full bg-[#FFEE32] border-2 border-black inline-block" /> B
-                    </span>
-                    <span className="inline-flex items-center gap-xs">
-                      <span className="w-3.5 h-3.5 rounded-full bg-[#F472B6] border-2 border-black inline-block" /> A ∩ B
+                      <span
+                        className="w-4 h-4 rounded-sm bg-white border-2 border-black inline-block"
+                        aria-hidden="true"
+                      />
+                      Tidak Dipilih
                     </span>
                   </div>
                 </div>
 
                 <div className="bg-[#FFFDF5] border-[2.5px] border-black rounded-lg p-sm md:p-md">
                   <VennDiagramSvg
-                    highlightOp={config.op}
+                    setCount={config.setCount}
+                    highlightOp={config.op ?? 'none'}
+                    semestaCount={semestaCountDisplay}
                     labelA={config.labelA}
                     labelB={config.labelB}
-                    aOnlyLines={config.mode === 'anggota' ? aOnly : [String(cardAOnly)]}
-                    interLines={config.mode === 'anggota' ? inter : [String(cardInter)]}
-                    bOnlyLines={config.mode === 'anggota' ? bOnly : [String(cardBOnly)]}
+                    labelC={config.labelC}
+                    aOnlyLines={
+                      config.mode === 'anggota'
+                        ? isThreeSets
+                          ? aOnly3
+                          : aOnly2
+                        : [String(cardAOnly)]
+                    }
+                    interLines={
+                      config.mode === 'anggota'
+                        ? isThreeSets
+                          ? abOnly3
+                          : inter2
+                        : [String(isThreeSets ? cardAbOnly : config.cardNab)]
+                    }
+                    bOnlyLines={
+                      config.mode === 'anggota'
+                        ? isThreeSets
+                          ? bOnly3
+                          : bOnly2
+                        : [String(cardBOnly)]
+                    }
+                    cOnlyLines={config.mode === 'anggota' ? cOnly3 : [String(cardCOnly)]}
+                    acOnlyLines={config.mode === 'anggota' ? acOnly3 : [String(cardAcOnly)]}
+                    bcOnlyLines={config.mode === 'anggota' ? bcOnly3 : [String(cardBcOnly)]}
+                    abcLines={config.mode === 'anggota' ? abc3 : [String(cardAbc)]}
                     outsideText={
                       config.mode === 'anggota'
                         ? outside.length > 0
-                          ? `Di luar A & B: ${outside.join(', ')}`
+                          ? `Di luar himpunan: ${outside.join(', ')}`
                           : undefined
-                        : `Di luar A & B: ${cardOutside}`
+                        : `Di luar himpunan: ${cardOutside}`
                     }
                   />
                 </div>
@@ -738,30 +1123,49 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
               <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md">
                 <header className="flex flex-wrap items-center justify-between gap-sm">
                   <h2 className="font-headline font-black text-title-lg text-black">Hasil Operasi</h2>
-                  <span className="px-md py-xs rounded-full bg-[#A3E635] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-math font-bold text-math-md tabular-nums">
-                    {config.mode === 'anggota'
-                      ? `n(${opMeta.symbol}) = ${resArr.length}`
-                      : `Kardinalitas: ${cardResult}`}
-                  </span>
+                  {opMeta ? (
+                    <span className="px-md py-xs rounded-full bg-[#A3E635] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-math font-bold text-math-md tabular-nums">
+                      {config.mode === 'anggota'
+                        ? `n(${opMeta.symbol}) = ${resArr.length}`
+                        : `Kardinalitas: ${cardResult}`}
+                    </span>
+                  ) : (
+                    <span className="px-md py-xs rounded-full bg-[#FFF9E6] border-2 border-black text-black font-label font-extrabold text-label-md">
+                      Menunggu Pilihan Operasi
+                    </span>
+                  )}
                 </header>
-                <div className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs">
-                  <p className="font-math font-bold text-math-lg text-black tabular-nums">
-                    {config.mode === 'anggota'
-                      ? resArr.length > 0
-                        ? `${opMeta.symbol} = {${resArr.join(', ')}}`
-                        : `${opMeta.symbol} = ∅`
-                      : `n(${opMeta.symbol}) = ${cardResult}`}
-                  </p>
-                  <p className="font-body font-medium text-body-md text-black text-pretty">{opMeta.desc}</p>
-                </div>
+
+                {opMeta ? (
+                  <div className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs">
+                    <p className="font-math font-bold text-math-lg text-black tabular-nums break-words">
+                      {config.mode === 'anggota'
+                        ? resArr.length > 0
+                          ? `${opMeta.symbol} = {${resArr.join(', ')}}`
+                          : `${opMeta.symbol} = ∅`
+                        : `n(${opMeta.symbol}) = ${cardResult}`}
+                    </p>
+                    <p className="font-body font-medium text-body-md text-black text-pretty">{opMeta.desc}</p>
+                  </div>
+                ) : (
+                  <div className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black flex items-start gap-sm">
+                    <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
+                      touch_app
+                    </span>
+                    <p className="font-body font-medium text-body-md text-black text-pretty">
+                      Belum ada operasi yang dipilih. Klik salah satu tombol pada panel{' '}
+                      <strong>Pilih Operasi Himpunan</strong> untuk mengarsir wilayah dan melihat hasilnya.
+                    </p>
+                  </div>
+                )}
               </article>
 
               {/* Panel Penjelasan Status Keanggotaan */}
               <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md">
                 <h2 className="font-headline font-black text-title-lg text-black">
                   {config.mode === 'anggota'
-                    ? 'Status Keanggotaan Semesta (S)'
-                    : 'Ringkasan Kardinalitas Wilayah Semesta (S)'}
+                    ? `Status Keanggotaan Semesta (S = ${effS.length})`
+                    : `Ringkasan Kardinalitas Wilayah Semesta (S = ${config.cardNs})`}
                 </h2>
                 <div className="overflow-x-auto border-2 border-black rounded-lg">
                   {config.mode === 'anggota' ? (
@@ -783,10 +1187,22 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                           effS.map((member) => {
                             const inA = config.setA.includes(member);
                             const inB = config.setB.includes(member);
-                            let pos = 'Di luar A dan B';
-                            if (inA && inB) pos = 'Anggota A dan B (Irisan)';
-                            else if (inA) pos = 'Anggota A saja';
-                            else if (inB) pos = 'Anggota B saja';
+                            const inC = isThreeSets && config.setC.includes(member);
+
+                            let pos = isThreeSets ? 'Di luar A, B, dan C' : 'Di luar A dan B';
+                            if (isThreeSets) {
+                              if (inA && inB && inC) pos = 'Irisan A, B, dan C (A ∩ B ∩ C)';
+                              else if (inA && inB) pos = 'Irisan A dan B saja';
+                              else if (inA && inC) pos = 'Irisan A dan C saja';
+                              else if (inB && inC) pos = 'Irisan B dan C saja';
+                              else if (inA) pos = 'Anggota A saja';
+                              else if (inB) pos = 'Anggota B saja';
+                              else if (inC) pos = 'Anggota C saja';
+                            } else {
+                              if (inA && inB) pos = 'Anggota A dan B (Irisan)';
+                              else if (inA) pos = 'Anggota A saja';
+                              else if (inB) pos = 'Anggota B saja';
+                            }
 
                             return (
                               <tr key={`row-${member}`} className="bg-white">
@@ -811,7 +1227,7 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                       <tbody className="divide-y-2 divide-black">
                         <tr className="bg-white">
                           <td className="py-sm px-md font-body text-body-md text-black font-bold">
-                            Anggota A saja (A − B)
+                            {isThreeSets ? 'Anggota A saja (A − (B ∪ C))' : 'Anggota A saja (A − B)'}
                           </td>
                           <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
                             {cardAOnly}
@@ -819,23 +1235,61 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                         </tr>
                         <tr className="bg-white">
                           <td className="py-sm px-md font-body text-body-md text-black font-bold">
-                            Irisan A dan B (A ∩ B)
-                          </td>
-                          <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
-                            {cardInter}
-                          </td>
-                        </tr>
-                        <tr className="bg-white">
-                          <td className="py-sm px-md font-body text-body-md text-black font-bold">
-                            Anggota B saja (B − A)
+                            {isThreeSets ? 'Anggota B saja (B − (A ∪ C))' : 'Anggota B saja (B − A)'}
                           </td>
                           <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
                             {cardBOnly}
                           </td>
                         </tr>
+                        {isThreeSets && (
+                          <tr className="bg-white">
+                            <td className="py-sm px-md font-body text-body-md text-black font-bold">
+                              Anggota C saja (C − (A ∪ B))
+                            </td>
+                            <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
+                              {cardCOnly}
+                            </td>
+                          </tr>
+                        )}
                         <tr className="bg-white">
                           <td className="py-sm px-md font-body text-body-md text-black font-bold">
-                            Di luar A dan B ((A ∪ B)ᶜ)
+                            {isThreeSets ? 'Irisan A dan B saja' : 'Irisan A dan B (A ∩ B)'}
+                          </td>
+                          <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
+                            {isThreeSets ? cardAbOnly : cardAbOnly}
+                          </td>
+                        </tr>
+                        {isThreeSets && (
+                          <>
+                            <tr className="bg-white">
+                              <td className="py-sm px-md font-body text-body-md text-black font-bold">
+                                Irisan A dan C saja
+                              </td>
+                              <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
+                                {cardAcOnly}
+                              </td>
+                            </tr>
+                            <tr className="bg-white">
+                              <td className="py-sm px-md font-body text-body-md text-black font-bold">
+                                Irisan B dan C saja
+                              </td>
+                              <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
+                                {cardBcOnly}
+                              </td>
+                            </tr>
+                            <tr className="bg-white">
+                              <td className="py-sm px-md font-body text-body-md text-black font-bold">
+                                Irisan ketiga himpunan (A ∩ B ∩ C)
+                              </td>
+                              <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
+                                {cardAbc}
+                              </td>
+                            </tr>
+                          </>
+                        )}
+                        <tr className="bg-white">
+                          <td className="py-sm px-md font-body text-body-md text-black font-bold">
+                            {isThreeSets ? 'Di luar A, B, dan C' : 'Di luar A dan B ((A ∪ B)ᶜ)'}
                           </td>
                           <td className="py-sm px-md font-math font-bold text-math-md text-black text-right tabular-nums">
                             {cardOutside}
@@ -847,74 +1301,287 @@ export function SimulatorPage({ config, onChangeConfig }: SimulatorPageProps) {
                 </div>
               </section>
 
-              {/* Panel Opsional "Coba Tebak Dulu" */}
-              <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] overflow-hidden">
-                <button
-                  type="button"
-                  aria-expanded={guessOpen}
-                  aria-controls="guess-panel"
-                  onClick={() => setGuessOpen((prev) => !prev)}
-                  className="w-full min-h-[52px] px-xl py-md flex items-center justify-between gap-sm bg-[#BAE6FD] hover:bg-[#FFEE32] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-                >
-                  <span className="flex items-center gap-sm">
-                    <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
-                      psychology
-                    </span>
-                    <span className="font-headline font-black text-title-md text-black">
-                      Coba Tebak Dulu (Mode Prediksi)
-                    </span>
-                  </span>
-                  <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
-                    {guessOpen ? 'expand_less' : 'expand_more'}
-                  </span>
-                </button>
-
-                {guessOpen && (
-                  <div
-                    id="guess-panel"
-                    className="p-xl border-t-[3px] border-black flex flex-col gap-md bg-[#FFFDF5]"
-                  >
-                    <p className="font-body font-medium text-body-md text-black">
-                      {config.mode === 'anggota'
-                        ? `Tuliskan prediksi anggota hasil operasi ${opMeta.symbol} (pisahkan dengan koma) sebelum memeriksa hasil:`
-                        : `Tuliskan prediksi angka kardinalitas n(${opMeta.symbol}) sebelum memeriksa hasil:`}
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-sm">
-                      <input
-                        type="text"
-                        value={guessInput}
-                        onChange={(e) => setGuessInput(e.target.value)}
-                        placeholder={config.mode === 'anggota' ? 'Contoh: Citra, Dina' : 'Contoh: 6'}
-                        className="flex-1 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black text-body-md font-medium focus:bg-[#FFF9E6] focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleCheckGuess}
-                        className="inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-state-change"
-                      >
-                        Cek Tebakan
-                      </button>
-                    </div>
-                    {guessFeedback && (
-                      <p
-                        className={`p-md rounded-md border-2 border-black font-body font-bold text-body-md text-black ${
-                          guessFeedback.tone === 'success'
-                            ? 'bg-[#A3E635]'
-                            : guessFeedback.tone === 'error'
-                              ? 'bg-[#FECDD3]'
-                              : 'bg-[#BAE6FD]'
-                        }`}
-                      >
-                        {guessFeedback.text}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </section>
             </section>
           </div>
         </div>
       </main>
+
+      {/* Pop-up Petunjuk Penggunaan Simulator (khusus halaman Simulator, klik di luar untuk menutup) */}
+      <Modal
+        isOpen={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        titleId="guide-modal-title"
+        title="Petunjuk Penggunaan Simulator"
+        subtitle="Panduan cepat mengeksplorasi Diagram Venn BayanSet"
+        icon="help"
+        iconBgClass="bg-[#FFEE32]"
+        closeLabel="Tutup petunjuk"
+        maxWidthClass="max-w-[600px]"
+        footer={
+          <>
+            <span className="font-label font-semibold text-label-sm text-black/75 text-pretty min-w-0 flex-1">
+              Tip: Klik area gelap di luar kotak ini untuk menutup.
+            </span>
+            <button
+              type="button"
+              onClick={() => setGuideOpen(false)}
+              className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+            >
+              Mengerti
+            </button>
+          </>
+        }
+      >
+        <ol className="w-full flex flex-col gap-3">
+          <li className="w-full p-4 rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-3">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#FFEE32] border-2 border-black font-headline font-black text-label-md shrink-0 mt-0.5">
+              1
+            </span>
+            <div className="font-body text-body-md text-black leading-[1.6] text-pretty min-w-0 flex-1">
+              <strong>Pilih Mode &amp; Jumlah Himpunan:</strong> Gunakan <em>Mode Anggota</em> untuk memasukkan nama/angka anggota, atau <em>Mode Kardinalitas</em> untuk memasukkan jumlah elemen saja. Anda bisa memilih <strong>2 Himpunan</strong> (default) atau <strong>3 Himpunan</strong> (maksimal 3).
+            </div>
+          </li>
+          <li className="w-full p-4 rounded-lg bg-[#BAE6FD]/50 border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-3">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#BAE6FD] border-2 border-black font-headline font-black text-label-md shrink-0 mt-0.5">
+              2
+            </span>
+            <div className="font-body text-body-md text-black leading-[1.6] text-pretty min-w-0 flex-1">
+              <strong>Atur Anggota atau Buat Preset:</strong> Tambah/hapus anggota langsung di panel kiri, pilih skenario cepat, atau klik tombol <strong>Buat Preset</strong> untuk membuat skenario himpunan dan Semesta (S) buatan Anda sendiri.
+            </div>
+          </li>
+          <li className="w-full p-4 rounded-lg bg-[#DCFCE7]/70 border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-3">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#A3E635] border-2 border-black font-headline font-black text-label-md shrink-0 mt-0.5">
+              3
+            </span>
+            <div className="font-body text-body-md text-black leading-[1.6] text-pretty min-w-0 flex-1">
+              <strong>Klik Operasi untuk Mengarsir (Toggle):</strong> Secara awal belum ada operasi yang dipilih. Klik satu operasi (seperti <em>Gabungan</em> atau <em>Irisan</em>) untuk menyorot daerah hasil dengan arsiran seragam. Klik tombol yang sama lagi untuk membatalkan pilihan.
+            </div>
+          </li>
+          <li className="w-full p-4 rounded-lg bg-[#FCE7F3] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-3">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#F472B6] border-2 border-black font-headline font-black text-label-md shrink-0 mt-0.5">
+              4
+            </span>
+            <div className="font-body text-body-md text-black leading-[1.6] text-pretty min-w-0 flex-1">
+              <strong>Uji Prediksi Anda:</strong> Buka panel <em>Coba Tebak Dulu</em> di bagian bawah untuk menguji jawaban Anda sebelum melihat hasil operasi!
+            </div>
+          </li>
+        </ol>
+      </Modal>
+
+      {/* Modal Form Interaktif "Buat Preset" Mandiri */}
+      <Modal
+        isOpen={presetModalOpen}
+        onClose={() => setPresetModalOpen(false)}
+        titleId="preset-modal-title"
+        title="Buat Preset Mandiri"
+        subtitle="Masukkan anggota Semesta (S) dan 2 atau 3 himpunan pilihan Anda."
+        icon="tune"
+        iconBgClass="bg-[#F472B6]"
+        closeLabel="Tutup form preset"
+        maxWidthClass="max-w-[640px]"
+      >
+        <form onSubmit={handleSaveCustomPreset} className="w-full flex flex-col gap-4">
+          {/* Nama Preset */}
+          <label className="w-full flex flex-col gap-1.5">
+            <span className="font-headline font-black text-label-lg text-black">Nama Preset</span>
+            <input
+              type="text"
+              value={presetName}
+              onChange={(e) => setPresetName(e.target.value)}
+              placeholder="Contoh: Preset Kelas VII-A"
+              className="w-full min-h-[44px] px-3 py-2 rounded-md bg-white border-[2.5px] border-black text-body-md font-semibold text-black focus:bg-[#FFF9E6] focus:outline-none"
+            />
+          </label>
+
+          {/* Pilihan Jumlah Himpunan (Default 2, Maks 3) */}
+          <div className="w-full flex flex-col gap-1.5">
+            <span className="font-headline font-black text-label-lg text-black">
+              Jumlah Himpunan pada Diagram (Default 2, Maksimal 3)
+            </span>
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-md bg-[#FFF9E6] border-[2.5px] border-black">
+              <button
+                type="button"
+                aria-pressed={presetSetCount === 2}
+                onClick={() => setPresetSetCount(2)}
+                className={`w-full min-h-[40px] px-3 py-1.5 rounded-sm border-2 font-headline font-extrabold text-label-md transition-all ${
+                  presetSetCount === 2
+                    ? 'bg-[#FFEE32] border-black text-black shadow-[2px_2px_0px_#000]'
+                    : 'border-transparent text-black hover:bg-white'
+                }`}
+              >
+                2 Himpunan (A, B)
+              </button>
+              <button
+                type="button"
+                aria-pressed={presetSetCount === 3}
+                onClick={() => setPresetSetCount(3)}
+                className={`w-full min-h-[40px] px-3 py-1.5 rounded-sm border-2 font-headline font-extrabold text-label-md transition-all ${
+                  presetSetCount === 3
+                    ? 'bg-[#A3E635] border-black text-black shadow-[2px_2px_0px_#000]'
+                    : 'border-transparent text-black hover:bg-white'
+                }`}
+              >
+                3 Himpunan (A, B, C)
+              </button>
+            </div>
+          </div>
+
+          {/* Himpunan A & B */}
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="w-full p-4 rounded-lg bg-[#BAE6FD] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-3 min-w-0">
+              <label className="w-full flex flex-col gap-1">
+                <span className="font-headline font-black text-label-md text-black">Label Himpunan A</span>
+                <input
+                  type="text"
+                  value={presetLabelA}
+                  onChange={(e) => setPresetLabelA(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-md bg-white border-2 border-black text-body-md font-bold text-black focus:bg-[#FFF9E6] focus:outline-none"
+                />
+              </label>
+              <label className="w-full flex flex-col gap-1">
+                <span className="font-headline font-black text-label-md text-black">
+                  Anggota A (pisahkan koma)
+                </span>
+                <input
+                  type="text"
+                  value={presetMembersA}
+                  onChange={(e) => setPresetMembersA(e.target.value)}
+                  placeholder="Contoh: 1, 2, 3"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-md bg-white border-2 border-black text-body-md font-medium text-black focus:bg-[#FFF9E6] focus:outline-none"
+                />
+              </label>
+            </div>
+
+            <div className="w-full p-4 rounded-lg bg-[#FEF08A] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-3 min-w-0">
+              <label className="w-full flex flex-col gap-1">
+                <span className="font-headline font-black text-label-md text-black">Label Himpunan B</span>
+                <input
+                  type="text"
+                  value={presetLabelB}
+                  onChange={(e) => setPresetLabelB(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-md bg-white border-2 border-black text-body-md font-bold text-black focus:bg-[#FFF9E6] focus:outline-none"
+                />
+              </label>
+              <label className="w-full flex flex-col gap-1">
+                <span className="font-headline font-black text-label-md text-black">
+                  Anggota B (pisahkan koma)
+                </span>
+                <input
+                  type="text"
+                  value={presetMembersB}
+                  onChange={(e) => setPresetMembersB(e.target.value)}
+                  placeholder="Contoh: 3, 4, 5"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-md bg-white border-2 border-black text-body-md font-medium text-black focus:bg-[#FFF9E6] focus:outline-none"
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* Himpunan C (jika dipilih 3 himpunan) */}
+          {presetSetCount === 3 && (
+            <div className="w-full p-4 rounded-lg bg-[#DCFCE7] border-[2.5px] border-black shadow-[3px_3px_0px_#000] grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+              <label className="w-full flex flex-col gap-1">
+                <span className="font-headline font-black text-label-md text-black">Label Himpunan C</span>
+                <input
+                  type="text"
+                  value={presetLabelC}
+                  onChange={(e) => setPresetLabelC(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-md bg-white border-2 border-black text-body-md font-bold text-black focus:bg-[#FFF9E6] focus:outline-none"
+                />
+              </label>
+              <label className="w-full flex flex-col gap-1">
+                <span className="font-headline font-black text-label-md text-black">
+                  Anggota C (pisahkan koma)
+                </span>
+                <input
+                  type="text"
+                  value={presetMembersC}
+                  onChange={(e) => setPresetMembersC(e.target.value)}
+                  placeholder="Contoh: 2, 5, 6"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-md bg-white border-2 border-black text-body-md font-medium text-black focus:bg-[#FFF9E6] focus:outline-none"
+                />
+              </label>
+            </div>
+          )}
+
+          {/* Himpunan Semesta (S) */}
+          <div className="w-full p-4 rounded-lg bg-[#FFFDF5] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-2.5">
+            <div className="w-full flex flex-wrap items-center justify-between gap-2">
+              <span className="font-headline font-black text-label-md text-black">
+                Anggota Himpunan Semesta (S)
+              </span>
+              <div className="inline-flex gap-1 p-1 rounded-md bg-[#FFF9E6] border-2 border-black">
+                <button
+                  type="button"
+                  onClick={() => setPresetSemestaMode('auto')}
+                  className={`px-3 py-1 rounded-sm border font-headline font-extrabold text-label-sm transition-colors ${
+                    presetSemestaMode === 'auto'
+                      ? 'bg-[#FFEE32] border-black text-black'
+                      : 'border-transparent text-black hover:bg-white'
+                  }`}
+                >
+                  Otomatis
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPresetSemestaMode('manual')}
+                  className={`px-3 py-1 rounded-sm border font-headline font-extrabold text-label-sm transition-colors ${
+                    presetSemestaMode === 'manual'
+                      ? 'bg-[#FFEE32] border-black text-black'
+                      : 'border-transparent text-black hover:bg-white'
+                  }`}
+                >
+                  Manual
+                </button>
+              </div>
+            </div>
+            <input
+              type="text"
+              disabled={presetSemestaMode === 'auto'}
+              value={presetMembersS}
+              onChange={(e) => setPresetMembersS(e.target.value)}
+              placeholder={
+                presetSemestaMode === 'auto'
+                  ? 'Otomatis berisi semua anggota himpunan yang diinput'
+                  : 'Contoh: 1, 2, 3, 4, 5, 6, 7'
+              }
+              className={`w-full min-h-[42px] px-3 py-1.5 rounded-md border-2 border-black text-body-md font-medium ${
+                presetSemestaMode === 'auto'
+                  ? 'bg-black/5 text-black/50 cursor-not-allowed'
+                  : 'bg-white text-black focus:bg-[#FFF9E6] focus:outline-none'
+              }`}
+            />
+            <span className="font-label font-semibold text-label-sm text-black/75 leading-relaxed">
+              Anggota dari A, B{presetSetCount === 3 ? ', dan C' : ''} otomatis tergabung ke dalam Semesta S.
+            </span>
+          </div>
+
+          {presetError && (
+            <div role="alert" className="w-full p-3 rounded-md bg-[#FECDD3] border-2 border-black font-bold text-body-md text-black">
+              {presetError}
+            </div>
+          )}
+
+          <div className="w-full flex flex-wrap items-center justify-end gap-3 pt-3 border-t-[2.5px] border-black">
+            <button
+              type="button"
+              onClick={() => setPresetModalOpen(false)}
+              className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md bg-white text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg hover:bg-[#BAE6FD] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-md bg-[#A3E635] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                check_circle
+              </span>
+              <span>Simpan &amp; Terapkan Preset</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

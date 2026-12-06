@@ -10,25 +10,16 @@ type HeroOp = 'inter' | 'union' | 'diff';
 
 const HERO_OP_STATES: Record<
   HeroOp,
-  { badge: string; aOpacity: number; bOpacity: number; interOpacity: number }
+  { badge: string }
 > = {
   inter: {
     badge: 'A ∩ B = {Ahmad, Bilal}',
-    aOpacity: 0.25,
-    bOpacity: 0.28,
-    interOpacity: 0.85,
   },
   union: {
     badge: 'A ∪ B = {Zayd, Umar, Ahmad, Bilal, Hasan, Yusuf}',
-    aOpacity: 0.65,
-    bOpacity: 0.72,
-    interOpacity: 0.8,
   },
   diff: {
     badge: 'A − B = {Zayd, Umar}',
-    aOpacity: 0.75,
-    bOpacity: 0.14,
-    interOpacity: 0.18,
   },
 };
 
@@ -42,9 +33,9 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
       <section className="py-2xl md:py-section border-b-[3px] border-black nb-grid-bg">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl lg:gap-3xl items-center">
           {/* Left Copy & CTAs */}
-          <div className="lg:col-span-6 flex flex-col gap-lg">
+          <div className="lg:col-span-6 flex flex-col gap-lg min-w-0">
             <div className="inline-flex items-center gap-xs self-start px-lg py-xs rounded-full bg-[#A3E635] border-[3px] border-black shadow-[3px_3px_0px_#000] text-black">
-              <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
+              <span className="material-symbols-outlined text-[18px] text-black shrink-0" aria-hidden="true">
                 school
               </span>
               <span className="font-headline font-extrabold text-label-md">Matematika Kelas VII SMP/MTs</span>
@@ -84,21 +75,21 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
             </div>
 
             {/* Free Access Note */}
-            <div className="inline-flex items-center gap-xs self-start px-md py-xs rounded-md bg-white border-2 border-black shadow-[3px_3px_0px_#000] text-black">
-              <span className="material-symbols-outlined material-symbols-filled text-[18px] text-[#15803D] shrink-0" aria-hidden="true">
+            <div className="inline-flex items-start sm:items-center gap-xs self-start px-md py-xs rounded-md bg-white border-2 border-black shadow-[3px_3px_0px_#000] text-black max-w-full">
+              <span className="material-symbols-outlined material-symbols-filled text-[18px] text-[#15803D] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true">
                 verified
               </span>
-              <span className="font-body font-semibold text-body-md">
+              <span className="font-body font-semibold text-body-md text-pretty">
                 Gratis dan langsung dapat diakses tanpa perlu registrasi atau login.
               </span>
             </div>
           </div>
 
           {/* Right Interactive Hero Visual (2-Set Venn Diagram Preview) */}
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 min-w-0">
             <article className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
-              <header className="flex flex-wrap items-center justify-between gap-sm">
-                <div>
+              <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div className="min-w-0">
                   <h2 className="font-headline font-black text-title-lg text-black">
                     Pratinjau Interaktif Diagram Venn
                   </h2>
@@ -106,12 +97,12 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
                     Kegiatan Santri: Tilawah (A) &amp; Tahfiz (B)
                   </p>
                 </div>
-                <span className="px-md py-xs rounded-full bg-[#FFEE32] border-[2.5px] border-black shadow-[3px_3px_0px_#000] text-black font-math font-bold text-math-md">
+                <span className="px-md py-xs rounded-lg bg-[#FFEE32] border-[2.5px] border-black shadow-[3px_3px_0px_#000] text-black font-math font-bold text-math-md break-words max-w-full self-start sm:self-auto">
                   {opState.badge}
                 </span>
               </header>
 
-              {/* SVG Venn Diagram */}
+              {/* SVG Venn Diagram (Uniform shading + white unselected) */}
               <div className="bg-[#FFFDF5] border-[3px] border-black rounded-lg p-md">
                 <svg
                   viewBox="0 0 444 244"
@@ -119,71 +110,111 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
                   role="img"
                   aria-label="Diagram Venn dua himpunan A Tilawah dan B Tahfiz di dalam semesta S"
                 >
-                  <rect x="12" y="12" width="424" height="224" rx="8" fill="#000000" />
-                  <rect x="6" y="6" width="424" height="224" rx="8" fill="#FFFFFF" stroke="#000000" strokeWidth="3" />
-                  <rect x="16" y="14" width="146" height="24" rx="4" fill="#A3E635" stroke="#000000" strokeWidth="2" />
-                  <text x="89" y="30" textAnchor="middle" fill="#000000" fontFamily="Nunito Sans, sans-serif" fontSize="12" fontWeight="900">
-                    S (Santri Kelas VII)
+                  <defs>
+                    <pattern
+                      id="hero-hatch"
+                      width="8"
+                      height="8"
+                      patternTransform="rotate(45 0 0)"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <line x1="0" y1="0" x2="0" y2="8" stroke="var(--venn-hatch-stroke)" strokeWidth="2" />
+                    </pattern>
+                    <clipPath id="hero-clip-a">
+                      <circle cx="170" cy="126" r="76" />
+                    </clipPath>
+                    <mask id="hero-active-mask">
+                      <rect x="0" y="0" width="444" height="244" fill="black" />
+                      {heroOp === 'inter' && (
+                        <g clipPath="url(#hero-clip-a)">
+                          <circle cx="270" cy="126" r="76" fill="white" />
+                        </g>
+                      )}
+                      {heroOp === 'union' && (
+                        <>
+                          <circle cx="170" cy="126" r="76" fill="white" />
+                          <circle cx="270" cy="126" r="76" fill="white" />
+                        </>
+                      )}
+                      {heroOp === 'diff' && (
+                        <>
+                          <circle cx="170" cy="126" r="76" fill="white" />
+                          <circle cx="270" cy="126" r="76" fill="black" />
+                        </>
+                      )}
+                    </mask>
+                  </defs>
+
+                  <rect x="12" y="12" width="424" height="224" rx="8" fill="var(--venn-shadow)" />
+                  <rect
+                    x="6"
+                    y="6"
+                    width="424"
+                    height="224"
+                    rx="8"
+                    fill="var(--venn-frame-bg)"
+                    stroke="var(--venn-stroke)"
+                    strokeWidth="3"
+                  />
+
+                  <rect
+                    x="6"
+                    y="6"
+                    width="424"
+                    height="224"
+                    rx="8"
+                    fill="var(--venn-shade-bg)"
+                    style={{ fillOpacity: 'var(--venn-shade-opacity)' }}
+                    mask="url(#hero-active-mask)"
+                    className="transition-all duration-diagram-highlight ease-diagram-highlight"
+                  />
+                  <rect
+                    x="6"
+                    y="6"
+                    width="424"
+                    height="224"
+                    rx="8"
+                    fill="url(#hero-hatch)"
+                    mask="url(#hero-active-mask)"
+                  />
+
+                  <rect x="16" y="14" width="168" height="24" rx="4" fill="#A3E635" stroke="var(--venn-stroke)" strokeWidth="2" />
+                  <text x="100" y="30" textAnchor="middle" fill="#000000" fontFamily="Nunito Sans, sans-serif" fontSize="11.5" fontWeight="900">
+                    S = 7 (Santri Kelas VII)
                   </text>
 
-                  <circle
-                    cx="170"
-                    cy="126"
-                    r="76"
-                    fill="#60A5FA"
-                    fillOpacity={opState.aOpacity}
-                    stroke="#000000"
-                    strokeWidth="3"
-                    className="transition-all duration-diagram-highlight ease-diagram-highlight"
-                  />
-                  <circle
-                    cx="270"
-                    cy="126"
-                    r="76"
-                    fill="#FFEE32"
-                    fillOpacity={opState.bOpacity}
-                    stroke="#000000"
-                    strokeWidth="3"
-                    className="transition-all duration-diagram-highlight ease-diagram-highlight"
-                  />
-                  <path
-                    d="M 220 68.5 A 76 76 0 0 1 220 183.5 A 76 76 0 0 1 220 68.5 Z"
-                    fill="#F472B6"
-                    fillOpacity={opState.interOpacity}
-                    stroke="#000000"
-                    strokeWidth="3"
-                    className="transition-all duration-diagram-highlight ease-diagram-highlight"
-                  />
+                  <circle cx="170" cy="126" r="76" fill="none" stroke="var(--venn-stroke)" strokeWidth="3" />
+                  <circle cx="270" cy="126" r="76" fill="none" stroke="var(--venn-stroke)" strokeWidth="3" />
 
-                  <text x="122" y="45" fill="#000000" fontFamily="Nunito Sans, sans-serif" fontSize="13" fontWeight="900">
+                  <text x="122" y="45" fill="var(--venn-text)" fontFamily="Nunito Sans, sans-serif" fontSize="13" fontWeight="900">
                     A (Tilawah)
                   </text>
-                  <text x="252" y="45" fill="#000000" fontFamily="Nunito Sans, sans-serif" fontSize="13" fontWeight="900">
+                  <text x="252" y="45" fill="var(--venn-text)" fontFamily="Nunito Sans, sans-serif" fontSize="13" fontWeight="900">
                     B (Tahfiz)
                   </text>
 
-                  <text x="132" y="118" textAnchor="middle" fill="#000000" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
+                  <text x="132" y="118" textAnchor="middle" fill="var(--venn-text)" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
                     • Zayd
                   </text>
-                  <text x="132" y="140" textAnchor="middle" fill="#000000" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
+                  <text x="132" y="140" textAnchor="middle" fill="var(--venn-text)" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
                     • Umar
                   </text>
 
-                  <text x="220" y="118" textAnchor="middle" fill="#000000" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="800">
+                  <text x="220" y="118" textAnchor="middle" fill="var(--venn-text)" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="800">
                     • Ahmad
                   </text>
-                  <text x="220" y="140" textAnchor="middle" fill="#000000" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="800">
+                  <text x="220" y="140" textAnchor="middle" fill="var(--venn-text)" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="800">
                     • Bilal
                   </text>
 
-                  <text x="308" y="118" textAnchor="middle" fill="#000000" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
+                  <text x="308" y="118" textAnchor="middle" fill="var(--venn-text)" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
                     • Hasan
                   </text>
-                  <text x="308" y="140" textAnchor="middle" fill="#000000" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
+                  <text x="308" y="140" textAnchor="middle" fill="var(--venn-text)" fontFamily="Open Sans, sans-serif" fontSize="12" fontWeight="700">
                     • Yusuf
                   </text>
 
-                  <text x="412" y="214" textAnchor="end" fill="#000000" fontFamily="Open Sans, sans-serif" fontSize="11" fontWeight="700">
+                  <text x="412" y="214" textAnchor="end" fill="var(--venn-text)" fontFamily="Open Sans, sans-serif" fontSize="11" fontWeight="700">
                     Di luar A &amp; B: Faris
                   </text>
                 </svg>

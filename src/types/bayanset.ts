@@ -1,42 +1,65 @@
 export type AppPage = 'beranda' | 'materi' | 'simulator' | 'kuis' | 'hasil-kuis' | 'tentang';
 
-export type SetOperation = 'union' | 'inter' | 'diffAB' | 'diffBA' | 'compA' | 'compB';
+export type SetOperation =
+  | 'union'
+  | 'inter'
+  | 'diffAB'
+  | 'diffBA'
+  | 'diffCA'
+  | 'compA'
+  | 'compB'
+  | 'compC';
 
 export type SimulatorMode = 'anggota' | 'kardinalitas';
 export type SemestaMode = 'auto' | 'manual';
 
 export interface SimulatorConfig {
+  setCount: 2 | 3;
   mode: SimulatorMode;
   semestaMode: SemestaMode;
-  op: SetOperation;
+  op: SetOperation | null;
   setA: string[];
   setB: string[];
+  setC: string[];
   setS: string[];
   labelA: string;
   labelB: string;
+  labelC: string;
   cardNs: number;
   cardNa: number;
   cardNb: number;
+  cardNc: number;
   cardNab: number;
+  cardNac: number;
+  cardNbc: number;
+  cardNabc: number;
   activePresetId: string | null;
 }
 
 export interface SimulatorPreset {
-  id: 'santri' | 'shalat' | 'zakat';
+  id: string;
   chipLabel: string;
   title: string;
+  isCustom?: boolean;
+  setCount: 2 | 3;
   mode: SimulatorMode;
   semestaMode: SemestaMode;
-  op: SetOperation;
+  op: SetOperation | null;
   labelA: string;
   labelB: string;
+  labelC?: string;
   setA: string[];
   setB: string[];
+  setC?: string[];
   setS: string[];
   cardNs: number;
   cardNa: number;
   cardNb: number;
+  cardNc?: number;
   cardNab: number;
+  cardNac?: number;
+  cardNbc?: number;
+  cardNabc?: number;
 }
 
 export interface QuickCheckQuestion {

@@ -80,12 +80,12 @@ export function KuisPage({
     <div className="flex-1 flex flex-col">
       {/* Header Kuis */}
       <div className="bg-white border-b-[3px] border-black">
-        <div className="max-w-5xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
-          <div className="flex flex-col gap-xs">
+        <div className="max-w-4xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
+          <div className="flex flex-col gap-xs min-w-0">
             <h1 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
               Kuis Evaluasi Pemahaman Himpunan
             </h1>
-            <p className="font-body font-medium text-body-md text-black/80">
+            <p className="font-body font-medium text-body-md text-black/80 text-pretty">
               10 Soal • Tanpa batas waktu • Jawaban terkunci setelah diperiksa
             </p>
           </div>
@@ -107,7 +107,7 @@ export function KuisPage({
               <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
                 fact_check
               </span>
-              <span className="font-headline font-black text-label-lg text-black tabular-nums">
+              <span className="font-headline font-black text-label-lg text-black tabular-nums whitespace-nowrap">
                 {checkedCount}/10 Diperiksa
               </span>
             </div>
@@ -116,7 +116,7 @@ export function KuisPage({
       </div>
 
       <main id="kuis" className="flex-1 py-xl md:py-2xl nb-grid-bg">
-        <div className="max-w-5xl mx-auto px-lg md:px-2xl flex flex-col gap-xl">
+        <div className="max-w-4xl mx-auto px-lg md:px-2xl flex flex-col gap-xl">
           {/* 2. Navigator Nomor Soal (1 sampai 10) */}
           <section
             aria-label="Navigator nomor soal"
@@ -159,7 +159,11 @@ export function KuisPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-5 sm:grid-cols-10 gap-sm" role="navigation" aria-label="Daftar nomor soal 1 sampai 10">
+            <div
+              className="grid grid-cols-5 md:grid-cols-10 gap-sm"
+              role="navigation"
+              aria-label="Daftar nomor soal 1 sampai 10"
+            >
               {QUIZ_QUESTIONS.map((q, idx) => {
                 const st = answers[q.id];
                 const isActive = idx === currentIdx;
@@ -167,7 +171,7 @@ export function KuisPage({
                 const isRight = isChecked && st?.selected === q.correct;
 
                 let cls =
-                  'min-h-[44px] px-sm py-xs rounded-md border-[2.5px] border-black font-headline font-black flex items-center justify-center gap-xs transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ';
+                  'min-h-[46px] px-xs py-xs rounded-md border-[2.5px] border-black font-headline font-black flex items-center justify-center gap-1 transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ';
                 let iconName = 'radio_button_unchecked';
                 let iconCls = 'text-black/45';
 
@@ -200,8 +204,8 @@ export function KuisPage({
                     onClick={() => onSelectIndex(idx)}
                     className={cls}
                   >
-                    <span className="tabular-nums text-label-lg">{q.id}</span>
-                    <span className={`material-symbols-outlined text-[16px] ${iconCls}`} aria-hidden="true">
+                    <span className="tabular-nums text-label-md">{q.id}</span>
+                    <span className={`material-symbols-outlined text-[15px] shrink-0 ${iconCls}`} aria-hidden="true">
                       {iconName}
                     </span>
                   </button>
@@ -211,29 +215,29 @@ export function KuisPage({
           </section>
 
           {/* 3. Kartu Soal Utama */}
-          <section aria-label="Kartu soal utama" className="max-w-3xl w-full mx-auto flex flex-col gap-xl">
+          <section aria-label="Kartu soal utama" className="w-full flex flex-col gap-xl">
             <article className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-xl">
               {/* Metadata Soal */}
               <header className="flex flex-wrap items-center justify-between gap-sm pb-md border-b-[2.5px] border-black">
                 <div className="flex flex-wrap items-center gap-sm">
-                  <span className="px-md py-xs rounded-full bg-[#FFEE32] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md">
+                  <span className="px-md py-xs rounded-full bg-[#FFEE32] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md whitespace-nowrap">
                     Soal {currentQuestion.id} dari {QUIZ_QUESTIONS.length}
                   </span>
                   <span className="px-md py-xs rounded-full bg-[#BAE6FD] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-extrabold text-label-md">
                     {currentQuestion.topic}
                   </span>
                 </div>
-                <span className="px-md py-xs rounded-full bg-[#F472B6] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-label font-extrabold text-label-md">
+                <span className="px-md py-xs rounded-full bg-[#F472B6] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-label font-extrabold text-label-md whitespace-nowrap">
                   {currentQuestion.type}
                 </span>
               </header>
 
               {/* Teks Pertanyaan */}
-              <div className="flex flex-col gap-sm">
-                <h2 className="font-headline font-black text-headline-md text-black text-pretty">
+              <div className="flex flex-col gap-sm min-w-0">
+                <h2 className="font-headline font-black text-headline-md text-black text-pretty break-words">
                   {currentQuestion.prompt}
                 </h2>
-                <p className="font-body font-medium text-body-md text-black/80 text-pretty">
+                <p className="font-body font-medium text-body-md text-black/80 text-pretty break-words">
                   {currentQuestion.context}
                 </p>
               </div>
@@ -246,7 +250,7 @@ export function KuisPage({
                   const isCorrectOpt = idx === currentQuestion.correct;
 
                   let cls =
-                    'w-full min-h-[54px] p-lg rounded-lg border-[2.5px] border-black text-left flex items-center justify-between gap-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ';
+                    'w-full min-h-[54px] p-md md:p-lg rounded-lg border-[2.5px] border-black text-left flex items-center justify-between gap-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ';
                   let iconName = 'radio_button_unchecked';
                   let iconCls = 'text-black/45';
 
@@ -281,11 +285,13 @@ export function KuisPage({
                       onClick={() => !isChecked && onSelectOption(currentQuestion.id, idx)}
                       className={cls}
                     >
-                      <span className="flex items-center gap-md">
+                      <span className="flex items-start sm:items-center gap-md min-w-0 flex-1">
                         <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border-2 border-black font-headline font-black text-label-lg text-black shrink-0">
                           {OPTION_LETTERS[idx]}
                         </span>
-                        <span className="font-body font-semibold text-body-lg">{optText}</span>
+                        <span className="font-body font-semibold text-body-md md:text-body-lg break-words min-w-0">
+                          {optText}
+                        </span>
                       </span>
                       <span className={`material-symbols-outlined text-[20px] shrink-0 ${iconCls}`} aria-hidden="true">
                         {iconName}
@@ -297,7 +303,7 @@ export function KuisPage({
 
               {/* Tombol Aksi Utama: Periksa Jawaban */}
               <div className="flex flex-wrap items-center justify-between gap-md pt-sm">
-                <span className="font-label font-semibold text-label-sm text-black/75">
+                <span className="font-label font-semibold text-label-sm text-black/75 text-pretty min-w-0 flex-1">
                   {currentState.checked
                     ? 'Jawaban soal ini sudah diperiksa dan terkunci.'
                     : currentState.selected !== null
@@ -336,13 +342,13 @@ export function KuisPage({
                   >
                     {currentState.selected === currentQuestion.correct ? 'check_circle' : 'cancel'}
                   </span>
-                  <div className="flex flex-col gap-xs">
+                  <div className="flex flex-col gap-xs min-w-0">
                     <h3 className="font-headline font-black text-title-md text-black">
                       {currentState.selected === currentQuestion.correct
                         ? 'Benar! Jawaban Anda Tepat'
                         : 'Belum Tepat — Simak Pembahasan'}
                     </h3>
-                    <p className="font-body font-semibold text-body-md text-black text-pretty">
+                    <p className="font-body font-semibold text-body-md text-black text-pretty break-words">
                       {currentQuestion.explanation}
                     </p>
                   </div>
@@ -351,7 +357,7 @@ export function KuisPage({
             </article>
 
             {/* 5. Navigasi Bawah Kuis */}
-            <nav aria-label="Navigasi soal kuis" className="flex flex-wrap items-center justify-between gap-md">
+            <nav aria-label="Navigasi soal kuis" className="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
               <button
                 type="button"
                 disabled={currentIdx <= 0}
@@ -365,12 +371,12 @@ export function KuisPage({
                 <span>← Sebelumnya</span>
               </button>
 
-              <div className="flex flex-wrap items-center gap-md">
+              <div className="flex flex-wrap items-center justify-end gap-md">
                 <button
                   type="button"
                   disabled={currentIdx >= QUIZ_QUESTIONS.length - 1}
                   onClick={() => currentIdx < QUIZ_QUESTIONS.length - 1 && onSelectIndex(currentIdx + 1)}
-                  className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
                     currentIdx < QUIZ_QUESTIONS.length - 1
                       ? 'bg-[#BAE6FD] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black'
                       : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
@@ -383,7 +389,7 @@ export function KuisPage({
                   type="button"
                   disabled={!allChecked}
                   onClick={handleFinish}
-                  className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
                     allChecked
                       ? 'bg-[#A3E635] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none'
                       : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
