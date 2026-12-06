@@ -1,0 +1,702 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BayanSet — Materi Pembelajaran | Operasi Gabungan Dua Himpunan</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a8acdbefa65d7613===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-700': '#2457A7',
+        'primary-500': '#4387E8',
+        'accent-500': '#F2C94C',
+        'success-500': '#3A9B72',
+        'danger-500': '#D9534F',
+        'purple-500': '#9870C8',
+        'primary-95': '#EDF0FF',
+        'primary-90': '#D8E2FF',
+        'primary-30': '#004493',
+        'primary-10': '#001A41',
+        'secondary-95': '#ECF0FF',
+        'secondary-90': '#D6E3FF',
+        'secondary-10': '#001B3E',
+        'tertiary-95': '#FFEFCD',
+        'tertiary-90': '#FFE08B',
+        'tertiary-10': '#241A00',
+        'success-95': '#BEFFDC',
+        'success-30': '#005236',
+        'success-10': '#002114',
+        'danger-95': '#FFEDEB',
+        'danger-30': '#8B191D',
+        'danger-10': '#410004',
+        'purple-95': '#F9EDFF',
+        'purple-10': '#2A0053',
+        'light-primary': '#2457A7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDF0FF',
+        'light-on-primary-container': '#001A41',
+        'light-secondary': '#4387E8',
+        'light-on-secondary': '#001B3E',
+        'light-secondary-container': '#D6E3FF',
+        'light-on-secondary-container': '#001B3E',
+        'light-accent': '#F2C94C',
+        'light-on-accent': '#17233F',
+        'light-accent-container': '#FFEFCD',
+        'light-on-accent-container': '#241A00',
+        'light-success': '#006C4A',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#BEFFDC',
+        'light-on-success-container': '#002114',
+        'light-error': '#AC3231',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFEDEB',
+        'light-on-error-container': '#410004',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17233F',
+        'light-surface-variant': '#F5F8FC',
+        'light-on-surface-variant': '#64738A',
+        'light-background': '#F5F8FC',
+        'light-on-background': '#17233F',
+        'light-outline': '#E2E8F0',
+        'light-outline-variant': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+        'math': ['"Source Code Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'math-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'math-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'diagram-highlight': '200ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'diagram-highlight': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'diagram-highlight': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;family=Open+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Global Sticky Navbar (Shell parity with Beranda, "Materi" active) -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl h-[72px] flex items-center justify-between gap-lg">
+        <!-- Brand Logo & Name -->
+        <a href="../beranda/Beranda.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+              <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface leading-tight">BayanSet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hidden sm:inline">Himpunan Terintegrasi Islam</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-xs">
+          <a href="../beranda/Beranda.html" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Beranda</span>
+          </a>
+          <a href="#materi" aria-current="page" class="px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Materi</span>
+          </a>
+          <a href="#simulator" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Simulator</span>
+          </a>
+          <a href="#kuis" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Kuis</span>
+          </a>
+          <a href="#tentang" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Tentang</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-toggle" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu navigasi" class="md:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="mobile-menu-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Drawer -->
+      <nav id="mobile-menu" aria-label="Navigasi seluler" class="hidden md:hidden border-t border-light-outline bg-light-surface px-lg py-md">
+        <div class="flex flex-col gap-xs">
+          <a href="../beranda/Beranda.html" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Beranda</span>
+          </a>
+          <a href="#materi" aria-current="page" class="min-h-[44px] px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Materi</span>
+          </a>
+          <a href="#simulator" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Simulator</span>
+          </a>
+          <a href="#kuis" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Kuis</span>
+          </a>
+          <a href="#tentang" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Tentang</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Breadcrumb Bar -->
+    <div class="bg-light-surface border-b border-light-outline">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl py-md flex flex-wrap items-center justify-between gap-sm">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs text-light-on-surface-variant">
+          <a href="#materi" class="hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Materi</span>
+          </a>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+          <a href="#kelompok-3" class="hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">3. Gabungan</span>
+          </a>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+          <span aria-current="page" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+            Operasi Gabungan Dua Himpunan
+          </span>
+        </nav>
+
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">
+          Progres: 3 dari 8 submateri selesai
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Content -->
+    <main id="materi" class="flex-1 py-xl md:py-2xl">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+
+        <!-- 2. Sidebar Daftar Materi (Accordion on Mobile, Sticky Sidebar on Desktop) -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-[88px]">
+          <div class="bg-light-surface border border-light-outline rounded-xl overflow-hidden">
+            <!-- Mobile Accordion Trigger -->
+            <button id="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list" class="lg:hidden w-full min-h-[52px] px-xl py-md flex items-center justify-between gap-sm bg-light-surface text-light-on-surface hover:bg-light-surface-variant transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="title-md" class="font-headline text-title-md">Daftar Materi (8 Submateri)</span>
+              </span>
+              <span id="toc-chevron" class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+
+            <!-- Desktop Sidebar Header -->
+            <div class="hidden lg:flex items-center justify-between px-xl py-lg border-b border-light-outline">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">menu_book</span>
+                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Daftar Materi</h2>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">3/8</span>
+            </div>
+
+            <!-- 6 Kelompok Konsep, 8 Submateri -->
+            <nav id="toc-list" aria-label="Daftar submateri pembelajaran" class="hidden lg:flex flex-col gap-md p-lg border-t lg:border-t-0 border-light-outline">
+              <!-- Kelompok 1 -->
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant px-sm">Kelompok 1 · Konsep Dasar</span>
+                <a href="#sub-1" class="flex items-center justify-between gap-sm px-md py-sm rounded-md hover:bg-light-surface-variant text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md">1. Pengertian &amp; Anggota Himpunan</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Selesai">check_circle</span>
+                </a>
+                <a href="#sub-2" class="flex items-center justify-between gap-sm px-md py-sm rounded-md hover:bg-light-surface-variant text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md">2. Notasi &amp; Cara Menyatakan Himpunan</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Selesai">check_circle</span>
+                </a>
+              </div>
+
+              <!-- Kelompok 2 -->
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant px-sm">Kelompok 2 · Jenis Himpunan</span>
+                <a href="#sub-3" class="flex items-center justify-between gap-sm px-md py-sm rounded-md hover:bg-light-surface-variant text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md">3. Himpunan Semesta, Kosong, &amp; Bagian</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Selesai">check_circle</span>
+                </a>
+              </div>
+
+              <!-- Kelompok 3 (Active) -->
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary px-sm">Kelompok 3 · Gabungan</span>
+                <a href="#sub-4" aria-current="true" class="flex items-center justify-between gap-sm px-md py-sm rounded-md bg-light-primary-container text-light-on-primary-container border border-primary-90">
+                  <span data-design-text-token="label-lg" class="font-headline text-label-lg">4. Gabungan (<span class="font-math">A ∪ B</span>)</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">play_circle</span>
+                </a>
+              </div>
+
+              <!-- Kelompok 4 -->
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant px-sm">Kelompok 4 · Irisan</span>
+                <a href="#sub-5" class="flex items-center justify-between gap-sm px-md py-sm rounded-md hover:bg-light-surface-variant text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md">5. Irisan (<span class="font-math">A ∩ B</span>)</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-outline-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                </a>
+              </div>
+
+              <!-- Kelompok 5 -->
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant px-sm">Kelompok 5 · Selisih &amp; Komplemen</span>
+                <a href="#sub-6" class="flex items-center justify-between gap-sm px-md py-sm rounded-md hover:bg-light-surface-variant text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md">6. Selisih (<span class="font-math">A − B</span>)</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-outline-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                </a>
+                <a href="#sub-7" class="flex items-center justify-between gap-sm px-md py-sm rounded-md hover:bg-light-surface-variant text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md">7. Komplemen (<span class="font-math">Aᶜ</span>)</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-outline-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                </a>
+              </div>
+
+              <!-- Kelompok 6 -->
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant px-sm">Kelompok 6 · Aplikasi</span>
+                <a href="#sub-8" class="flex items-center justify-between gap-sm px-md py-sm rounded-md hover:bg-light-surface-variant text-light-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md">8. Soal Cerita &amp; Penerapan</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-outline-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                </a>
+              </div>
+            </nav>
+          </div>
+        </aside>
+
+        <!-- 3. Area Baca Utama Submateri -->
+        <div class="lg:col-span-8 flex flex-col gap-2xl">
+
+          <!-- Header Submateri + Kotak Tujuan Pembelajaran (TP) -->
+          <section class="bg-light-surface border border-light-outline rounded-xl p-xl md:p-2xl flex flex-col gap-lg">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <span class="px-md py-xs rounded-full bg-light-primary-container text-light-primary">
+                <span data-design-text-token="label-md" class="font-headline text-label-md">Submateri 4 dari 8</span>
+              </span>
+              <span class="px-md py-xs rounded-full bg-light-surface-variant border border-light-outline text-light-on-surface-variant">
+                <span data-design-text-token="math-md" class="font-math text-math-md">Notasi: A ∪ B</span>
+              </span>
+            </div>
+
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">
+              Operasi Gabungan Dua Himpunan
+            </h1>
+
+            <!-- Kotak Tujuan Pembelajaran -->
+            <div class="p-lg rounded-xl bg-light-primary-container border border-primary-90 flex items-start gap-md">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">flag</span>
+              <div class="flex flex-col gap-xs">
+                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-primary-container">Tujuan Pembelajaran (TP)</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container text-pretty">
+                  Siswa mampu menentukan anggota dan banyak anggota hasil gabungan dua himpunan (<span class="font-math text-math-md">A ∪ B</span>), menuliskannya dalam notasi himpunan, serta mengarsir wilayah gabungan pada Diagram Venn secara tepat.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Blok Penjelasan Konsep & Notasi -->
+          <section class="bg-light-surface border border-light-outline rounded-xl p-xl md:p-2xl flex flex-col gap-lg">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">lightbulb</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Konsep &amp; Notasi Gabungan</h2>
+            </div>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface text-pretty">
+              <strong>Gabungan (Union)</strong> dari himpunan A dan himpunan B adalah himpunan yang anggotanya terdiri atas semua anggota yang berada di A, semua anggota yang berada di B, atau berada pada keduanya. Anggota yang sama cukup dituliskan satu kali.
+            </p>
+
+            <!-- Mathematical Notation Box -->
+            <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Notasi Pembentuk Himpunan</span>
+                <p data-design-text-token="math-lg" class="font-math text-math-lg text-light-primary">A ∪ B = { x | x ∈ A atau x ∈ B }</p>
+              </div>
+              <div class="flex flex-col gap-xs sm:text-right">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Dibaca</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">“A gabungan B”</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Blok Contoh Konkret & Visualisasi -->
+          <section class="bg-light-surface border border-light-outline rounded-xl p-xl md:p-2xl flex flex-col gap-lg">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">hub</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Contoh Konkret &amp; Visualisasi Diagram Venn</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-xl items-center">
+              <div class="md:col-span-6 flex flex-col gap-md">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  Diketahui himpunan bilangan cacah berikut dalam semesta <span class="font-math text-math-md">S = {1, 2, 3, 4, 5, 6, 7, 8}</span>:
+                </p>
+                <div class="p-md rounded-md bg-light-secondary-container/60 border border-secondary-90">
+                  <p data-design-text-token="math-md" class="font-math text-math-md text-light-on-secondary-container">A = {1, 2, 3, 4}</p>
+                </div>
+                <div class="p-md rounded-md bg-light-accent-container/70 border border-tertiary-90">
+                  <p data-design-text-token="math-md" class="font-math text-math-md text-light-on-accent-container">B = {3, 4, 5, 6}</p>
+                </div>
+                <div class="p-md rounded-md bg-light-primary-container border border-primary-90 flex flex-col gap-xs">
+                  <p data-design-text-token="math-lg" class="font-math text-math-lg text-light-primary">A ∪ B = {1, 2, 3, 4, 5, 6}</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">
+                    Banyak anggota: <span class="font-math text-math-md">n(A ∪ B) = 6</span>. Angka 3 dan 4 hanya ditulis satu kali.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Static Illustrative Venn Diagram for A ∪ B -->
+              <div class="md:col-span-6 bg-light-surface-variant border border-light-outline rounded-xl p-md">
+                <svg viewBox="0 0 360 220" class="w-full h-auto" role="img" aria-label="Diagram Venn gabungan A dan B yang menyorot seluruh wilayah lingkaran A dan lingkaran B">
+                  <rect x="6" y="6" width="348" height="208" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
+                  <text x="18" y="26" fill="#17233F" font-family="Nunito Sans, sans-serif" font-size="13" font-weight="700">S</text>
+
+                  <!-- Highlighted Union: Both A and B filled -->
+                  <circle cx="138" cy="114" r="66" fill="#4387E8" fill-opacity="0.32" stroke="#2457A7" stroke-width="2.2"></circle>
+                  <circle cx="222" cy="114" r="66" fill="#F2C94C" fill-opacity="0.38" stroke="#2457A7" stroke-width="2.2"></circle>
+
+                  <!-- Labels -->
+                  <text x="98" y="42" fill="#2457A7" font-family="Nunito Sans, sans-serif" font-size="13" font-weight="800">A</text>
+                  <text x="252" y="42" fill="#745B00" font-family="Nunito Sans, sans-serif" font-size="13" font-weight="800">B</text>
+
+                  <!-- A only -->
+                  <text x="104" y="106" text-anchor="middle" fill="#17233F" font-family="Source Code Pro, monospace" font-size="14" font-weight="600">1</text>
+                  <text x="104" y="130" text-anchor="middle" fill="#17233F" font-family="Source Code Pro, monospace" font-size="14" font-weight="600">2</text>
+
+                  <!-- Intersection -->
+                  <text x="180" y="106" text-anchor="middle" fill="#17233F" font-family="Source Code Pro, monospace" font-size="14" font-weight="600">3</text>
+                  <text x="180" y="130" text-anchor="middle" fill="#17233F" font-family="Source Code Pro, monospace" font-size="14" font-weight="600">4</text>
+
+                  <!-- B only -->
+                  <text x="256" y="106" text-anchor="middle" fill="#17233F" font-family="Source Code Pro, monospace" font-size="14" font-weight="600">5</text>
+                  <text x="256" y="130" text-anchor="middle" fill="#17233F" font-family="Source Code Pro, monospace" font-size="14" font-weight="600">6</text>
+
+                  <!-- Outside -->
+                  <text x="336" y="198" text-anchor="end" fill="#64738A" font-family="Source Code Pro, monospace" font-size="12" font-weight="500">Di luar A ∪ B: 7, 8</text>
+                </svg>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center mt-xs">
+                  Wilayah tersorot: seluruh area Himpunan A dan Himpunan B
+                </p>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Kontekstual -->
+            <div class="pt-sm border-t border-light-outline flex flex-wrap items-center justify-between gap-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Ingin mengubah anggota himpunan dan melihat hasilnya secara langsung?
+              </p>
+              <!-- COMPONENT: button-with-icon -->
+              <a href="#simulator" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg" class="text-label-lg">Coba Contoh Ini di Simulator</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- Blok Konteks & Nilai Islam -->
+          <section class="bg-light-accent-container/45 border border-tertiary-90 rounded-xl p-xl md:p-2xl flex flex-col gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-accent text-light-on-accent" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">mosque</span>
+              </span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Konteks &amp; Nilai Islam</h2>
+            </div>
+
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              Dalam kegiatan bakti sosial madrasah, kelompok santri yang bertugas mengumpulkan infak (<span class="font-math text-math-md">A</span>) dan kelompok santri yang menyalurkan paket sembako (<span class="font-math text-math-md">B</span>) bergabung dalam satu tim panitia (<span class="font-math text-math-md">A ∪ B</span>). Jika ada santri yang bertugas di kedua bagian, ia tetap dihitung sebagai satu pribadi yang aktif berkontribusi.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-md pt-xs">
+              <div class="p-md rounded-md bg-light-surface border border-light-outline flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">verified_user</span>
+                <div>
+                  <h3 data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface">Nilai Amanah &amp; Teliti</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Mencatat anggota gabungan tanpa menggandakan nama melatih ketelitian dan kejujuran data.</p>
+                </div>
+              </div>
+              <div class="p-md rounded-md bg-light-surface border border-light-outline flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">auto_stories</span>
+                <div>
+                  <h3 data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface">Rujukan Sumber</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">QS. Al-Ma’idah [5]: 2 tentang tolong-menolong dalam kebaikan; Kurikulum Merdeka Matematika Kelas VII.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Area Latihan Cek Cepat (Quick Check) -->
+          <section class="bg-light-surface border border-light-outline rounded-xl p-xl md:p-2xl flex flex-col gap-lg">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">quiz</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Latihan Cek Cepat (Quick Check)</h2>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">2 Soal Pilihan Ganda</span>
+            </div>
+
+            <form id="quick-check-form" class="flex flex-col gap-xl">
+              <!-- Soal 1 -->
+              <fieldset class="flex flex-col gap-sm p-lg rounded-xl bg-light-surface-variant border border-light-outline">
+                <legend data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface mb-xs">
+                  1. Jika P = {Subuh, Zuhur} dan Q = {Zuhur, Asar, Magrib}, manakah hasil dari P ∪ Q?
+                </legend>
+                <label class="flex items-center gap-sm p-md rounded-md bg-light-surface border border-light-outline cursor-pointer hover:border-light-primary">
+                  <input type="radio" name="q1" value="a" class="text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">{Zuhur}</span>
+                </label>
+                <label class="flex items-center gap-sm p-md rounded-md bg-light-surface border border-light-outline cursor-pointer hover:border-light-primary">
+                  <input type="radio" name="q1" value="b" class="text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">{Subuh, Zuhur, Asar, Magrib}</span>
+                </label>
+                <label class="flex items-center gap-sm p-md rounded-md bg-light-surface border border-light-outline cursor-pointer hover:border-light-primary">
+                  <input type="radio" name="q1" value="c" class="text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">{Subuh, Zuhur, Zuhur, Asar, Magrib}</span>
+                </label>
+              </fieldset>
+
+              <!-- Soal 2 -->
+              <fieldset class="flex flex-col gap-sm p-lg rounded-xl bg-light-surface-variant border border-light-outline">
+                <legend data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface mb-xs">
+                  2. Diketahui n(A) = 5, n(B) = 4, dan keduanya memiliki 2 anggota yang sama. Berapa nilai n(A ∪ B)?
+                </legend>
+                <label class="flex items-center gap-sm p-md rounded-md bg-light-surface border border-light-outline cursor-pointer hover:border-light-primary">
+                  <input type="radio" name="q2" value="a" class="text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">7</span>
+                </label>
+                <label class="flex items-center gap-sm p-md rounded-md bg-light-surface border border-light-outline cursor-pointer hover:border-light-primary">
+                  <input type="radio" name="q2" value="b" class="text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">9</span>
+                </label>
+                <label class="flex items-center gap-sm p-md rounded-md bg-light-surface border border-light-outline cursor-pointer hover:border-light-primary">
+                  <input type="radio" name="q2" value="c" class="text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">2</span>
+                </label>
+              </fieldset>
+
+              <div class="flex flex-wrap items-center gap-md">
+                <!-- COMPONENT: button-primary -->
+                <button id="check-answers-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span data-design-text-token="label-lg" class="text-label-lg">Periksa Jawaban</span>
+                </button>
+              </div>
+
+              <!-- Feedback Box -->
+              <div id="quick-check-feedback" role="status" class="p-lg rounded-xl bg-light-success-container border border-success-95 flex items-start gap-md">
+                <span id="feedback-icon" class="material-symbols-outlined text-[22px] text-light-success shrink-0" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col gap-xs">
+                  <h3 id="feedback-title" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-success-container">
+                    Contoh Pembahasan Siap Ditampilkan
+                  </h3>
+                  <p id="feedback-body" data-design-text-token="body-md" class="font-body text-body-md text-light-on-success-container text-pretty">
+                    Pilih jawaban pada kedua soal lalu klik <strong>Periksa Jawaban</strong>. Pada soal 1, “Zuhur” hanya ditulis satu kali sehingga P ∪ Q = {Subuh, Zuhur, Asar, Magrib}. Pada soal 2, n(A ∪ B) = 5 + 4 − 2 = 7.
+                  </p>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- 5. Navigasi Bawah Submateri -->
+          <nav aria-label="Navigasi antar submateri" class="flex flex-wrap items-center justify-between gap-md pt-sm">
+            <!-- COMPONENT: button-secondary -->
+            <a href="#sub-3" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-light-primary-container text-light-on-primary-container border border-primary-90 font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span data-design-text-token="label-lg" class="text-label-lg">← Submateri Sebelumnya</span>
+            </a>
+
+            <div class="flex flex-wrap items-center gap-md">
+              <a href="#kuis" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-light-primary-container text-light-on-primary-container border border-primary-90 font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="text-label-lg">Uji Pemahaman (Kuis)</span>
+              </a>
+
+              <a href="#sub-5" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-xl py-md rounded-md bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="text-label-lg">Submateri Berikutnya →</span>
+              </a>
+            </div>
+          </nav>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- 6. Global Footer (Shell parity with Beranda) -->
+    <footer class="bg-light-surface border-t border-light-outline py-2xl">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 md:grid-cols-12 gap-xl items-start">
+        <div class="md:col-span-5 flex flex-col gap-sm">
+          <div class="inline-flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+                <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+              </svg>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">BayanSet</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-sm text-pretty">
+            Media pembelajaran matematika interaktif materi Himpunan Terintegrasi Islam untuk siswa kelas VII SMP/MTs.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-sm">
+          <h3 data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface">Tautan Cepat</h3>
+          <ul class="flex flex-col gap-xs">
+            <li><a href="../beranda/Beranda.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Beranda</span></a></li>
+            <li><a href="#materi" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Materi</span></a></li>
+            <li><a href="#simulator" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Simulator</span></a></li>
+            <li><a href="#kuis" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Kuis</span></a></li>
+            <li><a href="#tentang" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Tentang</span></a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-sm">
+          <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex items-start gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">save</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Progres belajar dan hasil kuis Anda tersimpan secara lokal di browser perangkat ini tanpa memerlukan akun.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // Mobile navbar toggle
+      var toggleBtn = document.getElementById('mobile-menu-toggle');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var menuIcon = document.getElementById('mobile-menu-icon');
+
+      if (toggleBtn && mobileMenu && menuIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+          mobileMenu.classList.toggle('hidden');
+          menuIcon.textContent = isExpanded ? 'menu' : 'close';
+        });
+      }
+
+      // Mobile TOC accordion toggle
+      var tocToggle = document.getElementById('toc-toggle');
+      var tocList = document.getElementById('toc-list');
+      var tocChevron = document.getElementById('toc-chevron');
+
+      if (tocToggle && tocList && tocChevron) {
+        tocToggle.addEventListener('click', function () {
+          var isExpanded = tocToggle.getAttribute('aria-expanded') === 'true';
+          tocToggle.setAttribute('aria-expanded', String(!isExpanded));
+          tocList.classList.toggle('hidden');
+          tocList.classList.toggle('flex');
+          tocChevron.textContent = isExpanded ? 'expand_more' : 'expand_less';
+        });
+      }
+
+      // Quick check interactive evaluation
+      var checkBtn = document.getElementById('check-answers-btn');
+      var feedbackBox = document.getElementById('quick-check-feedback');
+      var feedbackIcon = document.getElementById('feedback-icon');
+      var feedbackTitle = document.getElementById('feedback-title');
+      var feedbackBody = document.getElementById('feedback-body');
+
+      if (checkBtn && feedbackBox) {
+        checkBtn.addEventListener('click', function () {
+          var q1 = document.querySelector('input[name="q1"]:checked');
+          var q2 = document.querySelector('input[name="q2"]:checked');
+
+          if (!q1 || !q2) {
+            feedbackBox.className = 'p-lg rounded-xl bg-light-error-container border border-danger-95 flex items-start gap-md';
+            feedbackIcon.className = 'material-symbols-outlined text-[22px] text-light-error shrink-0';
+            feedbackIcon.textContent = 'error';
+            feedbackTitle.className = 'font-headline text-title-md text-light-on-error-container';
+            feedbackTitle.textContent = 'Lengkapi Kedua Jawaban Terlebih Dahulu';
+            feedbackBody.className = 'font-body text-body-md text-light-on-error-container text-pretty';
+            feedbackBody.textContent = 'Pilih satu jawaban pada soal nomor 1 dan soal nomor 2 sebelum menekan Periksa Jawaban.';
+            return;
+          }
+
+          var score = (q1.value === 'b' ? 1 : 0) + (q2.value === 'a' ? 1 : 0);
+          if (score === 2) {
+            feedbackBox.className = 'p-lg rounded-xl bg-light-success-container border border-success-95 flex items-start gap-md';
+            feedbackIcon.className = 'material-symbols-outlined text-[22px] text-light-success shrink-0';
+            feedbackIcon.textContent = 'check_circle';
+            feedbackTitle.className = 'font-headline text-title-md text-light-on-success-container';
+            feedbackTitle.textContent = 'Hebat! Kedua Jawaban Benar (2/2)';
+            feedbackBody.className = 'font-body text-body-md text-light-on-success-container text-pretty';
+            feedbackBody.textContent = 'Tepat sekali! Anggota yang sama (Zuhur) cukup ditulis satu kali, dan n(A ∪ B) = 5 + 4 − 2 = 7.';
+          } else {
+            feedbackBox.className = 'p-lg rounded-xl bg-light-error-container border border-danger-95 flex items-start gap-md';
+            feedbackIcon.className = 'material-symbols-outlined text-[22px] text-light-error shrink-0';
+            feedbackIcon.textContent = 'info';
+            feedbackTitle.className = 'font-headline text-title-md text-light-on-error-container';
+            feedbackTitle.textContent = 'Skor Anda ' + score + '/2 — Mari Tinjau Pembahasan';
+            feedbackBody.className = 'font-body text-body-md text-light-on-error-container text-pretty';
+            feedbackBody.textContent = 'Pembahasan: (1) Gabungan P ∪ Q = {Subuh, Zuhur, Asar, Magrib} tanpa mengulang Zuhur. (2) n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = 5 + 4 − 2 = 7.';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,8 @@
+{
+  "name": "BayanSet",
+  "description": "Media pembelajaran matematika interaktif materi Himpunan Terintegrasi Islam untuk siswa kelas VII SMP/MTs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

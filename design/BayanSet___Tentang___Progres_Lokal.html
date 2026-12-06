@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BayanSet — Tentang &amp; Pengaturan Progres Lokal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a8acdbefa65d7613===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-700': '#2457A7',
+        'primary-500': '#4387E8',
+        'accent-500': '#F2C94C',
+        'success-500': '#3A9B72',
+        'danger-500': '#D9534F',
+        'purple-500': '#9870C8',
+        'primary-95': '#EDF0FF',
+        'primary-90': '#D8E2FF',
+        'primary-30': '#004493',
+        'primary-10': '#001A41',
+        'secondary-95': '#ECF0FF',
+        'secondary-90': '#D6E3FF',
+        'secondary-10': '#001B3E',
+        'tertiary-95': '#FFEFCD',
+        'tertiary-90': '#FFE08B',
+        'tertiary-10': '#241A00',
+        'success-95': '#BEFFDC',
+        'success-30': '#005236',
+        'success-10': '#002114',
+        'danger-95': '#FFEDEB',
+        'danger-30': '#8B191D',
+        'danger-10': '#410004',
+        'purple-95': '#F9EDFF',
+        'purple-10': '#2A0053',
+        'light-primary': '#2457A7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDF0FF',
+        'light-on-primary-container': '#001A41',
+        'light-secondary': '#4387E8',
+        'light-on-secondary': '#001B3E',
+        'light-secondary-container': '#D6E3FF',
+        'light-on-secondary-container': '#001B3E',
+        'light-accent': '#F2C94C',
+        'light-on-accent': '#17233F',
+        'light-accent-container': '#FFEFCD',
+        'light-on-accent-container': '#241A00',
+        'light-success': '#006C4A',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#BEFFDC',
+        'light-on-success-container': '#002114',
+        'light-error': '#AC3231',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFEDEB',
+        'light-on-error-container': '#410004',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17233F',
+        'light-surface-variant': '#F5F8FC',
+        'light-on-surface-variant': '#64738A',
+        'light-background': '#F5F8FC',
+        'light-on-background': '#17233F',
+        'light-outline': '#E2E8F0',
+        'light-outline-variant': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+        'math': ['"Source Code Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'math-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'math-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'diagram-highlight': '200ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'diagram-highlight': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'diagram-highlight': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;family=Open+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Global Sticky Navbar (Shell parity, "Tentang" active) -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl h-[72px] flex items-center justify-between gap-lg">
+        <a href="../beranda/Beranda.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+              <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface leading-tight">BayanSet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hidden sm:inline">Himpunan Terintegrasi Islam</span>
+          </span>
+        </a>
+
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-xs">
+          <a href="../beranda/Beranda.html" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Beranda</span>
+          </a>
+          <a href="../materi/Materi.html" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Materi</span>
+          </a>
+          <a href="../simulator/Simulator.html" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Simulator</span>
+          </a>
+          <a href="../kuis/Kuis.html" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Kuis</span>
+          </a>
+          <a href="#tentang" aria-current="page" class="px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Tentang</span>
+          </a>
+        </nav>
+
+        <button id="mobile-menu-toggle" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu navigasi" class="md:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change">
+          <span id="mobile-menu-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="mobile-menu" aria-label="Navigasi seluler" class="hidden md:hidden border-t border-light-outline bg-light-surface px-lg py-md">
+        <div class="flex flex-col gap-xs">
+          <a href="../beranda/Beranda.html" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center"><span data-design-text-token="label-lg" class="text-label-lg">Beranda</span></a>
+          <a href="../materi/Materi.html" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center"><span data-design-text-token="label-lg" class="text-label-lg">Materi</span></a>
+          <a href="../simulator/Simulator.html" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center"><span data-design-text-token="label-lg" class="text-label-lg">Simulator</span></a>
+          <a href="../kuis/Kuis.html" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center"><span data-design-text-token="label-lg" class="text-label-lg">Kuis</span></a>
+          <a href="#tentang" aria-current="page" class="min-h-[44px] px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline flex items-center"><span data-design-text-token="label-lg" class="text-label-lg">Tentang</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="tentang" class="flex-1 py-xl md:py-2xl">
+      <div class="max-w-5xl mx-auto px-lg md:px-2xl flex flex-col gap-2xl">
+
+        <!-- 1. Informasi Produk & Pendekatan Integrasi -->
+        <section aria-label="Informasi produk BayanSet" class="bg-light-surface border border-light-outline rounded-2xl p-xl md:p-2xl flex flex-col gap-xl shadow-sm">
+          <div class="flex flex-col gap-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Tentang BayanSet
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+              BayanSet adalah media pembelajaran matematika interaktif yang dirancang khusus untuk membantu siswa kelas VII SMP/MTs memahami konsep himpunan dan Diagram Venn secara visual, terstruktur, dan dekat dengan konteks kehidupan Islami.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+            <article class="p-xl rounded-xl bg-light-primary-container/50 border border-primary-90 flex flex-col gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">mosque</span>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Pendekatan Integrasi Matematika &amp; Nilai Islam</h2>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                Setiap konsep himpunan—mulai dari keanggotaan, irisan, gabungan, hingga kardinalitas—dikaitkan dengan skenario Islami seperti kegiatan santri, shalat fardhu, dan zakat fitrah untuk menumbuhkan ketelitian, amanah, dan pemahaman bermakna.
+              </p>
+            </article>
+
+            <article class="p-xl rounded-xl bg-light-surface-variant border border-light-outline flex flex-col gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">menu_book</span>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Sumber Referensi Kurikulum &amp; Keislaman</h2>
+              </div>
+              <ul class="flex flex-col gap-xs font-body text-body-md text-light-on-surface-variant">
+                <li>• Kurikulum Merdeka &amp; Buku Siswa Matematika Kelas VII SMP/MTs (Kemendikbudristek).</li>
+                <li>• Al-Qur’an &amp; Hadits tematik terkait ibadah, zakat, dan kerja sama kebaikan.</li>
+                <li>• Validasi materi pendidikan agama Islam bersama guru pembimbing madrasah.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. Panel Penyimpanan Lokal (LocalStorage) -->
+        <section aria-label="Pengaturan penyimpanan lokal" class="bg-light-surface border border-light-outline rounded-2xl p-xl md:p-2xl flex flex-col gap-xl shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">storage</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Penyimpanan Progres Lokal</h2>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose">
+                BayanSet tidak memerlukan akun atau login. Seluruh progres belajar submateri dan riwayat skor kuis Anda disimpan secara lokal di browser perangkat ini (LocalStorage).
+              </p>
+            </div>
+
+            <span class="px-md py-xs rounded-full bg-light-success-container text-light-on-success-container">
+              <span data-design-text-token="label-md" class="font-headline text-label-md">Tersimpan di Perangkat</span>
+            </span>
+          </div>
+
+          <!-- Ringkasan Data Lokal Saat Ini -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex items-center justify-between gap-sm">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Progres Submateri Selesai</span>
+              <span id="local-materi-count" data-design-text-token="math-md" class="font-math text-math-md text-light-on-surface tabular-nums">3 / 8</span>
+            </div>
+            <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex items-center justify-between gap-sm">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Riwayat Kuis Tersimpan</span>
+              <span id="local-kuis-count" data-design-text-token="math-md" class="font-math text-math-md text-light-on-surface tabular-nums">1 Sesi (80%)</span>
+            </div>
+          </div>
+
+          <!-- Action Row: Hapus Progres Lokal -->
+          <div class="pt-md border-t border-light-outline flex flex-wrap items-center justify-between gap-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Ingin mengulang seluruh catatan progres belajar dari awal?
+            </p>
+            <!-- COMPONENT: button-destructive -->
+            <button id="open-delete-dialog-btn" type="button" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md bg-light-error-container text-light-on-error-container border border-danger-95 font-headline hover:bg-danger-95 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete_forever</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Hapus Progres Lokal</span>
+            </button>
+          </div>
+
+          <!-- Status Confirmation Toast (hidden until cleared) -->
+          <div id="delete-status-toast" role="status" class="hidden p-md rounded-xl bg-light-success-container border border-success-95 flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-success shrink-0" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-success-container">Progres materi dan riwayat kuis lokal berhasil dihapus.</span>
+          </div>
+        </section>
+
+        <!-- Pratinjau Modal/Dialog Konfirmasi (Dapat dibuka dengan tombol di atas, dan juga ditampilkan sebagai komponen ConfirmDialog) -->
+        <section aria-label="Dialog konfirmasi penghapusan" class="flex flex-col gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Pratinjau Dialog Konfirmasi Penghapusan Data:</span>
+          <div id="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" class="bg-light-surface border-2 border-light-outline rounded-2xl p-xl md:p-2xl max-w-lg shadow-lg flex flex-col gap-lg">
+            <div class="flex items-start gap-md">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-error-container text-light-error shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[24px]">warning</span>
+              </span>
+              <div class="flex flex-col gap-xs">
+                <h3 id="dialog-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+                  Hapus Progres Lokal Permanen?
+                </h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Tindakan ini akan menghapus seluruh progres materi yang sudah ditandai selesai dan riwayat skor kuis dari browser perangkat ini secara permanen. Data yang sudah dihapus tidak dapat dikembalikan.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-sm pt-sm border-t border-light-outline">
+              <button id="cancel-delete-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-light-primary-container text-light-on-primary-container border border-primary-90 font-headline hover:bg-primary-90 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Batal</span>
+              </button>
+              <button id="confirm-delete-btn" type="button" data-component-id="button-destructive-solid" data-component-type="button" data-component-variant="destructive" class="inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-light-error text-light-on-error font-headline hover:bg-danger-30 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Ya, Hapus Permanen</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Global Footer (Shell parity) -->
+    <footer class="bg-light-surface border-t border-light-outline py-2xl">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 md:grid-cols-12 gap-xl items-start">
+        <div class="md:col-span-5 flex flex-col gap-sm">
+          <div class="inline-flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+                <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+              </svg>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">BayanSet</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-sm text-pretty">
+            Media pembelajaran matematika interaktif materi Himpunan Terintegrasi Islam untuk siswa kelas VII SMP/MTs.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-sm">
+          <h3 data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface">Tautan Cepat</h3>
+          <ul class="flex flex-col gap-xs">
+            <li><a href="../beranda/Beranda.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Beranda</span></a></li>
+            <li><a href="../materi/Materi.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Materi</span></a></li>
+            <li><a href="../simulator/Simulator.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Simulator</span></a></li>
+            <li><a href="../kuis/Kuis.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Kuis</span></a></li>
+            <li><a href="#tentang" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Tentang</span></a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-sm">
+          <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex items-start gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">save</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Progres belajar dan hasil kuis Anda tersimpan secara lokal di browser perangkat ini tanpa memerlukan akun.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('mobile-menu-toggle');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var menuIcon = document.getElementById('mobile-menu-icon');
+      if (toggleBtn && mobileMenu && menuIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+          mobileMenu.classList.toggle('hidden');
+          menuIcon.textContent = isExpanded ? 'menu' : 'close';
+        });
+      }
+
+      var openBtn = document.getElementById('open-delete-dialog-btn');
+      var dialog = document.getElementById('confirm-dialog');
+      var cancelBtn = document.getElementById('cancel-delete-btn');
+      var confirmBtn = document.getElementById('confirm-delete-btn');
+      var toast = document.getElementById('delete-status-toast');
+
+      if (openBtn && dialog) {
+        openBtn.addEventListener('click', function () {
+          dialog.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+
+      if (confirmBtn && toast) {
+        confirmBtn.addEventListener('click', function () {
+          try {
+            if (window.localStorage) {
+              window.localStorage.removeItem('bayanset_progress');
+              window.localStorage.removeItem('bayanset_quiz_history');
+            }
+          } catch (e) {}
+          document.getElementById('local-materi-count').textContent = '0 / 8';
+          document.getElementById('local-kuis-count').textContent = '0 Sesi';
+          toast.classList.remove('hidden');
+        });
+      }
+
+      if (cancelBtn && toast) {
+        cancelBtn.addEventListener('click', function () {
+          toast.classList.add('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

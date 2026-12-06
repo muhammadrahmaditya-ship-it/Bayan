@@ -1,0 +1,128 @@
+export type AppPage = 'beranda' | 'materi' | 'simulator' | 'kuis' | 'hasil-kuis' | 'tentang';
+
+export type SetOperation = 'union' | 'inter' | 'diffAB' | 'diffBA' | 'compA' | 'compB';
+
+export type SimulatorMode = 'anggota' | 'kardinalitas';
+export type SemestaMode = 'auto' | 'manual';
+
+export interface SimulatorConfig {
+  mode: SimulatorMode;
+  semestaMode: SemestaMode;
+  op: SetOperation;
+  setA: string[];
+  setB: string[];
+  setS: string[];
+  labelA: string;
+  labelB: string;
+  cardNs: number;
+  cardNa: number;
+  cardNb: number;
+  cardNab: number;
+  activePresetId: string | null;
+}
+
+export interface SimulatorPreset {
+  id: 'santri' | 'shalat' | 'zakat';
+  chipLabel: string;
+  title: string;
+  mode: SimulatorMode;
+  semestaMode: SemestaMode;
+  op: SetOperation;
+  labelA: string;
+  labelB: string;
+  setA: string[];
+  setB: string[];
+  setS: string[];
+  cardNs: number;
+  cardNa: number;
+  cardNb: number;
+  cardNab: number;
+}
+
+export interface QuickCheckQuestion {
+  id: string;
+  prompt: string;
+  options: { value: string; label: string }[];
+  correctValue: string;
+}
+
+export interface SubmateriItem {
+  id: number;
+  groupNumber: number;
+  groupTitle: string;
+  shortTitle: string;
+  title: string;
+  notationBadge: string;
+  learningObjective: string;
+  conceptLead: string;
+  conceptDetail: string;
+  mathNotation: string;
+  mathReadAs: string;
+  exampleIntro: string;
+  exampleSetA: string;
+  exampleSetB: string;
+  exampleResultTitle: string;
+  exampleResultDetail: string;
+  diagramCaption: string;
+  diagramConfig: {
+    highlightOp: SetOperation | 'subset' | 'basic';
+    labelA: string;
+    labelB: string;
+    aOnly: string[];
+    inter: string[];
+    bOnly: string[];
+    outside: string[];
+  };
+  simulatorLaunch: Partial<SimulatorConfig>;
+  islamicTitle: string;
+  islamicStory: string;
+  islamicValueTitle: string;
+  islamicValueDesc: string;
+  islamicSource: string;
+  quickCheck: [QuickCheckQuestion, QuickCheckQuestion];
+  quickCheckSuccessFeedback: string;
+  quickCheckReviewFeedback: string;
+}
+
+export interface QuizQuestion {
+  id: number;
+  topic: string;
+  subtopicGroup: string;
+  recommendedSubmateriId: number;
+  type: 'Pilihan Ganda' | 'Benar / Salah';
+  prompt: string;
+  context: string;
+  options: string[];
+  correct: number;
+  explanation: string;
+}
+
+export interface QuizAnswerState {
+  selected: number | null;
+  checked: boolean;
+}
+
+export interface QuizSubtopicMastery {
+  subtopic: string;
+  correctCount: number;
+  totalCount: number;
+  percentage: number;
+  recommendedSubmateriId: number;
+  recommendationTip: string;
+}
+
+export interface QuizAttempt {
+  id: string;
+  completedAt: string;
+  scorePercent: number;
+  correctCount: number;
+  wrongCount: number;
+  totalQuestions: number;
+  answers: Record<number, number>;
+  mastery: QuizSubtopicMastery[];
+}
+
+export interface BayanSetProgress {
+  completedSubmateriIds: number[];
+  lastVisitedSubmateriId: number;
+}

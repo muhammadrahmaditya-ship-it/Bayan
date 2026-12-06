@@ -1,0 +1,1005 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BayanSet — Simulator Diagram Venn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a8acdbefa65d7613===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-700': '#2457A7',
+        'primary-500': '#4387E8',
+        'accent-500': '#F2C94C',
+        'success-500': '#3A9B72',
+        'danger-500': '#D9534F',
+        'purple-500': '#9870C8',
+        'primary-95': '#EDF0FF',
+        'primary-90': '#D8E2FF',
+        'primary-30': '#004493',
+        'primary-10': '#001A41',
+        'secondary-95': '#ECF0FF',
+        'secondary-90': '#D6E3FF',
+        'secondary-10': '#001B3E',
+        'tertiary-95': '#FFEFCD',
+        'tertiary-90': '#FFE08B',
+        'tertiary-10': '#241A00',
+        'success-95': '#BEFFDC',
+        'success-30': '#005236',
+        'success-10': '#002114',
+        'danger-95': '#FFEDEB',
+        'danger-30': '#8B191D',
+        'danger-10': '#410004',
+        'purple-95': '#F9EDFF',
+        'purple-10': '#2A0053',
+        'light-primary': '#2457A7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDF0FF',
+        'light-on-primary-container': '#001A41',
+        'light-secondary': '#4387E8',
+        'light-on-secondary': '#001B3E',
+        'light-secondary-container': '#D6E3FF',
+        'light-on-secondary-container': '#001B3E',
+        'light-accent': '#F2C94C',
+        'light-on-accent': '#17233F',
+        'light-accent-container': '#FFEFCD',
+        'light-on-accent-container': '#241A00',
+        'light-success': '#006C4A',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#BEFFDC',
+        'light-on-success-container': '#002114',
+        'light-error': '#AC3231',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFEDEB',
+        'light-on-error-container': '#410004',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17233F',
+        'light-surface-variant': '#F5F8FC',
+        'light-on-surface-variant': '#64738A',
+        'light-background': '#F5F8FC',
+        'light-on-background': '#17233F',
+        'light-outline': '#E2E8F0',
+        'light-outline-variant': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+        'math': ['"Source Code Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'math-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'math-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'diagram-highlight': '200ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'diagram-highlight': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'diagram-highlight': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;family=Open+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Global Sticky Navbar (Shell parity with Beranda & Materi, "Simulator" active) -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl h-[72px] flex items-center justify-between gap-lg">
+        <!-- Brand Logo & Name -->
+        <a href="../beranda/Beranda.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+              <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface leading-tight">BayanSet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hidden sm:inline">Himpunan Terintegrasi Islam</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-xs">
+          <a href="../beranda/Beranda.html" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Beranda</span>
+          </a>
+          <a href="../materi/Materi.html" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Materi</span>
+          </a>
+          <a href="#simulator" aria-current="page" class="px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Simulator</span>
+          </a>
+          <a href="#kuis" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Kuis</span>
+          </a>
+          <a href="#tentang" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Tentang</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-toggle" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu navigasi" class="md:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="mobile-menu-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Drawer -->
+      <nav id="mobile-menu" aria-label="Navigasi seluler" class="hidden md:hidden border-t border-light-outline bg-light-surface px-lg py-md">
+        <div class="flex flex-col gap-xs">
+          <a href="../beranda/Beranda.html" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Beranda</span>
+          </a>
+          <a href="../materi/Materi.html" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Materi</span>
+          </a>
+          <a href="#simulator" aria-current="page" class="min-h-[44px] px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Simulator</span>
+          </a>
+          <a href="#kuis" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Kuis</span>
+          </a>
+          <a href="#tentang" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Tentang</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Page Header + Reset Simulator -->
+    <div class="bg-light-surface border-b border-light-outline">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+            Simulator Diagram Venn
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Eksplorasi hubungan dua himpunan (A dan B) dalam semesta S secara interaktif.
+          </p>
+        </div>
+
+        <!-- COMPONENT: button-destructive -->
+        <button id="reset-sim-btn" type="button" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md bg-light-error-container text-light-on-error-container border border-danger-95 font-headline transition-colors duration-state-change ease-state-change hover:bg-danger-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-lg" class="text-label-lg">Reset Simulator</span>
+        </button>
+      </div>
+    </div>
+
+    <main id="simulator" class="flex-1 py-xl md:py-2xl">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl flex flex-col gap-xl">
+
+        <!-- 2. Baris Kontrol Atas (Mode Representasi & Preset Selector) -->
+        <section aria-label="Kontrol mode dan preset" class="bg-light-surface border border-light-outline rounded-xl p-lg md:p-xl flex flex-col lg:flex-row lg:items-center justify-between gap-lg">
+          <!-- Segmented Control 1: Mode Representasi -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Mode Representasi:</span>
+            <div role="group" aria-label="Pilih mode representasi" class="inline-flex p-xs rounded-md bg-light-surface-variant border border-light-outline">
+              <button id="mode-anggota-btn" type="button" aria-pressed="true" class="min-h-[40px] px-lg py-xs rounded-sm bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-lg" class="text-label-lg">Mode Anggota</span>
+              </button>
+              <button id="mode-kardinalitas-btn" type="button" aria-pressed="false" class="min-h-[40px] px-lg py-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-lg" class="text-label-lg">Mode Kardinalitas</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Preset Selector -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Skenario Cepat:</span>
+            <div class="flex flex-wrap gap-xs">
+              <!-- COMPONENT: chip-action -->
+              <button type="button" data-preset="santri" data-component-id="chip-action-active" data-component-type="chip" data-component-variant="action" class="preset-btn inline-flex items-center min-h-[40px] px-md py-xs rounded-full bg-light-primary-container text-light-on-primary-container border border-primary-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-headline text-label-md">Preset 1: Kegiatan Santri</span>
+              </button>
+              <button type="button" data-preset="shalat" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="preset-btn inline-flex items-center min-h-[40px] px-md py-xs rounded-full bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-primary-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-headline text-label-md">Preset 2: Karakteristik Shalat Fardhu</span>
+              </button>
+              <button type="button" data-preset="zakat" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="preset-btn inline-flex items-center min-h-[40px] px-md py-xs rounded-full bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-primary-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-md" class="font-headline text-label-md">Preset 3: Ilustrasi Zakat Fitrah</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Workspace Utama (2 Kolom Desktop: Kiri Input, Kanan Visualisasi & Hasil) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+
+          <!-- KOLOM KIRI: Panel Input Himpunan -->
+          <section aria-label="Panel input himpunan" class="lg:col-span-5 flex flex-col gap-lg">
+
+            <!-- Panel Mode Anggota -->
+            <div id="panel-anggota" class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col gap-xl">
+              <div class="flex items-center justify-between gap-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Input Himpunan</h2>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Maks. 8 anggota/himpunan</span>
+              </div>
+
+              <!-- Segmented Control Mode Semesta -->
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-headline text-label-md text-light-on-surface">Mode Himpunan Semesta (S)</span>
+                <div role="group" aria-label="Mode himpunan semesta" class="grid grid-cols-2 p-xs rounded-md bg-light-surface-variant border border-light-outline gap-xs">
+                  <button id="semesta-auto-btn" type="button" aria-pressed="true" class="min-h-[40px] px-sm py-xs rounded-sm bg-light-primary text-light-on-primary font-headline text-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span data-design-text-token="label-md" class="text-label-md">Semesta Otomatis (S = A ∪ B)</span>
+                  </button>
+                  <button id="semesta-manual-btn" type="button" aria-pressed="false" class="min-h-[40px] px-sm py-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-headline text-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span data-design-text-token="label-md" class="text-label-md">Semesta Manual</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Input Himpunan Semesta (S) -->
+              <div class="flex flex-col gap-sm p-lg rounded-xl bg-light-surface-variant border border-light-outline">
+                <div class="flex items-center justify-between gap-sm">
+                  <label for="input-s" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Himpunan Semesta (S)</label>
+                  <span id="count-s" data-design-text-token="label-md" class="font-math text-label-md text-light-on-surface-variant tabular-nums">7/16</span>
+                </div>
+                <div class="flex gap-sm">
+                  <input id="input-s" type="text" disabled placeholder="Otomatis mengikuti A ∪ B" class="flex-1 min-h-[44px] px-md py-sm rounded-md bg-light-surface-variant text-light-on-surface-variant border border-light-outline text-body-md cursor-not-allowed">
+                  <button id="add-s-btn" type="button" disabled class="min-h-[44px] px-lg py-sm rounded-md bg-light-surface text-light-on-surface-variant border border-light-outline font-headline cursor-not-allowed">
+                    <span data-design-text-token="label-lg" class="text-label-lg">Tambah</span>
+                  </button>
+                </div>
+                <p id="hint-s" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">
+                  Semesta otomatis berisi seluruh anggota A dan B (maksimal 16 anggota).
+                </p>
+                <div id="chips-s" class="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan Semesta"></div>
+              </div>
+
+              <!-- Input Himpunan A -->
+              <div class="flex flex-col gap-sm p-lg rounded-xl bg-light-secondary-container/35 border border-secondary-90">
+                <div class="flex items-center justify-between gap-sm">
+                  <label for="input-a" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">A (Tilawah)</label>
+                  <span id="count-a" data-design-text-token="label-md" class="font-math text-label-md text-light-primary tabular-nums">4/8</span>
+                </div>
+                <div class="flex gap-sm">
+                  <input id="input-a" type="text" placeholder="Contoh: Ahmad, Budi" class="flex-1 min-h-[44px] px-md py-sm rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant placeholder:text-light-on-surface-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                  <!-- COMPONENT: button-primary -->
+                  <button id="add-a-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change hover:bg-primary-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span data-design-text-token="label-lg" class="text-label-lg">Tambah</span>
+                  </button>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">
+                  Pisahkan beberapa anggota dengan koma atau baris baru (maks. 8 anggota).
+                </span>
+                <div id="chips-a" class="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan A"></div>
+              </div>
+
+              <!-- Input Himpunan B -->
+              <div class="flex flex-col gap-sm p-lg rounded-xl bg-light-accent-container/45 border border-tertiary-90">
+                <div class="flex items-center justify-between gap-sm">
+                  <label for="input-b" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">B (Tahfiz)</label>
+                  <span id="count-b" data-design-text-token="label-md" class="font-math text-label-md text-light-on-accent-container tabular-nums">4/8</span>
+                </div>
+                <div class="flex gap-sm">
+                  <input id="input-b" type="text" placeholder="Contoh: Citra, Eka" class="flex-1 min-h-[44px] px-md py-sm rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant placeholder:text-light-on-surface-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                  <button id="add-b-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change hover:bg-primary-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span data-design-text-token="label-lg" class="text-label-lg">Tambah</span>
+                  </button>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-accent-container">
+                  Anggota yang sama di A dan B otomatis masuk ke wilayah irisan.
+                </span>
+                <div id="chips-b" class="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan B"></div>
+              </div>
+
+              <!-- Area Alert Validasi -->
+              <div id="validation-alert" role="alert" class="hidden p-md rounded-xl bg-light-error-container border border-danger-95 flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-error shrink-0" aria-hidden="true">error</span>
+                <p id="validation-message" data-design-text-token="body-md" class="font-body text-body-md text-light-on-error-container text-pretty"></p>
+              </div>
+            </div>
+
+            <!-- Panel Mode Kardinalitas (Hidden by default) -->
+            <div id="panel-kardinalitas" class="hidden bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col gap-lg">
+              <div class="flex items-center justify-between gap-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Input Kardinalitas</h2>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Hanya nilai jumlah</span>
+              </div>
+              <div class="grid grid-cols-2 gap-md">
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-md" class="font-math text-label-md text-light-on-surface">n(S)</span>
+                  <input id="card-ns" type="number" min="0" value="40" class="min-h-[44px] px-md py-sm rounded-md bg-light-surface border border-light-outline-variant text-body-md font-math tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-md" class="font-math text-label-md text-light-on-surface">n(A)</span>
+                  <input id="card-na" type="number" min="0" value="22" class="min-h-[44px] px-md py-sm rounded-md bg-light-surface border border-light-outline-variant text-body-md font-math tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-md" class="font-math text-label-md text-light-on-surface">n(B)</span>
+                  <input id="card-nb" type="number" min="0" value="14" class="min-h-[44px] px-md py-sm rounded-md bg-light-surface border border-light-outline-variant text-body-md font-math tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-md" class="font-math text-label-md text-light-on-surface">n(A ∩ B)</span>
+                  <input id="card-nab" type="number" min="0" value="6" class="min-h-[44px] px-md py-sm rounded-md bg-light-surface border border-light-outline-variant text-body-md font-math tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                </label>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Mode Kardinalitas menampilkan jumlah elemen di setiap wilayah tanpa nama anggota fiktif.
+              </p>
+            </div>
+          </section>
+
+          <!-- KOLOM KANAN: Visualisasi, Operasi, Hasil, Status Keanggotaan & Coba Tebak Dulu -->
+          <section aria-label="Visualisasi diagram dan hasil operasi" class="lg:col-span-7 flex flex-col gap-lg">
+
+            <!-- Panel Pilihan Operasi (6 Pill Buttons) -->
+            <div class="bg-light-surface border border-light-outline rounded-xl p-lg flex flex-col gap-md">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Pilih Operasi Himpunan</h2>
+                <span id="op-active-label" data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Aktif: Irisan (A ∩ B)</span>
+              </div>
+              <div role="radiogroup" aria-label="Pilihan operasi himpunan" class="grid grid-cols-2 sm:grid-cols-3 gap-sm">
+                <button type="button" data-op="union" aria-checked="false" role="radio" class="op-pill min-h-[44px] px-md py-sm rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="text-label-md">Gabungan</span>
+                  <span class="font-math text-math-md">A ∪ B</span>
+                </button>
+                <button type="button" data-op="inter" aria-checked="true" role="radio" class="op-pill min-h-[44px] px-md py-sm rounded-md bg-light-primary text-light-on-primary border border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="text-label-md">Irisan</span>
+                  <span class="font-math text-math-md">A ∩ B</span>
+                </button>
+                <button type="button" data-op="diffAB" aria-checked="false" role="radio" class="op-pill min-h-[44px] px-md py-sm rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="text-label-md">Selisih</span>
+                  <span class="font-math text-math-md">A − B</span>
+                </button>
+                <button type="button" data-op="diffBA" aria-checked="false" role="radio" class="op-pill min-h-[44px] px-md py-sm rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="text-label-md">Selisih</span>
+                  <span class="font-math text-math-md">B − A</span>
+                </button>
+                <button type="button" data-op="compA" aria-checked="false" role="radio" class="op-pill min-h-[44px] px-md py-sm rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="text-label-md">Komplemen A</span>
+                  <span class="font-math text-math-md">Aᶜ</span>
+                </button>
+                <button type="button" data-op="compB" aria-checked="false" role="radio" class="op-pill min-h-[44px] px-md py-sm rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="text-label-md">Komplemen B</span>
+                  <span class="font-math text-math-md">Bᶜ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Area Diagram Venn SVG (Aksesibel dengan warna + pola arsiran + outline) -->
+            <div class="bg-light-surface border border-light-outline rounded-2xl p-lg md:p-xl flex flex-col gap-md">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Visualisasi Diagram Venn</h2>
+                <div class="flex items-center gap-md text-label-md font-label text-light-on-surface-variant">
+                  <span class="inline-flex items-center gap-xs"><span class="w-3 h-3 rounded-full bg-primary-500 inline-block"></span> A</span>
+                  <span class="inline-flex items-center gap-xs"><span class="w-3 h-3 rounded-full bg-accent-500 inline-block"></span> B</span>
+                  <span class="inline-flex items-center gap-xs"><span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span> A ∩ B</span>
+                </div>
+              </div>
+
+              <div class="bg-light-surface-variant border border-light-outline rounded-xl p-sm md:p-md">
+                <svg id="sim-venn-svg" viewBox="0 0 600 340" class="w-full h-auto" role="img" aria-label="Diagram Venn interaktif dua himpunan A dan B dalam semesta S">
+                  <defs>
+                    <!-- Accessible Diagonal Hatch Pattern for Active Region -->
+                    <pattern id="hatch-active" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                      <line x1="0" y1="0" x2="0" y2="10" stroke="#2457A7" stroke-width="2" stroke-opacity="0.35"></line>
+                    </pattern>
+                    <!-- Clip Paths for Regions -->
+                    <clipPath id="clip-a">
+                      <circle cx="235" cy="175" r="108"></circle>
+                    </clipPath>
+                    <clipPath id="clip-b">
+                      <circle cx="365" cy="175" r="108"></circle>
+                    </clipPath>
+                    <mask id="mask-only-a">
+                      <rect x="0" y="0" width="600" height="340" fill="white"></rect>
+                      <circle cx="365" cy="175" r="108" fill="black"></circle>
+                    </mask>
+                    <mask id="mask-only-b">
+                      <rect x="0" y="0" width="600" height="340" fill="white"></rect>
+                      <circle cx="235" cy="175" r="108" fill="black"></circle>
+                    </mask>
+                    <mask id="mask-comp-a">
+                      <rect x="0" y="0" width="600" height="340" fill="white"></rect>
+                      <circle cx="235" cy="175" r="108" fill="black"></circle>
+                    </mask>
+                    <mask id="mask-comp-b">
+                      <rect x="0" y="0" width="600" height="340" fill="white"></rect>
+                      <circle cx="365" cy="175" r="108" fill="black"></circle>
+                    </mask>
+                  </defs>
+
+                  <!-- Universal Set S Frame -->
+                  <rect id="region-s-bg" x="12" y="12" width="576" height="316" rx="18" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"></rect>
+                  <!-- Complement Highlight Overlays -->
+                  <rect id="highlight-comp-a" x="12" y="12" width="576" height="316" rx="18" fill="url(#hatch-active)" mask="url(#mask-comp-a)" opacity="0"></rect>
+                  <rect id="highlight-comp-b" x="12" y="12" width="576" height="316" rx="18" fill="url(#hatch-active)" mask="url(#mask-comp-b)" opacity="0"></rect>
+
+                  <!-- Label S -->
+                  <text x="28" y="38" fill="#17233F" font-family="Nunito Sans, sans-serif" font-size="16" font-weight="800">S</text>
+
+                  <!-- Region A Only -->
+                  <circle id="region-a-only" cx="235" cy="175" r="108" fill="#4387E8" fill-opacity="0.16" mask="url(#mask-only-a)"></circle>
+                  <circle id="hatch-a-only" cx="235" cy="175" r="108" fill="url(#hatch-active)" mask="url(#mask-only-a)" opacity="0"></circle>
+
+                  <!-- Region B Only -->
+                  <circle id="region-b-only" cx="365" cy="175" r="108" fill="#F2C94C" fill-opacity="0.22" mask="url(#mask-only-b)"></circle>
+                  <circle id="hatch-b-only" cx="365" cy="175" r="108" fill="url(#hatch-active)" mask="url(#mask-only-b)" opacity="0"></circle>
+
+                  <!-- Region Intersection (A ∩ B) -->
+                  <g clip-path="url(#clip-a)">
+                    <circle id="region-inter" cx="365" cy="175" r="108" fill="#9870C8" fill-opacity="0.45"></circle>
+                    <circle id="hatch-inter" cx="365" cy="175" r="108" fill="url(#hatch-active)" opacity="1"></circle>
+                  </g>
+
+                  <!-- Permanent Circle Outlines (never hidden) -->
+                  <circle id="outline-a" cx="235" cy="175" r="108" fill="none" stroke="#2457A7" stroke-width="2.5"></circle>
+                  <circle id="outline-b" cx="365" cy="175" r="108" fill="none" stroke="#B08C09" stroke-width="2.5"></circle>
+
+                  <!-- Set Titles -->
+                  <text id="label-set-a" x="175" y="54" text-anchor="middle" fill="#2457A7" font-family="Nunito Sans, sans-serif" font-size="15" font-weight="800">A (Tilawah)</text>
+                  <text id="label-set-b" x="425" y="54" text-anchor="middle" fill="#745B00" font-family="Nunito Sans, sans-serif" font-size="15" font-weight="800">B (Tahfiz)</text>
+
+                  <!-- Region Members / Counts -->
+                  <g id="svg-members-a" font-family="Open Sans, sans-serif" font-size="13" font-weight="600" fill="#17233F" text-anchor="middle"></g>
+                  <g id="svg-members-inter" font-family="Open Sans, sans-serif" font-size="13" font-weight="700" fill="#17233F" text-anchor="middle"></g>
+                  <g id="svg-members-b" font-family="Open Sans, sans-serif" font-size="13" font-weight="600" fill="#17233F" text-anchor="middle"></g>
+                  <g id="svg-members-outside" font-family="Open Sans, sans-serif" font-size="12" font-weight="600" fill="#64738A" text-anchor="end"></g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Panel Hasil Operasi -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col gap-md">
+              <header class="flex flex-wrap items-center justify-between gap-sm">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Hasil Operasi</h2>
+                <span id="result-count-badge" data-design-text-token="math-md" class="px-md py-xs rounded-full bg-light-primary-container text-light-primary font-math text-math-md">
+                  n(A ∩ B) = 2
+                </span>
+              </header>
+              <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex flex-col gap-xs">
+                <p id="result-notation" data-design-text-token="math-lg" class="font-math text-math-lg text-light-primary tabular-nums">
+                  A ∩ B = {Citra, Dina}
+                </p>
+                <p id="result-description" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  Menyorot wilayah irisan tengah: anggota yang terdapat di Himpunan A dan Himpunan B sekaligus.
+                </p>
+              </div>
+            </article>
+
+            <!-- Panel Penjelasan Status Keanggotaan -->
+            <section class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col gap-md">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Status Keanggotaan Semesta (S)</h2>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-light-outline text-light-on-surface-variant">
+                      <th class="py-sm pr-md font-headline text-label-md">Anggota</th>
+                      <th class="py-sm font-headline text-label-md">Posisi Wilayah</th>
+                    </tr>
+                  </thead>
+                  <tbody id="membership-table-body" class="divide-y divide-light-outline">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Panel Opsional "Coba Tebak Dulu" (Accordion terlipat) -->
+            <section class="bg-light-surface border border-light-outline rounded-xl overflow-hidden">
+              <button id="guess-toggle-btn" type="button" aria-expanded="false" aria-controls="guess-panel" class="w-full min-h-[52px] px-xl py-md flex items-center justify-between gap-sm bg-light-surface hover:bg-light-surface-variant transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">psychology</span>
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Coba Tebak Dulu (Mode Prediksi)</span>
+                </span>
+                <span id="guess-chevron" class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+              </button>
+              <div id="guess-panel" class="hidden p-xl border-t border-light-outline flex flex-col gap-md bg-light-surface-variant/50">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Tuliskan prediksi anggota hasil operasi saat ini (pisahkan dengan koma) sebelum memeriksa hasil:
+                </p>
+                <div class="flex flex-col sm:flex-row gap-sm">
+                  <input id="guess-input" type="text" placeholder="Contoh: Citra, Dina" class="flex-1 min-h-[44px] px-md py-sm rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                  <button id="guess-check-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-light-primary-container text-light-on-primary-container border border-primary-90 font-headline hover:bg-primary-90 transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg" class="text-label-lg">Cek Tebakan</span>
+                  </button>
+                </div>
+                <p id="guess-feedback" data-design-text-token="body-md" class="hidden font-body text-body-md"></p>
+              </div>
+            </section>
+
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Global Footer (Shell parity with Beranda & Materi) -->
+    <footer class="bg-light-surface border-t border-light-outline py-2xl">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 md:grid-cols-12 gap-xl items-start">
+        <div class="md:col-span-5 flex flex-col gap-sm">
+          <div class="inline-flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+                <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+              </svg>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">BayanSet</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-sm text-pretty">
+            Media pembelajaran matematika interaktif materi Himpunan Terintegrasi Islam untuk siswa kelas VII SMP/MTs.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-sm">
+          <h3 data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface">Tautan Cepat</h3>
+          <ul class="flex flex-col gap-xs">
+            <li><a href="../beranda/Beranda.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Beranda</span></a></li>
+            <li><a href="../materi/Materi.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Materi</span></a></li>
+            <li><a href="#simulator" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Simulator</span></a></li>
+            <li><a href="#kuis" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Kuis</span></a></li>
+            <li><a href="#tentang" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Tentang</span></a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-sm">
+          <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex items-start gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">save</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Progres belajar dan hasil kuis Anda tersimpan secara lokal di browser perangkat ini tanpa memerlukan akun.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // Mobile navbar toggle
+      var toggleBtn = document.getElementById('mobile-menu-toggle');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var menuIcon = document.getElementById('mobile-menu-icon');
+      if (toggleBtn && mobileMenu && menuIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+          mobileMenu.classList.toggle('hidden');
+          menuIcon.textContent = isExpanded ? 'menu' : 'close';
+        });
+      }
+
+      // Simulator State
+      var state = {
+        mode: 'anggota', // 'anggota' | 'kardinalitas'
+        semestaMode: 'auto', // 'auto' | 'manual'
+        op: 'inter', // 'union' | 'inter' | 'diffAB' | 'diffBA' | 'compA' | 'compB'
+        setA: ['Ahmad', 'Budi', 'Citra', 'Dina'],
+        setB: ['Citra', 'Dina', 'Eka', 'Faris'],
+        setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris', 'Gani'],
+        labelA: 'A (Tilawah)',
+        labelB: 'B (Tahfiz)'
+      };
+
+      var opMeta = {
+        union: { name: 'Gabungan', symbol: 'A ∪ B', desc: 'Menyorot seluruh wilayah A dan B: anggota yang ada di A, di B, atau di keduanya.' },
+        inter: { name: 'Irisan', symbol: 'A ∩ B', desc: 'Menyorot wilayah irisan tengah: anggota yang terdapat di Himpunan A dan Himpunan B sekaligus.' },
+        diffAB: { name: 'Selisih A − B', symbol: 'A − B', desc: 'Menyorot wilayah A saja: anggota Himpunan A yang tidak termasuk dalam Himpunan B.' },
+        diffBA: { name: 'Selisih B − A', symbol: 'B − A', desc: 'Menyorot wilayah B saja: anggota Himpunan B yang tidak termasuk dalam Himpunan A.' },
+        compA: { name: 'Komplemen A', symbol: 'Aᶜ', desc: 'Menyorot wilayah S di luar A: anggota Himpunan Semesta S yang bukan anggota A.' },
+        compB: { name: 'Komplemen B', symbol: 'Bᶜ', desc: 'Menyorot wilayah S di luar B: anggota Himpunan Semesta S yang bukan anggota B.' }
+      };
+
+      function unique(arr) {
+        return arr.filter(function (v, i, a) { return a.indexOf(v) === i; });
+      }
+
+      function getEffectiveS() {
+        if (state.semestaMode === 'auto') {
+          return unique(state.setA.concat(state.setB));
+        }
+        return state.setS.slice();
+      }
+
+      function showValidation(msg) {
+        var box = document.getElementById('validation-alert');
+        var text = document.getElementById('validation-message');
+        if (!msg) {
+          box.classList.add('hidden');
+          text.textContent = '';
+        } else {
+          box.classList.remove('hidden');
+          text.textContent = msg;
+        }
+      }
+
+      function renderChips(containerId, items, bgClass, targetSet) {
+        var el = document.getElementById(containerId);
+        el.innerHTML = '';
+        items.forEach(function (item) {
+          var chip = document.createElement('span');
+          chip.setAttribute('data-component-id', 'chip-input-' + targetSet.toLowerCase());
+          chip.setAttribute('data-component-type', 'chip');
+          chip.setAttribute('data-component-variant', 'input');
+          chip.className = 'inline-flex items-center min-h-[30px] gap-xs pl-md pr-xs py-xs rounded-full ' + bgClass;
+
+          var lbl = document.createElement('span');
+          lbl.setAttribute('data-design-text-token', 'label-md');
+          lbl.className = 'text-label-md font-body';
+          lbl.textContent = item;
+          chip.appendChild(lbl);
+
+          var canRemove = !(targetSet === 'S' && state.semestaMode === 'auto');
+          if (canRemove) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', 'Hapus ' + item);
+            btn.className = 'inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-light-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>';
+            btn.addEventListener('click', function () {
+              if (targetSet === 'A') state.setA = state.setA.filter(function (x) { return x !== item; });
+              if (targetSet === 'B') state.setB = state.setB.filter(function (x) { return x !== item; });
+              if (targetSet === 'S') state.setS = state.setS.filter(function (x) { return x !== item; });
+              renderAll();
+            });
+            chip.appendChild(btn);
+          }
+          el.appendChild(chip);
+        });
+      }
+
+      function renderSvgText(groupId, lines, x, startY) {
+        var g = document.getElementById(groupId);
+        g.innerHTML = '';
+        var display = lines.slice(0, 4);
+        display.forEach(function (txt, idx) {
+          var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', x);
+          t.setAttribute('y', startY + idx * 22);
+          t.textContent = txt;
+          g.appendChild(t);
+        });
+        if (lines.length > 4) {
+          var more = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          more.setAttribute('x', x);
+          more.setAttribute('y', startY + 4 * 22);
+          more.textContent = '+' + (lines.length - 4) + ' lainnya';
+          g.appendChild(more);
+        }
+      }
+
+      function renderAll() {
+        var effS = getEffectiveS();
+        document.getElementById('count-a').textContent = state.setA.length + '/8';
+        document.getElementById('count-b').textContent = state.setB.length + '/8';
+        document.getElementById('count-s').textContent = effS.length + '/16';
+
+        renderChips('chips-a', state.setA, 'bg-light-secondary-container text-light-on-secondary-container border border-secondary-90', 'A');
+        renderChips('chips-b', state.setB, 'bg-light-accent-container text-light-on-accent-container border border-tertiary-90', 'B');
+        renderChips('chips-s', effS, 'bg-light-surface text-light-on-surface border border-light-outline', 'S');
+
+        // Validate manual S
+        if (state.semestaMode === 'manual') {
+          var missing = unique(state.setA.concat(state.setB)).filter(function (x) { return effS.indexOf(x) === -1; });
+          if (missing.length > 0) {
+            showValidation("Anggota '" + missing[0] + "' belum tercantum dalam Himpunan Semesta. Tambahkan ke S atau ubah mode semesta menjadi Otomatis.");
+          } else {
+            showValidation('');
+          }
+        } else {
+          showValidation('');
+        }
+
+        // Compute regions
+        var aOnly = state.setA.filter(function (x) { return state.setB.indexOf(x) === -1; });
+        var bOnly = state.setB.filter(function (x) { return state.setA.indexOf(x) === -1; });
+        var inter = state.setA.filter(function (x) { return state.setB.indexOf(x) !== -1; });
+        var outside = effS.filter(function (x) { return state.setA.indexOf(x) === -1 && state.setB.indexOf(x) === -1; });
+
+        // Update SVG labels
+        document.getElementById('label-set-a').textContent = state.labelA;
+        document.getElementById('label-set-b').textContent = state.labelB;
+
+        if (state.mode === 'anggota') {
+          renderSvgText('svg-members-a', aOnly, 170, 145);
+          renderSvgText('svg-members-inter', inter, 300, 160);
+          renderSvgText('svg-members-b', bOnly, 430, 145);
+          var outG = document.getElementById('svg-members-outside');
+          outG.innerHTML = '';
+          if (outside.length > 0) {
+            var outT = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            outT.setAttribute('x', '568');
+            outT.setAttribute('y', '308');
+            outT.textContent = 'Di luar A & B: ' + outside.join(', ');
+            outG.appendChild(outT);
+          }
+        } else {
+          var ns = parseInt(document.getElementById('card-ns').value || '0', 10);
+          var na = parseInt(document.getElementById('card-na').value || '0', 10);
+          var nb = parseInt(document.getElementById('card-nb').value || '0', 10);
+          var nab = parseInt(document.getElementById('card-nab').value || '0', 10);
+          renderSvgText('svg-members-a', [String(Math.max(0, na - nab))], 170, 180);
+          renderSvgText('svg-members-inter', [String(nab)], 300, 180);
+          renderSvgText('svg-members-b', [String(Math.max(0, nb - nab))], 430, 180);
+          var outG2 = document.getElementById('svg-members-outside');
+          outG2.innerHTML = '';
+          var outT2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          outT2.setAttribute('x', '568');
+          outT2.setAttribute('y', '308');
+          outT2.textContent = 'Di luar A & B: ' + Math.max(0, ns - (na + nb - nab));
+          outG2.appendChild(outT2);
+        }
+
+        // Update SVG highlight (color + hatch + outline)
+        var op = state.op;
+        var showAOnly = (op === 'union' || op === 'diffAB' || op === 'compB');
+        var showBOnly = (op === 'union' || op === 'diffBA' || op === 'compA');
+        var showInter = (op === 'union' || op === 'inter');
+        var showCompA = (op === 'compA');
+        var showCompB = (op === 'compB');
+
+        document.getElementById('hatch-a-only').setAttribute('opacity', showAOnly ? '1' : '0');
+        document.getElementById('hatch-b-only').setAttribute('opacity', showBOnly ? '1' : '0');
+        document.getElementById('hatch-inter').setAttribute('opacity', showInter ? '1' : '0');
+        document.getElementById('highlight-comp-a').setAttribute('opacity', showCompA ? '1' : '0');
+        document.getElementById('highlight-comp-b').setAttribute('opacity', showCompB ? '1' : '0');
+
+        document.getElementById('region-a-only').setAttribute('fill-opacity', showAOnly ? '0.32' : '0.10');
+        document.getElementById('region-b-only').setAttribute('fill-opacity', showBOnly ? '0.36' : '0.10');
+        document.getElementById('region-inter').setAttribute('fill-opacity', showInter ? '0.50' : '0.12');
+
+        // Compute result
+        var resArr = [];
+        if (op === 'union') resArr = unique(state.setA.concat(state.setB));
+        if (op === 'inter') resArr = inter;
+        if (op === 'diffAB') resArr = aOnly;
+        if (op === 'diffBA') resArr = bOnly;
+        if (op === 'compA') resArr = effS.filter(function (x) { return state.setA.indexOf(x) === -1; });
+        if (op === 'compB') resArr = effS.filter(function (x) { return state.setB.indexOf(x) === -1; });
+
+        var meta = opMeta[op];
+        document.getElementById('op-active-label').textContent = 'Aktif: ' + meta.name + ' (' + meta.symbol + ')';
+        document.getElementById('result-description').textContent = meta.desc;
+
+        if (state.mode === 'anggota') {
+          document.getElementById('result-notation').textContent = meta.symbol + ' = {' + resArr.join(', ') + '}';
+          document.getElementById('result-count-badge').textContent = 'n(' + meta.symbol + ') = ' + resArr.length;
+        } else {
+          var ns2 = parseInt(document.getElementById('card-ns').value || '0', 10);
+          var na2 = parseInt(document.getElementById('card-na').value || '0', 10);
+          var nb2 = parseInt(document.getElementById('card-nb').value || '0', 10);
+          var nab2 = parseInt(document.getElementById('card-nab').value || '0', 10);
+          var count = 0;
+          if (op === 'union') count = na2 + nb2 - nab2;
+          if (op === 'inter') count = nab2;
+          if (op === 'diffAB') count = na2 - nab2;
+          if (op === 'diffBA') count = nb2 - nab2;
+          if (op === 'compA') count = ns2 - na2;
+          if (op === 'compB') count = ns2 - nb2;
+          document.getElementById('result-notation').textContent = 'n(' + meta.symbol + ') = ' + count;
+          document.getElementById('result-count-badge').textContent = 'Kardinalitas: ' + count;
+        }
+
+        // Membership table
+        var tbody = document.getElementById('membership-table-body');
+        tbody.innerHTML = '';
+        effS.forEach(function (member) {
+          var inA = state.setA.indexOf(member) !== -1;
+          var inB = state.setB.indexOf(member) !== -1;
+          var pos = 'Di luar A dan B';
+          if (inA && inB) pos = 'Anggota A dan B (Irisan)';
+          else if (inA) pos = 'Anggota A saja';
+          else if (inB) pos = 'Anggota B saja';
+
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td class="py-sm pr-md font-body text-body-md text-light-on-surface font-semibold">' + member + '</td>' +
+                         '<td class="py-sm font-body text-body-md text-light-on-surface-variant">' + pos + '</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Operation Pill clicks
+      document.querySelectorAll('.op-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.op = btn.getAttribute('data-op');
+          document.querySelectorAll('.op-pill').forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-checked', String(active));
+            b.className = active
+              ? 'op-pill min-h-[44px] px-md py-sm rounded-md bg-light-primary text-light-on-primary border border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change'
+              : 'op-pill min-h-[44px] px-md py-sm rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:border-light-primary font-headline text-left flex items-center justify-between gap-xs transition-colors duration-state-change';
+          });
+          renderAll();
+        });
+      });
+
+      // Mode Representasi switch
+      var modeAnggotaBtn = document.getElementById('mode-anggota-btn');
+      var modeKardBtn = document.getElementById('mode-kardinalitas-btn');
+      modeAnggotaBtn.addEventListener('click', function () {
+        state.mode = 'anggota';
+        modeAnggotaBtn.setAttribute('aria-pressed', 'true');
+        modeKardBtn.setAttribute('aria-pressed', 'false');
+        modeAnggotaBtn.className = 'min-h-[40px] px-lg py-xs rounded-sm bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change';
+        modeKardBtn.className = 'min-h-[40px] px-lg py-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change';
+        document.getElementById('panel-anggota').classList.remove('hidden');
+        document.getElementById('panel-kardinalitas').classList.add('hidden');
+        renderAll();
+      });
+      modeKardBtn.addEventListener('click', function () {
+        state.mode = 'kardinalitas';
+        modeKardBtn.setAttribute('aria-pressed', 'true');
+        modeAnggotaBtn.setAttribute('aria-pressed', 'false');
+        modeKardBtn.className = 'min-h-[40px] px-lg py-xs rounded-sm bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change';
+        modeAnggotaBtn.className = 'min-h-[40px] px-lg py-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change';
+        document.getElementById('panel-kardinalitas').classList.remove('hidden');
+        document.getElementById('panel-anggota').classList.add('hidden');
+        renderAll();
+      });
+
+      // Semesta Mode switch
+      var autoBtn = document.getElementById('semesta-auto-btn');
+      var manualBtn = document.getElementById('semesta-manual-btn');
+      var inputS = document.getElementById('input-s');
+      var addSBtn = document.getElementById('add-s-btn');
+      autoBtn.addEventListener('click', function () {
+        state.semestaMode = 'auto';
+        autoBtn.setAttribute('aria-pressed', 'true');
+        manualBtn.setAttribute('aria-pressed', 'false');
+        autoBtn.className = 'min-h-[40px] px-sm py-xs rounded-sm bg-light-primary text-light-on-primary font-headline text-center transition-colors duration-state-change';
+        manualBtn.className = 'min-h-[40px] px-sm py-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-headline text-center transition-colors duration-state-change';
+        inputS.disabled = true;
+        addSBtn.disabled = true;
+        inputS.placeholder = 'Otomatis mengikuti A ∪ B';
+        renderAll();
+      });
+      manualBtn.addEventListener('click', function () {
+        state.semestaMode = 'manual';
+        manualBtn.setAttribute('aria-pressed', 'true');
+        autoBtn.setAttribute('aria-pressed', 'false');
+        manualBtn.className = 'min-h-[40px] px-sm py-xs rounded-sm bg-light-primary text-light-on-primary font-headline text-center transition-colors duration-state-change';
+        autoBtn.className = 'min-h-[40px] px-sm py-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-headline text-center transition-colors duration-state-change';
+        inputS.disabled = false;
+        addSBtn.disabled = false;
+        inputS.placeholder = 'Tambah anggota S';
+        inputS.className = 'flex-1 min-h-[44px] px-md py-sm rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none';
+        addSBtn.className = 'min-h-[44px] px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-headline hover:bg-primary-30 transition-colors duration-state-change';
+        renderAll();
+      });
+
+      // Add member helper
+      function addMembers(inputId, targetKey, maxLen) {
+        var inp = document.getElementById(inputId);
+        var raw = (inp.value || '').split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (!raw.length) return;
+        var arr = state[targetKey];
+        raw.forEach(function (val) {
+          if (arr.indexOf(val) === -1 && arr.length < maxLen) arr.push(val);
+        });
+        inp.value = '';
+        renderAll();
+      }
+      document.getElementById('add-a-btn').addEventListener('click', function () { addMembers('input-a', 'setA', 8); });
+      document.getElementById('add-b-btn').addEventListener('click', function () { addMembers('input-b', 'setB', 8); });
+      document.getElementById('add-s-btn').addEventListener('click', function () { addMembers('input-s', 'setS', 16); });
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = btn.getAttribute('data-preset');
+          if (p === 'santri') {
+            modeAnggotaBtn.click();
+            state.labelA = 'A (Tilawah)';
+            state.labelB = 'B (Tahfiz)';
+            state.setA = ['Ahmad', 'Budi', 'Citra', 'Dina'];
+            state.setB = ['Citra', 'Dina', 'Eka', 'Faris'];
+          } else if (p === 'shalat') {
+            modeAnggotaBtn.click();
+            state.labelA = 'A (4 Rakaat)';
+            state.labelB = 'B (Siang Hari)';
+            state.setA = ['Zuhur', 'Asar', 'Isya'];
+            state.setB = ['Zuhur', 'Asar'];
+          } else if (p === 'zakat') {
+            state.labelA = 'A (Muzakki)';
+            state.labelB = 'B (Mustahik)';
+            modeKardBtn.click();
+          }
+          renderAll();
+        });
+      });
+
+      // Coba Tebak Dulu Accordion
+      var guessBtn = document.getElementById('guess-toggle-btn');
+      var guessPanel = document.getElementById('guess-panel');
+      var guessChevron = document.getElementById('guess-chevron');
+      guessBtn.addEventListener('click', function () {
+        var expanded = guessBtn.getAttribute('aria-expanded') === 'true';
+        guessBtn.setAttribute('aria-expanded', String(!expanded));
+        guessPanel.classList.toggle('hidden');
+        guessChevron.textContent = expanded ? 'expand_more' : 'expand_less';
+      });
+
+      document.getElementById('guess-check-btn').addEventListener('click', function () {
+        var fb = document.getElementById('guess-feedback');
+        fb.classList.remove('hidden');
+        fb.className = 'font-body text-body-md text-light-primary';
+        fb.textContent = 'Tebakan Anda tercatat! Bandingkan langsung dengan kartu Hasil Operasi di atas.';
+      });
+
+      // Reset Simulator
+      document.getElementById('reset-sim-btn').addEventListener('click', function () {
+        state.setA = ['Ahmad', 'Budi', 'Citra', 'Dina'];
+        state.setB = ['Citra', 'Dina', 'Eka', 'Faris'];
+        state.setS = ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris', 'Gani'];
+        state.op = 'inter';
+        modeAnggotaBtn.click();
+        autoBtn.click();
+        renderAll();
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>

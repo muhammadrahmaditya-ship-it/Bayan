@@ -1,0 +1,643 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BayanSet — Beranda | Media Pembelajaran Himpunan Terintegrasi Islam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a8acdbefa65d7613===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-700': '#2457A7',
+        'primary-500': '#4387E8',
+        'accent-500': '#F2C94C',
+        'success-500': '#3A9B72',
+        'danger-500': '#D9534F',
+        'purple-500': '#9870C8',
+        'primary-95': '#EDF0FF',
+        'primary-90': '#D8E2FF',
+        'primary-30': '#004493',
+        'primary-10': '#001A41',
+        'secondary-95': '#ECF0FF',
+        'secondary-90': '#D6E3FF',
+        'secondary-10': '#001B3E',
+        'tertiary-95': '#FFEFCD',
+        'tertiary-90': '#FFE08B',
+        'tertiary-10': '#241A00',
+        'success-95': '#BEFFDC',
+        'success-30': '#005236',
+        'success-10': '#002114',
+        'danger-95': '#FFEDEB',
+        'danger-30': '#8B191D',
+        'danger-10': '#410004',
+        'purple-95': '#F9EDFF',
+        'purple-10': '#2A0053',
+        'light-primary': '#2457A7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDF0FF',
+        'light-on-primary-container': '#001A41',
+        'light-secondary': '#4387E8',
+        'light-on-secondary': '#001B3E',
+        'light-secondary-container': '#D6E3FF',
+        'light-on-secondary-container': '#001B3E',
+        'light-accent': '#F2C94C',
+        'light-on-accent': '#17233F',
+        'light-accent-container': '#FFEFCD',
+        'light-on-accent-container': '#241A00',
+        'light-success': '#006C4A',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#BEFFDC',
+        'light-on-success-container': '#002114',
+        'light-error': '#AC3231',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFEDEB',
+        'light-on-error-container': '#410004',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17233F',
+        'light-surface-variant': '#F5F8FC',
+        'light-on-surface-variant': '#64738A',
+        'light-background': '#F5F8FC',
+        'light-on-background': '#17233F',
+        'light-outline': '#E2E8F0',
+        'light-outline-variant': '#CBD5E1',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Open Sans"', 'sans-serif'],
+        'math': ['"Source Code Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'math-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'math-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'diagram-highlight': '200ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'diagram-highlight': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'diagram-highlight': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;family=Open+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Global Sticky Navbar -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl h-[72px] flex items-center justify-between gap-lg">
+        <!-- Brand Logo & Name -->
+        <a href="#beranda" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+              <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+            </svg>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface leading-tight">BayanSet</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hidden sm:inline">Himpunan Terintegrasi Islam</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-xs">
+          <a href="#beranda" aria-current="page" class="px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Beranda</span>
+          </a>
+          <a href="#materi" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Materi</span>
+          </a>
+          <a href="#simulator" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Simulator</span>
+          </a>
+          <a href="#kuis" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Kuis</span>
+          </a>
+          <a href="#tentang" class="px-lg py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface font-headline transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="text-label-lg">Tentang</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button id="mobile-menu-toggle" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu navigasi" class="md:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="mobile-menu-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Drawer -->
+      <nav id="mobile-menu" aria-label="Navigasi seluler" class="hidden md:hidden border-t border-light-outline bg-light-surface px-lg py-md">
+        <div class="flex flex-col gap-xs">
+          <a href="#beranda" aria-current="page" class="min-h-[44px] px-lg py-sm rounded-md bg-light-primary-container text-light-primary font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Beranda</span>
+          </a>
+          <a href="#materi" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Materi</span>
+          </a>
+          <a href="#simulator" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Simulator</span>
+          </a>
+          <a href="#kuis" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Kuis</span>
+          </a>
+          <a href="#tentang" class="min-h-[44px] px-lg py-sm rounded-md text-light-on-surface hover:bg-light-surface-variant font-headline flex items-center">
+            <span data-design-text-token="label-lg" class="text-label-lg">Tentang</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="beranda" class="flex-1">
+
+      <!-- 2. Hero Section -->
+      <section class="py-2xl md:py-section border-b border-light-outline bg-light-surface">
+        <div class="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl lg:gap-3xl items-center">
+          <!-- Left Copy & CTAs -->
+          <div class="lg:col-span-6 flex flex-col gap-lg">
+            <div class="inline-flex items-center gap-xs self-start px-md py-xs rounded-full bg-light-primary-container border border-primary-90 text-light-on-primary-container">
+              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">school</span>
+              <span data-design-text-token="label-md" class="font-headline text-label-md">Matematika Kelas VII SMP/MTs</span>
+            </div>
+
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+              Pahami Konsep Himpunan Secara Visual &amp; Kontekstual Islami
+            </h1>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+              BayanSet membantu siswa mengeksplorasi relasi dua himpunan, memanipulasi Diagram Venn secara langsung, dan menghubungkannya dengan contoh kehidupan Islami sehari-hari.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-md pt-xs">
+              <!-- COMPONENT: button-with-icon -->
+              <a href="#materi" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-light-primary text-light-on-primary font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="label-lg" class="text-label-lg">Mulai Belajar</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#simulator" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-light-primary-container text-light-on-primary-container border border-primary-90 font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+                <span data-design-text-token="label-lg" class="text-label-lg">Coba Simulator Venn</span>
+              </a>
+            </div>
+
+            <!-- Free Access Note -->
+            <div class="inline-flex items-center gap-xs text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[18px] text-light-success" aria-hidden="true">verified</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">
+                Gratis dan langsung dapat diakses tanpa perlu registrasi atau login.
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Interactive Hero Visual (2-Set Venn Diagram Preview) -->
+          <div class="lg:col-span-6">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-variant border border-light-outline rounded-2xl p-xl md:p-2xl flex flex-col gap-lg">
+              <header class="flex flex-wrap items-center justify-between gap-sm">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Pratinjau Interaktif Diagram Venn</h2>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Kegiatan Santri: Tilawah (A) &amp; Tahfiz (B)</p>
+                </div>
+                <span id="hero-op-badge" data-design-text-token="math-md" class="px-md py-xs rounded-full bg-light-primary-container text-light-primary font-math text-math-md">
+                  A ∩ B = {Ahmad, Bilal}
+                </span>
+              </header>
+
+              <!-- SVG Venn Diagram -->
+              <div class="bg-light-surface border border-light-outline rounded-xl p-lg">
+                <svg viewBox="0 0 440 240" class="w-full h-auto" role="img" aria-label="Diagram Venn dua himpunan A Tilawah dan B Tahfiz di dalam semesta S">
+                  <!-- Universal Set S -->
+                  <rect x="8" y="8" width="424" height="224" rx="16" fill="#F5F8FC" stroke="#CBD5E1" stroke-width="1.5"></rect>
+                  <text x="24" y="32" fill="#17233F" font-family="Nunito Sans, sans-serif" font-size="14" font-weight="700">S (Santri Kelas VII)</text>
+
+                  <!-- Set A (Tilawah) -->
+                  <circle id="venn-a" cx="170" cy="126" r="76" fill="#4387E8" fill-opacity="0.16" stroke="#2457A7" stroke-width="2" class="transition-colors duration-diagram-highlight ease-diagram-highlight"></circle>
+                  <!-- Set B (Tahfiz) -->
+                  <circle id="venn-b" cx="270" cy="126" r="76" fill="#F2C94C" fill-opacity="0.24" stroke="#B08C09" stroke-width="2" class="transition-colors duration-diagram-highlight ease-diagram-highlight"></circle>
+                  <!-- Intersection Lens Highlight -->
+                  <path id="venn-inter" d="M 220 68.5 A 76 76 0 0 1 220 183.5 A 76 76 0 0 1 220 68.5 Z" fill="#9870C8" fill-opacity="0.45" stroke="#2457A7" stroke-width="2" class="transition-colors duration-diagram-highlight ease-diagram-highlight"></path>
+
+                  <!-- Labels A & B -->
+                  <text x="122" y="42" fill="#2457A7" font-family="Nunito Sans, sans-serif" font-size="14" font-weight="800">A (Tilawah)</text>
+                  <text x="252" y="42" fill="#745B00" font-family="Nunito Sans, sans-serif" font-size="14" font-weight="800">B (Tahfiz)</text>
+
+                  <!-- Elements in A only -->
+                  <text x="132" y="118" text-anchor="middle" fill="#17233F" font-family="Open Sans, sans-serif" font-size="12" font-weight="600">• Zayd</text>
+                  <text x="132" y="140" text-anchor="middle" fill="#17233F" font-family="Open Sans, sans-serif" font-size="12" font-weight="600">• Umar</text>
+
+                  <!-- Elements in A ∩ B -->
+                  <text x="220" y="118" text-anchor="middle" fill="#17233F" font-family="Open Sans, sans-serif" font-size="12" font-weight="700">• Ahmad</text>
+                  <text x="220" y="140" text-anchor="middle" fill="#17233F" font-family="Open Sans, sans-serif" font-size="12" font-weight="700">• Bilal</text>
+
+                  <!-- Elements in B only -->
+                  <text x="308" y="118" text-anchor="middle" fill="#17233F" font-family="Open Sans, sans-serif" font-size="12" font-weight="600">• Hasan</text>
+                  <text x="308" y="140" text-anchor="middle" fill="#17233F" font-family="Open Sans, sans-serif" font-size="12" font-weight="600">• Yusuf</text>
+
+                  <!-- Outside A and B -->
+                  <text x="366" y="214" text-anchor="end" fill="#64738A" font-family="Open Sans, sans-serif" font-size="11" font-weight="600">Di luar A &amp; B: Faris</text>
+                </svg>
+              </div>
+
+              <!-- Quick Interactive Operation Pills -->
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <span data-design-text-token="label-md" class="font-headline text-label-md text-light-on-surface-variant">Coba klik operasi:</span>
+                <div class="flex flex-wrap gap-xs" role="group" aria-label="Pilih operasi pratinjau">
+                  <button type="button" data-op="inter" aria-pressed="true" class="hero-op-btn px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span data-design-text-token="label-md">Irisan (A ∩ B)</span>
+                  </button>
+                  <button type="button" data-op="union" aria-pressed="false" class="hero-op-btn px-md py-xs rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary-container font-headline text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span data-design-text-token="label-md">Gabungan (A ∪ B)</span>
+                  </button>
+                  <button type="button" data-op="diff" aria-pressed="false" class="hero-op-btn px-md py-xs rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary-container font-headline text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span data-design-text-token="label-md">Selisih (A − B)</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Ringkasan Alur Belajar (3 Langkah Utama) -->
+      <section class="py-3xl md:py-section">
+        <div class="max-w-7xl mx-auto px-lg md:px-2xl flex flex-col gap-2xl">
+          <div class="flex flex-col gap-xs max-w-2xl">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Alur Belajar Terarah dalam 3 Langkah
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Ikuti tahapan belajar yang disusun bertahap dari pemahaman konsep dasar hingga latihan mandiri.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
+            <!-- Langkah 1 -->
+            <article class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col gap-md h-full">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+                  <span data-design-text-token="label-md" class="font-headline text-label-md">Langkah 1</span>
+                </span>
+                <span class="material-symbols-outlined text-[24px] text-light-primary hidden md:inline-block" aria-hidden="true">arrow_forward</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Pelajari Materi Bertahap</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Pahami pengertian himpunan, notasi kurung kurawal, jenis himpunan, dan operasi dasar dengan penjelasan yang mudah diikuti.
+              </p>
+            </article>
+
+            <!-- Langkah 2 -->
+            <article class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col gap-md h-full">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-accent-container text-light-on-accent-container">
+                  <span data-design-text-token="label-md" class="font-headline text-label-md">Langkah 2</span>
+                </span>
+                <span class="material-symbols-outlined text-[24px] text-light-primary hidden md:inline-block" aria-hidden="true">arrow_forward</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Eksplorasi Simulator Diagram Venn</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Masukkan anggota atau kardinalitas Himpunan A, B, dan Semesta S, lalu amati perubahan wilayah diagram secara langsung.
+              </p>
+            </article>
+
+            <!-- Langkah 3 -->
+            <article class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col gap-md h-full">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-success-container text-light-on-success-container">
+                  <span data-design-text-token="label-md" class="font-headline text-label-md">Langkah 3</span>
+                </span>
+                <span class="material-symbols-outlined text-[24px] text-light-success" aria-hidden="true">task_alt</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Uji Pemahaman via Kuis</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Kerjakan soal latihan interaktif dan dapatkan umpan balik langsung untuk memastikan setiap konsep telah dipahami.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Daftar Tujuan Pembelajaran (Learning Objectives) -->
+      <section class="py-3xl md:py-section bg-light-surface border-y border-light-outline">
+        <div class="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+          <div class="lg:col-span-5 flex flex-col gap-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Tujuan Pembelajaran
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Kompetensi inti materi Himpunan kelas VII SMP/MTs yang akan dikuasai setelah belajar menggunakan BayanSet.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex items-start gap-md p-lg rounded-xl bg-light-surface-variant border border-light-outline">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Pengertian &amp; Notasi Himpunan</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Menyatakan himpunan dengan kata-kata, notasi pembentuk, dan daftar anggota.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-md p-lg rounded-xl bg-light-surface-variant border border-light-outline">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Jenis Himpunan</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Mengenal himpunan kosong, semesta (S), himpunan bagian, dan saling lepas.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-md p-lg rounded-xl bg-light-surface-variant border border-light-outline">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Gabungan &amp; Irisan</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Menentukan hasil operasi <span class="font-math text-math-md">A ∪ B</span> dan <span class="font-math text-math-md">A ∩ B</span> pada diagram.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-md p-lg rounded-xl bg-light-surface-variant border border-light-outline">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Selisih &amp; Komplemen</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Menghitung <span class="font-math text-math-md">A − B</span>, <span class="font-math text-math-md">B − A</span>, serta komplemen <span class="font-math text-math-md">Aᶜ</span> dan <span class="font-math text-math-md">Bᶜ</span>.</p>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 flex items-start gap-md p-lg rounded-xl bg-light-primary-container border border-primary-90">
+              <span class="material-symbols-outlined text-[22px] text-light-primary shrink-0" aria-hidden="true">mosque</span>
+              <div class="flex flex-col gap-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-primary-container">Penerapan Kontekstual Islami</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">Memecahkan masalah sehari-hari menggunakan himpunan dalam konteks ibadah dan aktivitas santri.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Preview 3 Konteks Skenario Islami -->
+      <section class="py-3xl md:py-section">
+        <div class="max-w-7xl mx-auto px-lg md:px-2xl flex flex-col gap-2xl">
+          <div class="flex flex-wrap items-end justify-between gap-lg">
+            <div class="flex flex-col gap-xs max-w-2xl">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+                Contoh Skenario Kontekstual Islami
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Preset siap pakai yang menghubungkan konsep himpunan matematika dengan praktik kehidupan Islami.
+              </p>
+            </div>
+            <a href="#simulator" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-light-primary-container text-light-on-primary-container border border-primary-90 font-headline transition-colors duration-state-change ease-state-change hover:bg-primary-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span data-design-text-token="label-lg" class="text-label-lg">Buka di Simulator</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
+            <!-- Skenario 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col justify-between gap-lg h-full">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[22px]">menu_book</span>
+                  </span>
+                  <span data-design-text-token="math-md" class="font-math text-math-md px-md py-xs rounded-full bg-light-surface-variant border border-light-outline text-light-primary">A ∩ B</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Kegiatan Santri Tilawah &amp; Tahfiz</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Mengelompokkan santri yang mengikuti kelas Tilawah (A), kelas Tahfiz (B), maupun keduanya secara bersamaan.
+                </p>
+              </div>
+              <footer class="pt-md border-t border-light-outline flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Mode Anggota</span>
+                <a href="#simulator" class="font-headline text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+                  <span data-design-text-token="label-lg">Eksplorasi</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Skenario 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col justify-between gap-lg h-full">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-accent-container text-light-on-accent-container" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[22px]">schedule</span>
+                  </span>
+                  <span data-design-text-token="math-md" class="font-math text-math-md px-md py-xs rounded-full bg-light-surface-variant border border-light-outline text-light-primary">A ∪ B</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Karakteristik Shalat Fardhu</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Memetakan himpunan shalat wajib berdasarkan jumlah rakaat (4 rakaat) dan waktu pelaksanaan siang atau malam hari.
+                </p>
+              </div>
+              <footer class="pt-md border-t border-light-outline flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Mode Anggota</span>
+                <a href="#simulator" class="font-headline text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+                  <span data-design-text-token="label-lg">Eksplorasi</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Skenario 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface border border-light-outline rounded-xl p-xl flex flex-col justify-between gap-lg h-full">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-success-container text-light-on-success-container" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[22px]">volunteer_activism</span>
+                  </span>
+                  <span data-design-text-token="math-md" class="font-math text-math-md px-md py-xs rounded-full bg-light-surface-variant border border-light-outline text-light-primary">n(S)</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Ilustrasi Zakat Fitrah</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Menghitung kardinalitas warga dalam satu kampung yang berperan sebagai pemberi zakat (muzakki) dan penerima zakat (mustahik).
+                </p>
+              </div>
+              <footer class="pt-md border-t border-light-outline flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Mode Kardinalitas</span>
+                <a href="#simulator" class="font-headline text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+                  <span data-design-text-token="label-lg">Eksplorasi</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 6. Global Footer -->
+    <footer class="bg-light-surface border-t border-light-outline py-2xl">
+      <div class="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 md:grid-cols-12 gap-xl items-start">
+        <div class="md:col-span-5 flex flex-col gap-sm">
+          <div class="inline-flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-primary-container border border-primary-90" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="9.5" cy="12" r="6" fill="#4387E8" fill-opacity="0.35" stroke="#2457A7" stroke-width="1.75"></circle>
+                <circle cx="14.5" cy="12" r="6" fill="#F2C94C" fill-opacity="0.45" stroke="#2457A7" stroke-width="1.75"></circle>
+              </svg>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">BayanSet</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-sm text-pretty">
+            Media pembelajaran matematika interaktif materi Himpunan Terintegrasi Islam untuk siswa kelas VII SMP/MTs.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-sm">
+          <h3 data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface">Tautan Cepat</h3>
+          <ul class="flex flex-col gap-xs">
+            <li><a href="#beranda" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Beranda</span></a></li>
+            <li><a href="#materi" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Materi</span></a></li>
+            <li><a href="#simulator" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Simulator</span></a></li>
+            <li><a href="#kuis" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Kuis</span></a></li>
+            <li><a href="#tentang" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary"><span data-design-text-token="body-md">Tentang</span></a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-sm">
+          <div class="p-lg rounded-xl bg-light-surface-variant border border-light-outline flex items-start gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">save</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Progres belajar dan hasil kuis Anda tersimpan secara lokal di browser perangkat ini tanpa memerlukan akun.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // Mobile menu toggle
+      var toggleBtn = document.getElementById('mobile-menu-toggle');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var menuIcon = document.getElementById('mobile-menu-icon');
+
+      if (toggleBtn && mobileMenu && menuIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+          mobileMenu.classList.toggle('hidden');
+          menuIcon.textContent = isExpanded ? 'menu' : 'close';
+        });
+      }
+
+      // Interactive Hero Venn Diagram operation preview
+      var vennA = document.getElementById('venn-a');
+      var vennB = document.getElementById('venn-b');
+      var vennInter = document.getElementById('venn-inter');
+      var opBadge = document.getElementById('hero-op-badge');
+      var opButtons = document.querySelectorAll('.hero-op-btn');
+
+      var opStates = {
+        inter: {
+          badge: 'A ∩ B = {Ahmad, Bilal}',
+          aOpacity: '0.12',
+          bOpacity: '0.16',
+          interOpacity: '0.55'
+        },
+        union: {
+          badge: 'A ∪ B = {Zayd, Umar, Ahmad, Bilal, Hasan, Yusuf}',
+          aOpacity: '0.32',
+          bOpacity: '0.36',
+          interOpacity: '0.45'
+        },
+        diff: {
+          badge: 'A − B = {Zayd, Umar}',
+          aOpacity: '0.42',
+          bOpacity: '0.08',
+          interOpacity: '0.12'
+        }
+      };
+
+      opButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var op = btn.getAttribute('data-op');
+          var state = opStates[op];
+          if (!state) return;
+
+          if (vennA) vennA.setAttribute('fill-opacity', state.aOpacity);
+          if (vennB) vennB.setAttribute('fill-opacity', state.bOpacity);
+          if (vennInter) vennInter.setAttribute('fill-opacity', state.interOpacity);
+          if (opBadge) opBadge.textContent = state.badge;
+
+          opButtons.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            if (active) {
+              b.className = 'hero-op-btn px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+            } else {
+              b.className = 'hero-op-btn px-md py-xs rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary-container font-headline text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,404 @@
+import { QUIZ_QUESTIONS, SUBTOPIC_ORDER, SUBTOPIC_RECOMMENDATION_TIPS } from '../data/quizData';
+import type { QuizAnswerState, QuizAttempt, QuizSubtopicMastery } from '../types/bayanset';
+
+interface KuisPageProps {
+  answers: Record<number, QuizAnswerState>;
+  currentIdx: number;
+  hasPreviousAttempt: boolean;
+  onSelectIndex: (idx: number) => void;
+  onSelectOption: (questionId: number, optionIdx: number) => void;
+  onCheckQuestion: (questionId: number) => void;
+  onCompleteQuiz: (attempt: QuizAttempt) => void;
+  onViewLastResult: () => void;
+}
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+export function KuisPage({
+  answers,
+  currentIdx,
+  hasPreviousAttempt,
+  onSelectIndex,
+  onSelectOption,
+  onCheckQuestion,
+  onCompleteQuiz,
+  onViewLastResult,
+}: KuisPageProps) {
+  const currentQuestion = QUIZ_QUESTIONS[currentIdx] ?? QUIZ_QUESTIONS[0];
+  const currentState = answers[currentQuestion.id] ?? { selected: null, checked: false };
+
+  const checkedCount = QUIZ_QUESTIONS.filter((q) => answers[q.id]?.checked).length;
+  const allChecked = checkedCount === QUIZ_QUESTIONS.length;
+
+  const handleFinish = () => {
+    if (!allChecked) return;
+
+    let correctCount = 0;
+    const answerMap: Record<number, number> = {};
+
+    QUIZ_QUESTIONS.forEach((q) => {
+      const sel = answers[q.id]?.selected ?? -1;
+      answerMap[q.id] = sel;
+      if (sel === q.correct) correctCount++;
+    });
+
+    const wrongCount = QUIZ_QUESTIONS.length - correctCount;
+    const scorePercent = Math.round((correctCount / QUIZ_QUESTIONS.length) * 100);
+
+    const mastery: QuizSubtopicMastery[] = SUBTOPIC_ORDER.map((subtopic) => {
+      const groupQuestions = QUIZ_QUESTIONS.filter((q) => q.subtopicGroup === subtopic);
+      const groupCorrect = groupQuestions.filter((q) => answers[q.id]?.selected === q.correct).length;
+      const firstWrong = groupQuestions.find((q) => answers[q.id]?.selected !== q.correct);
+      const recommendedSubmateriId =
+        firstWrong?.recommendedSubmateriId ?? groupQuestions[0]?.recommendedSubmateriId ?? 1;
+
+      return {
+        subtopic,
+        correctCount: groupCorrect,
+        totalCount: groupQuestions.length,
+        percentage: groupQuestions.length > 0 ? Math.round((groupCorrect / groupQuestions.length) * 100) : 100,
+        recommendedSubmateriId,
+        recommendationTip: SUBTOPIC_RECOMMENDATION_TIPS[subtopic] ?? '',
+      };
+    });
+
+    const attempt: QuizAttempt = {
+      id: `quiz-${Date.now()}`,
+      completedAt: new Date().toISOString(),
+      scorePercent,
+      correctCount,
+      wrongCount,
+      totalQuestions: QUIZ_QUESTIONS.length,
+      answers: answerMap,
+      mastery,
+    };
+
+    onCompleteQuiz(attempt);
+  };
+
+  return (
+    <div className="flex-1 flex flex-col">
+      {/* Header Kuis */}
+      <div className="bg-white border-b-[3px] border-black">
+        <div className="max-w-5xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
+          <div className="flex flex-col gap-xs">
+            <h1 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
+              Kuis Evaluasi Pemahaman Himpunan
+            </h1>
+            <p className="font-body font-medium text-body-md text-black/80">
+              10 Soal • Tanpa batas waktu • Jawaban terkunci setelah diperiksa
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-sm">
+            {hasPreviousAttempt && (
+              <button
+                type="button"
+                onClick={onViewLastResult}
+                className="inline-flex items-center gap-xs min-h-[42px] px-md py-xs rounded-md bg-[#BAE6FD] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-extrabold text-label-md hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-state-change"
+              >
+                <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
+                  bar_chart
+                </span>
+                <span>Hasil Terakhir</span>
+              </button>
+            )}
+            <div className="px-lg py-sm rounded-md bg-[#FFEE32] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-center gap-sm">
+              <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
+                fact_check
+              </span>
+              <span className="font-headline font-black text-label-lg text-black tabular-nums">
+                {checkedCount}/10 Diperiksa
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <main id="kuis" className="flex-1 py-xl md:py-2xl nb-grid-bg">
+        <div className="max-w-5xl mx-auto px-lg md:px-2xl flex flex-col gap-xl">
+          {/* 2. Navigator Nomor Soal (1 sampai 10) */}
+          <section
+            aria-label="Navigator nomor soal"
+            className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col gap-md"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-sm">
+              <h2 className="font-headline font-black text-title-md text-black">Navigator Soal</h2>
+              {/* Status Legend */}
+              <div className="flex flex-wrap items-center gap-md text-label-sm font-label font-bold text-black">
+                <span className="inline-flex items-center gap-xs">
+                  <span className="material-symbols-outlined text-[16px] text-black" aria-hidden="true">
+                    edit
+                  </span>{' '}
+                  Aktif
+                </span>
+                <span className="inline-flex items-center gap-xs">
+                  <span
+                    className="material-symbols-outlined material-symbols-filled text-[16px] text-[#15803D]"
+                    aria-hidden="true"
+                  >
+                    check_circle
+                  </span>{' '}
+                  Benar
+                </span>
+                <span className="inline-flex items-center gap-xs">
+                  <span
+                    className="material-symbols-outlined material-symbols-filled text-[16px] text-[#BE123C]"
+                    aria-hidden="true"
+                  >
+                    cancel
+                  </span>{' '}
+                  Salah
+                </span>
+                <span className="inline-flex items-center gap-xs">
+                  <span className="material-symbols-outlined text-[16px] text-black/45" aria-hidden="true">
+                    radio_button_unchecked
+                  </span>{' '}
+                  Belum dijawab
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-5 sm:grid-cols-10 gap-sm" role="navigation" aria-label="Daftar nomor soal 1 sampai 10">
+              {QUIZ_QUESTIONS.map((q, idx) => {
+                const st = answers[q.id];
+                const isActive = idx === currentIdx;
+                const isChecked = Boolean(st?.checked);
+                const isRight = isChecked && st?.selected === q.correct;
+
+                let cls =
+                  'min-h-[44px] px-sm py-xs rounded-md border-[2.5px] border-black font-headline font-black flex items-center justify-center gap-xs transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ';
+                let iconName = 'radio_button_unchecked';
+                let iconCls = 'text-black/45';
+
+                if (isActive) {
+                  cls += 'bg-[#FFEE32] text-black shadow-[3px_3px_0px_#000] -translate-x-[1px] -translate-y-[1px]';
+                  iconName = 'edit';
+                  iconCls = 'text-black';
+                } else if (isChecked && isRight) {
+                  cls += 'bg-[#A3E635] text-black shadow-[2px_2px_0px_#000]';
+                  iconName = 'check_circle';
+                  iconCls = 'material-symbols-filled text-black';
+                } else if (isChecked && !isRight) {
+                  cls += 'bg-[#FECDD3] text-black shadow-[2px_2px_0px_#000]';
+                  iconName = 'cancel';
+                  iconCls = 'material-symbols-filled text-black';
+                } else if (st?.selected !== null && st?.selected !== undefined) {
+                  cls += 'bg-[#BAE6FD] text-black shadow-[2px_2px_0px_#000]';
+                  iconName = 'radio_button_checked';
+                  iconCls = 'text-black';
+                } else {
+                  cls += 'bg-white text-black hover:bg-[#FFF9E6] shadow-[2px_2px_0px_#000]';
+                }
+
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    aria-label={`Soal ${q.id}`}
+                    aria-current={isActive ? 'step' : undefined}
+                    onClick={() => onSelectIndex(idx)}
+                    className={cls}
+                  >
+                    <span className="tabular-nums text-label-lg">{q.id}</span>
+                    <span className={`material-symbols-outlined text-[16px] ${iconCls}`} aria-hidden="true">
+                      {iconName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 3. Kartu Soal Utama */}
+          <section aria-label="Kartu soal utama" className="max-w-3xl w-full mx-auto flex flex-col gap-xl">
+            <article className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-xl">
+              {/* Metadata Soal */}
+              <header className="flex flex-wrap items-center justify-between gap-sm pb-md border-b-[2.5px] border-black">
+                <div className="flex flex-wrap items-center gap-sm">
+                  <span className="px-md py-xs rounded-full bg-[#FFEE32] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md">
+                    Soal {currentQuestion.id} dari {QUIZ_QUESTIONS.length}
+                  </span>
+                  <span className="px-md py-xs rounded-full bg-[#BAE6FD] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-extrabold text-label-md">
+                    {currentQuestion.topic}
+                  </span>
+                </div>
+                <span className="px-md py-xs rounded-full bg-[#F472B6] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-label font-extrabold text-label-md">
+                  {currentQuestion.type}
+                </span>
+              </header>
+
+              {/* Teks Pertanyaan */}
+              <div className="flex flex-col gap-sm">
+                <h2 className="font-headline font-black text-headline-md text-black text-pretty">
+                  {currentQuestion.prompt}
+                </h2>
+                <p className="font-body font-medium text-body-md text-black/80 text-pretty">
+                  {currentQuestion.context}
+                </p>
+              </div>
+
+              {/* Pilihan Jawaban */}
+              <div role="radiogroup" aria-label="Pilihan jawaban" className="flex flex-col gap-sm">
+                {currentQuestion.options.map((optText, idx) => {
+                  const isSelected = currentState.selected === idx;
+                  const isChecked = currentState.checked;
+                  const isCorrectOpt = idx === currentQuestion.correct;
+
+                  let cls =
+                    'w-full min-h-[54px] p-lg rounded-lg border-[2.5px] border-black text-left flex items-center justify-between gap-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ';
+                  let iconName = 'radio_button_unchecked';
+                  let iconCls = 'text-black/45';
+
+                  if (isChecked) {
+                    if (isCorrectOpt) {
+                      cls += 'bg-[#A3E635] text-black shadow-[4px_4px_0px_#000]';
+                      iconName = 'check_circle';
+                      iconCls = 'material-symbols-filled text-black';
+                    } else if (isSelected) {
+                      cls += 'bg-[#FECDD3] text-black shadow-[4px_4px_0px_#000]';
+                      iconName = 'cancel';
+                      iconCls = 'material-symbols-filled text-black';
+                    } else {
+                      cls += 'bg-white/70 text-black/60';
+                    }
+                  } else if (isSelected) {
+                    cls += 'bg-[#BAE6FD] text-black shadow-[4px_4px_0px_#000] -translate-x-[1px] -translate-y-[1px]';
+                    iconName = 'radio_button_checked';
+                    iconCls = 'text-black';
+                  } else {
+                    cls +=
+                      'bg-white text-black hover:bg-[#FFF9E6] shadow-[3px_3px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 cursor-pointer';
+                  }
+
+                  return (
+                    <button
+                      key={`${currentQuestion.id}-opt-${idx}`}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      disabled={isChecked}
+                      onClick={() => !isChecked && onSelectOption(currentQuestion.id, idx)}
+                      className={cls}
+                    >
+                      <span className="flex items-center gap-md">
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border-2 border-black font-headline font-black text-label-lg text-black shrink-0">
+                          {OPTION_LETTERS[idx]}
+                        </span>
+                        <span className="font-body font-semibold text-body-lg">{optText}</span>
+                      </span>
+                      <span className={`material-symbols-outlined text-[20px] shrink-0 ${iconCls}`} aria-hidden="true">
+                        {iconName}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Tombol Aksi Utama: Periksa Jawaban */}
+              <div className="flex flex-wrap items-center justify-between gap-md pt-sm">
+                <span className="font-label font-semibold text-label-sm text-black/75">
+                  {currentState.checked
+                    ? 'Jawaban soal ini sudah diperiksa dan terkunci.'
+                    : currentState.selected !== null
+                      ? 'Tekan Periksa Jawaban untuk mengunci dan melihat pembahasan.'
+                      : 'Pilih satu jawaban lalu tekan Periksa Jawaban.'}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={currentState.checked || currentState.selected === null}
+                  onClick={() => onCheckQuestion(currentQuestion.id)}
+                  className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
+                    !currentState.checked && currentState.selected !== null
+                      ? 'bg-[#FFEE32] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none'
+                      : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    task_alt
+                  </span>
+                  <span>Periksa Jawaban</span>
+                </button>
+              </div>
+
+              {/* 4. Kotak Umpan Balik & Pembahasan */}
+              {currentState.checked && (
+                <div
+                  role="status"
+                  className={`p-lg rounded-lg border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md ${
+                    currentState.selected === currentQuestion.correct ? 'bg-[#A3E635]' : 'bg-[#FECDD3]'
+                  }`}
+                >
+                  <span
+                    className="material-symbols-outlined material-symbols-filled text-[24px] text-black shrink-0"
+                    aria-hidden="true"
+                  >
+                    {currentState.selected === currentQuestion.correct ? 'check_circle' : 'cancel'}
+                  </span>
+                  <div className="flex flex-col gap-xs">
+                    <h3 className="font-headline font-black text-title-md text-black">
+                      {currentState.selected === currentQuestion.correct
+                        ? 'Benar! Jawaban Anda Tepat'
+                        : 'Belum Tepat — Simak Pembahasan'}
+                    </h3>
+                    <p className="font-body font-semibold text-body-md text-black text-pretty">
+                      {currentQuestion.explanation}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </article>
+
+            {/* 5. Navigasi Bawah Kuis */}
+            <nav aria-label="Navigasi soal kuis" className="flex flex-wrap items-center justify-between gap-md">
+              <button
+                type="button"
+                disabled={currentIdx <= 0}
+                onClick={() => currentIdx > 0 && onSelectIndex(currentIdx - 1)}
+                className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
+                  currentIdx > 0
+                    ? 'bg-white text-black shadow-[4px_4px_0px_#000] hover:bg-[#BAE6FD] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black'
+                    : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
+                }`}
+              >
+                <span>← Sebelumnya</span>
+              </button>
+
+              <div className="flex flex-wrap items-center gap-md">
+                <button
+                  type="button"
+                  disabled={currentIdx >= QUIZ_QUESTIONS.length - 1}
+                  onClick={() => currentIdx < QUIZ_QUESTIONS.length - 1 && onSelectIndex(currentIdx + 1)}
+                  className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
+                    currentIdx < QUIZ_QUESTIONS.length - 1
+                      ? 'bg-[#BAE6FD] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black'
+                      : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
+                  }`}
+                >
+                  <span>Selanjutnya →</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!allChecked}
+                  onClick={handleFinish}
+                  className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                    allChecked
+                      ? 'bg-[#A3E635] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none'
+                      : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    emoji_events
+                  </span>
+                  <span>Selesaikan Kuis</span>
+                </button>
+              </div>
+            </nav>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,113 @@
+import type { SetOperation, SimulatorConfig, SimulatorPreset } from '../types/bayanset';
+
+export const OPERATION_META: Record<
+  SetOperation,
+  { name: string; shortName: string; symbol: string; desc: string }
+> = {
+  union: {
+    name: 'Gabungan',
+    shortName: 'Gabungan',
+    symbol: 'A ∪ B',
+    desc: 'Menyorot seluruh wilayah A dan B: anggota yang ada di A, di B, atau di keduanya.',
+  },
+  inter: {
+    name: 'Irisan',
+    shortName: 'Irisan',
+    symbol: 'A ∩ B',
+    desc: 'Menyorot wilayah irisan tengah: anggota yang terdapat di Himpunan A dan Himpunan B sekaligus.',
+  },
+  diffAB: {
+    name: 'Selisih A − B',
+    shortName: 'Selisih',
+    symbol: 'A − B',
+    desc: 'Menyorot wilayah A saja: anggota Himpunan A yang tidak termasuk dalam Himpunan B.',
+  },
+  diffBA: {
+    name: 'Selisih B − A',
+    shortName: 'Selisih',
+    symbol: 'B − A',
+    desc: 'Menyorot wilayah B saja: anggota Himpunan B yang tidak termasuk dalam Himpunan A.',
+  },
+  compA: {
+    name: 'Komplemen A',
+    shortName: 'Komplemen A',
+    symbol: 'Aᶜ',
+    desc: 'Menyorot wilayah S di luar A: anggota Himpunan Semesta S yang bukan anggota A.',
+  },
+  compB: {
+    name: 'Komplemen B',
+    shortName: 'Komplemen B',
+    symbol: 'Bᶜ',
+    desc: 'Menyorot wilayah S di luar B: anggota Himpunan Semesta S yang bukan anggota B.',
+  },
+};
+
+export const SIMULATOR_PRESETS: SimulatorPreset[] = [
+  {
+    id: 'santri',
+    chipLabel: 'Preset 1: Kegiatan Santri',
+    title: 'Kegiatan Santri Tilawah & Tahfiz',
+    mode: 'anggota',
+    semestaMode: 'auto',
+    op: 'inter',
+    labelA: 'A (Tilawah)',
+    labelB: 'B (Tahfiz)',
+    setA: ['Ahmad', 'Budi', 'Citra', 'Dina'],
+    setB: ['Citra', 'Dina', 'Eka', 'Faris'],
+    setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris', 'Gani'],
+    cardNs: 20,
+    cardNa: 10,
+    cardNb: 10,
+    cardNab: 4,
+  },
+  {
+    id: 'shalat',
+    chipLabel: 'Preset 2: Karakteristik Shalat Fardhu',
+    title: 'Karakteristik Shalat Fardhu',
+    mode: 'anggota',
+    semestaMode: 'manual',
+    op: 'union',
+    labelA: 'A (4 Rakaat)',
+    labelB: 'B (Siang Hari)',
+    setA: ['Zuhur', 'Asar', 'Isya'],
+    setB: ['Zuhur', 'Asar'],
+    setS: ['Subuh', 'Zuhur', 'Asar', 'Magrib', 'Isya'],
+    cardNs: 5,
+    cardNa: 3,
+    cardNb: 2,
+    cardNab: 2,
+  },
+  {
+    id: 'zakat',
+    chipLabel: 'Preset 3: Ilustrasi Zakat Fitrah',
+    title: 'Ilustrasi Zakat Fitrah',
+    mode: 'kardinalitas',
+    semestaMode: 'manual',
+    op: 'inter',
+    labelA: 'A (Muzakki)',
+    labelB: 'B (Mustahik)',
+    setA: ['Warga Mampu'],
+    setB: ['Warga Penerima'],
+    setS: ['Warga Mampu', 'Warga Penerima'],
+    cardNs: 40,
+    cardNa: 22,
+    cardNb: 14,
+    cardNab: 0,
+  },
+];
+
+export const DEFAULT_SIMULATOR_CONFIG: SimulatorConfig = {
+  mode: 'anggota',
+  semestaMode: 'auto',
+  op: 'inter',
+  setA: ['Ahmad', 'Budi', 'Citra', 'Dina'],
+  setB: ['Citra', 'Dina', 'Eka', 'Faris'],
+  setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris', 'Gani'],
+  labelA: 'A (Tilawah)',
+  labelB: 'B (Tahfiz)',
+  cardNs: 40,
+  cardNa: 22,
+  cardNb: 14,
+  cardNab: 6,
+  activePresetId: 'santri',
+};
