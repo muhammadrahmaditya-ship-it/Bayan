@@ -28,20 +28,25 @@ import {
   saveTheme,
   type ThemeMode,
 } from './utils/storage';
+import { decodeSimulatorConfigFromHash } from './utils/simulatorShare';
 
 const VALID_PAGES: AppPage[] = ['beranda', 'materi', 'simulator', 'kuis', 'hasil-kuis', 'tentang'];
 
-function getInitialPage(): AppPage {
-  const hash = window.location.hash.replace('#', '') as AppPage;
-  return VALID_PAGES.includes(hash) ? hash : 'beranda';
+function parseHashPage(rawHash: string): AppPage {
+  const pageToken = rawHash.replace(/^#/, '').split('?')[0] as AppPage;
+  return VALID_PAGES.includes(pageToken) ? pageToken : 'beranda';
+}
+
+function getInitialSimulatorConfig(): SimulatorConfig {
+  return decodeSimulatorConfigFromHash(window.location.hash) ?? DEFAULT_SIMULATOR_CONFIG;
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<AppPage>(getInitialPage);
+  const [currentPage, setCurrentPage] = useState<AppPage>(() => parseHashPage(window.location.hash));
   const [progress, setProgress] = useState<BayanSetProgress>(loadProgress);
   const [quizHistory, setQuizHistory] = useState<QuizAttempt[]>(loadQuizHistory);
   const [customPresets, setCustomPresets] = useState<SimulatorPreset[]>(loadCustomPresets);
-  const [simulatorConfig, setSimulatorConfig] = useState<SimulatorConfig>(DEFAULT_SIMULATOR_CONFIG);
+  const [simulatorConfig, setSimulatorConfig] = useState<SimulatorConfig>(getInitialSimulatorConfig);
   const [theme, setTheme] = useState<ThemeMode>(loadTheme);
 
   // Active Quiz Session State
@@ -61,9 +66,13 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
-      const hash = window.location.hash.replace('#', '') as AppPage;
-      if (VALID_PAGES.includes(hash)) {
-        setCurrentPage(hash);
+      const pageToken = window.location.hash.replace(/^#/, '').split('?')[0] as AppPage;
+      if (VALID_PAGES.includes(pageToken)) {
+        setCurrentPage(pageToken);
+      }
+      const sharedConfig = decodeSimulatorConfigFromHash(window.location.hash);
+      if (sharedConfig) {
+        setSimulatorConfig(sharedConfig);
       }
     };
     window.addEventListener('hashchange', onHashChange);

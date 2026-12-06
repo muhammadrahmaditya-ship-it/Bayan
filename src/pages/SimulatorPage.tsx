@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Modal } from '../components/Modal';
 import { OperationSelector } from '../components/OperationSelector';
 import { VennDiagramSvg } from '../components/VennDiagramSvg';
@@ -8,6 +8,11 @@ import {
   getOperationMetaForSetCount,
 } from '../data/simulatorPresets';
 import type { SemestaMode, SetOperation, SimulatorConfig, SimulatorPreset } from '../types/bayanset';
+import {
+  buildShareableSimulatorUrl,
+  exportSimulatorConfigJson,
+  parseSimulatorConfigJson,
+} from '../utils/simulatorShare';
 
 interface SimulatorPageProps {
   config: SimulatorConfig;
@@ -71,6 +76,12 @@ export function SimulatorPage({
   const [presetSemestaMode, setPresetSemestaMode] = useState<SemestaMode>('manual');
   const [presetMembersS, setPresetMembersS] = useState('Ahmad, Budi, Citra, Dina, Eka, Faris, Gani');
   const [presetError, setPresetError] = useState('');
+
+  // Export & Share Modal State
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [shareNotice, setShareNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const isThreeSets = config.setCount === 3;
   const activeSetC = isThreeSets ? config.setC : [];
@@ -380,6 +391,78 @@ export function SimulatorPage({
     setPresetModalOpen(false);
   };
 
+  const shareableUrl = shareModalOpen ? buildShareableSimulatorUrl(config) : '';
+
+  const openShareModal = () => {
+    setCopiedLink(false);
+    setShareNotice(null);
+    setShareModalOpen(true);
+  };
+
+  const handleDownloadJson = () => {
+    exportSimulatorConfigJson(config);
+    setShareNotice({
+      tone: 'success',
+      text: 'File JSON konfigurasi simulator berhasil diunduh.',
+    });
+  };
+
+  const handleCopyShareLink = async () => {
+    const url = buildShareableSimulatorUrl(config);
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = url;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      setCopiedLink(true);
+      setShareNotice({
+        tone: 'success',
+        text: 'Tautan berbagi berhasil disalin ke papan klip.',
+      });
+    } catch {
+      setShareNotice({
+        tone: 'error',
+        text: 'Gagal menyalin otomatis. Silakan salin tautan langsung dari kolom di atas.',
+      });
+    }
+  };
+
+  const handleImportJsonFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const imported = parseSimulatorConfigJson(text);
+      if (!imported) {
+        setShareNotice({
+          tone: 'error',
+          text: 'Format file JSON tidak valid untuk konfigurasi Simulator BayanSet.',
+        });
+        return;
+      }
+      onChangeConfig(imported);
+      setShareNotice({
+        tone: 'success',
+        text: 'Konfigurasi dari file JSON berhasil dimuat ke Simulator!',
+      });
+    } catch {
+      setShareNotice({
+        tone: 'error',
+        text: 'Tidak dapat membaca file JSON yang dipilih.',
+      });
+    }
+  };
+
   const allPresets = [...SIMULATOR_PRESETS, ...customPresets];
   const activeOperations = isThreeSets ? OPERATIONS_3_SETS : OPERATIONS_2_SETS;
   const semestaCountDisplay = config.mode === 'anggota' ? effS.length : config.cardNs;
@@ -399,6 +482,17 @@ export function SimulatorPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-sm">
+            <button
+              type="button"
+              onClick={openShareModal}
+              className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#A3E635] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                ios_share
+              </span>
+              <span>Ekspor / Bagikan</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
@@ -1362,7 +1456,7 @@ export function SimulatorPage({
               4
             </span>
             <div className="font-body text-body-md text-black leading-[1.6] text-pretty min-w-0 flex-1">
-              <strong>Uji Prediksi Anda:</strong> Buka panel <em>Coba Tebak Dulu</em> di bagian bawah untuk menguji jawaban Anda sebelum melihat hasil operasi!
+              <strong>Ekspor &amp; Bagikan Konfigurasi:</strong> Klik tombol <strong>Ekspor / Bagikan</strong> di bagian atas untuk mengunduh konfigurasi himpunan sebagai file <strong>JSON</strong> atau menyalin <strong>Tautan Berbagi</strong> agar dapat dibuka kembali persis seperti pengaturan Anda.
             </div>
           </li>
         </ol>
@@ -1581,6 +1675,123 @@ export function SimulatorPage({
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Modal Ekspor JSON & Tautan Berbagi Simulator */}
+      <Modal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        titleId="share-modal-title"
+        title="Ekspor & Bagikan Konfigurasi"
+        subtitle="Simpan anggota himpunan dan operasi aktif sebagai file JSON atau tautan berbagi."
+        icon="ios_share"
+        iconBgClass="bg-[#A3E635]"
+        closeLabel="Tutup dialog ekspor dan berbagi"
+        maxWidthClass="max-w-[600px]"
+        footer={
+          <>
+            <span className="font-label font-semibold text-label-sm text-black/75 text-pretty min-w-0 flex-1">
+              Tautan encoding menyimpan seluruh anggota, label, mode, dan operasi yang sedang dipilih.
+            </span>
+            <button
+              type="button"
+              onClick={() => setShareModalOpen(false)}
+              className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md bg-white text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg hover:bg-[#BAE6FD] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+            >
+              Tutup
+            </button>
+          </>
+        }
+      >
+        <div className="w-full flex flex-col gap-4">
+          {/* Opsi 1: Tautan Berbagi */}
+          <div className="w-full p-4 rounded-lg bg-[#BAE6FD]/50 border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="font-headline font-black text-title-md text-black">
+                1. Tautan Berbagi (Shareable Link)
+              </h3>
+              <p className="font-body text-body-md text-black/80 text-pretty">
+                Siapa saja yang membuka tautan ini akan langsung melihat susunan himpunan dan operasi yang sama.
+              </p>
+            </div>
+            <div className="w-full flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                readOnly
+                aria-label="Tautan konfigurasi simulator"
+                value={shareableUrl}
+                onFocus={(e) => e.currentTarget.select()}
+                className="w-full flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-md bg-white border-2 border-black font-math text-math-md text-black focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all ${
+                  copiedLink ? 'bg-[#FFEE32] text-black' : 'bg-[#A3E635] text-black'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  {copiedLink ? 'check' : 'content_copy'}
+                </span>
+                <span>{copiedLink ? 'Tersalin!' : 'Salin Tautan'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Opsi 2: File JSON */}
+          <div className="w-full p-4 rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="font-headline font-black text-title-md text-black">
+                2. File Konfigurasi JSON
+              </h3>
+              <p className="font-body text-body-md text-black/80 text-pretty">
+                Unduh sebagai cadangan lokal (.json) atau muat kembali file JSON yang pernah diekspor sebelumnya.
+              </p>
+            </div>
+            <div className="w-full flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleDownloadJson}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  download
+                </span>
+                <span>Unduh File JSON</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md bg-white text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg hover:bg-[#BAE6FD] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  upload_file
+                </span>
+                <span>Muat File JSON</span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleImportJsonFile}
+                className="hidden"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          {shareNotice && (
+            <div
+              role="status"
+              className={`w-full p-3 rounded-md border-2 border-black font-body font-bold text-body-md text-black ${
+                shareNotice.tone === 'success' ? 'bg-[#A3E635]' : 'bg-[#FECDD3]'
+              }`}
+            >
+              {shareNotice.text}
+            </div>
+          )}
+        </div>
       </Modal>
     </div>
   );
