@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import type { AppPage, SimulatorPreset } from '../types/bayanset';
 
 interface BerandaPageProps {
@@ -123,25 +124,21 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
                     <clipPath id="hero-clip-a">
                       <circle cx="170" cy="126" r="76" />
                     </clipPath>
-                    <mask id="hero-active-mask">
+                    <mask id="hero-mask-onlyA">
                       <rect x="0" y="0" width="444" height="244" fill="black" />
-                      {heroOp === 'inter' && (
-                        <g clipPath="url(#hero-clip-a)">
-                          <circle cx="270" cy="126" r="76" fill="white" />
-                        </g>
-                      )}
-                      {heroOp === 'union' && (
-                        <>
-                          <circle cx="170" cy="126" r="76" fill="white" />
-                          <circle cx="270" cy="126" r="76" fill="white" />
-                        </>
-                      )}
-                      {heroOp === 'diff' && (
-                        <>
-                          <circle cx="170" cy="126" r="76" fill="white" />
-                          <circle cx="270" cy="126" r="76" fill="black" />
-                        </>
-                      )}
+                      <circle cx="170" cy="126" r="76" fill="white" />
+                      <circle cx="270" cy="126" r="76" fill="black" />
+                    </mask>
+                    <mask id="hero-mask-bothAB">
+                      <rect x="0" y="0" width="444" height="244" fill="black" />
+                      <g clipPath="url(#hero-clip-a)">
+                        <circle cx="270" cy="126" r="76" fill="white" />
+                      </g>
+                    </mask>
+                    <mask id="hero-mask-onlyB">
+                      <rect x="0" y="0" width="444" height="244" fill="black" />
+                      <circle cx="270" cy="126" r="76" fill="white" />
+                      <circle cx="170" cy="126" r="76" fill="black" />
                     </mask>
                   </defs>
 
@@ -157,34 +154,72 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
                     strokeWidth="3"
                   />
 
-                  <rect
-                    x="6"
-                    y="6"
-                    width="424"
-                    height="224"
-                    rx="8"
-                    fill="var(--venn-shade-bg)"
-                    style={{ fillOpacity: 'var(--venn-shade-opacity)' }}
-                    mask="url(#hero-active-mask)"
-                    className="transition-all duration-diagram-highlight ease-diagram-highlight"
-                  />
-                  <rect
-                    x="6"
-                    y="6"
-                    width="424"
-                    height="224"
-                    rx="8"
-                    fill="url(#hero-hatch)"
-                    mask="url(#hero-active-mask)"
-                  />
+                  {[
+                    {
+                      key: 'onlyA',
+                      maskId: 'hero-mask-onlyA',
+                      active: heroOp === 'union' || heroOp === 'diff',
+                    },
+                    {
+                      key: 'bothAB',
+                      maskId: 'hero-mask-bothAB',
+                      active: heroOp === 'union' || heroOp === 'inter',
+                    },
+                    {
+                      key: 'onlyB',
+                      maskId: 'hero-mask-onlyB',
+                      active: heroOp === 'union',
+                    },
+                  ].map((region, idx) => (
+                    <motion.g
+                      key={region.key}
+                      mask={`url(#${region.maskId})`}
+                      initial={false}
+                      animate={{ opacity: region.active ? 1 : 0 }}
+                      transition={{
+                        duration: 0.28,
+                        delay: region.active ? idx * 0.03 : 0,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      <rect
+                        x="6"
+                        y="6"
+                        width="424"
+                        height="224"
+                        rx="8"
+                        fill="var(--venn-shade-bg)"
+                        style={{ fillOpacity: 'var(--venn-shade-opacity)' }}
+                      />
+                      <rect x="6" y="6" width="424" height="224" rx="8" fill="url(#hero-hatch)" />
+                    </motion.g>
+                  ))}
 
                   <rect x="16" y="14" width="168" height="24" rx="4" fill="#A3E635" stroke="var(--venn-stroke)" strokeWidth="2" />
                   <text x="100" y="30" textAnchor="middle" fill="#000000" fontFamily="Nunito Sans, sans-serif" fontSize="11.5" fontWeight="900">
                     S = 7 (Santri Kelas VII)
                   </text>
 
-                  <circle cx="170" cy="126" r="76" fill="none" stroke="var(--venn-stroke)" strokeWidth="3" />
-                  <circle cx="270" cy="126" r="76" fill="none" stroke="var(--venn-stroke)" strokeWidth="3" />
+                  <motion.circle
+                    cx="170"
+                    cy="126"
+                    r="76"
+                    fill="none"
+                    stroke="var(--venn-stroke)"
+                    initial={false}
+                    animate={{ strokeWidth: 4 }}
+                    transition={{ duration: 0.22 }}
+                  />
+                  <motion.circle
+                    cx="270"
+                    cy="126"
+                    r="76"
+                    fill="none"
+                    stroke="var(--venn-stroke)"
+                    initial={false}
+                    animate={{ strokeWidth: heroOp === 'diff' ? 3 : 4 }}
+                    transition={{ duration: 0.22 }}
+                  />
 
                   <text x="122" y="45" fill="var(--venn-text)" fontFamily="Nunito Sans, sans-serif" fontSize="13" fontWeight="900">
                     A (Tilawah)

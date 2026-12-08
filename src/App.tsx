@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { DEFAULT_SIMULATOR_CONFIG, SIMULATOR_PRESETS } from './data/simulatorPresets';
@@ -222,7 +223,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-light-background text-light-on-background font-body">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-light-background text-light-on-background font-body">
       <Navbar
         currentPage={currentPage}
         onNavigate={navigateTo}
@@ -287,6 +289,7 @@ export default function App() {
       )}
 
       <Footer onNavigate={navigateTo} />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
