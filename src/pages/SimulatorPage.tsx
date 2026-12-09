@@ -1,5 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Modal } from '../components/Modal';
+import { NeoTooltip } from '../components/NeoTooltip';
 import { OperationSelector } from '../components/OperationSelector';
 import { SensoryToggleButtons } from '../components/SensoryToggleButtons';
 import { VennDiagramSvg, type VennRegionHit } from '../components/VennDiagramSvg';
@@ -9,6 +11,8 @@ import {
   getOperationMetaForSetCount,
 } from '../data/simulatorPresets';
 import type { SemestaMode, SetOperation, SimulatorConfig, SimulatorPreset } from '../types/bayanset';
+import { useGsapPageAnimations } from '../utils/gsapAnimations';
+import { NB_EASE, NB_QUICK_TRANSITION, NB_SPRING } from '../utils/motionPresets';
 import {
   feedbackVennMemberAdd,
   feedbackVennMemberRemove,
@@ -265,6 +269,9 @@ export function SimulatorPage({
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareNotice, setShareNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useGsapPageAnimations(rootRef);
+  const [hoveredRegion, setHoveredRegion] = useState<VennRegionHit | null>(null);
 
   const isThreeSets = config.setCount === 3;
   const activeSetC = isThreeSets ? config.setC : [];
@@ -710,11 +717,55 @@ export function SimulatorPage({
   const activeOperations = isThreeSets ? OPERATIONS_3_SETS : OPERATIONS_2_SETS;
   const semestaCountDisplay = config.mode === 'anggota' ? effS.length : config.cardNs;
 
+  const hoveredRegionDetails = (() => {
+    if (!hoveredRegion) return null;
+    const fmtMembers = (arr: string[], cardVal: number) =>
+      config.mode === 'anggota'
+        ? arr.length > 0
+          ? `{${arr.join(', ')}} (${arr.length})`
+          : '∅ (0 anggota)'
+        : `${cardVal} elemen`;
+
+    if (hoveredRegion === 'onlyA') {
+      return {
+        title: isThreeSets ? 'Wilayah A saja (A − (B ∪ C))' : 'Wilayah A saja (A − B)',
+        value: fmtMembers(isThreeSets ? aOnly3 : aOnly2, cardAOnly),
+        hint: 'Klik untuk menyorot selisih A',
+      };
+    }
+    if (hoveredRegion === 'onlyB') {
+      return {
+        title: isThreeSets ? 'Wilayah B saja (B − (A ∪ C))' : 'Wilayah B saja (B − A)',
+        value: fmtMembers(isThreeSets ? bOnly3 : bOnly2, cardBOnly),
+        hint: 'Klik untuk menyorot selisih B',
+      };
+    }
+    if (hoveredRegion === 'onlyC') {
+      return {
+        title: 'Wilayah C saja (C − (A ∪ B))',
+        value: fmtMembers(cOnly3, cardCOnly),
+        hint: 'Klik untuk menyorot selisih C',
+      };
+    }
+    if (hoveredRegion === 'inter') {
+      return {
+        title: isThreeSets ? 'Wilayah Irisan (A ∩ B ∩ C)' : 'Wilayah Irisan (A ∩ B)',
+        value: fmtMembers(isThreeSets ? abc3 : inter2, isThreeSets ? cardAbc : config.cardNab),
+        hint: 'Klik untuk menyorot irisan',
+      };
+    }
+    return {
+      title: isThreeSets ? 'Di luar A, B, dan C' : 'Di luar A dan B',
+      value: fmtMembers(outside, cardOutside),
+      hint: config.op ? 'Klik untuk menonaktifkan arsiran' : 'Anggota semesta di luar himpunan',
+    };
+  })();
+
   return (
-    <div className="flex-1 flex flex-col">
+    <div ref={rootRef} className="flex-1 flex flex-col">
       {/* Page Header + Petunjuk & Reset */}
       <div className="bg-white border-b-[3px] border-black">
-        <div className="max-w-7xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
+        <div data-gsap-mount className="max-w-7xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
           <div className="flex flex-col gap-xs min-w-0">
             <h1 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
               Simulator Diagram Venn
@@ -730,46 +781,53 @@ export function SimulatorPage({
               onToggleSound={onToggleSound}
               onToggleHaptics={onToggleHaptics}
             />
-            <button
-              type="button"
-              onClick={openShareModal}
-              className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#A3E635] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                ios_share
-              </span>
-              <span>Ekspor / Bagikan</span>
-            </button>
+            <NeoTooltip content="Simpan konfigurasi JSON atau salin tautan berbagi" bgClass="bg-[#A3E635]">
+              <button
+                type="button"
+                onClick={openShareModal}
+                className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#A3E635] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  ios_share
+                </span>
+                <span>Ekspor / Bagikan</span>
+              </button>
+            </NeoTooltip>
 
-            <button
-              type="button"
-              onClick={() => setGuideOpen(true)}
-              className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#BAE6FD] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                help
-              </span>
-              <span>Petunjuk Penggunaan</span>
-            </button>
+            <NeoTooltip content="Buka panduan langkah penggunaan simulator" bgClass="bg-[#BAE6FD]">
+              <button
+                type="button"
+                onClick={() => setGuideOpen(true)}
+                className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#BAE6FD] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  help
+                </span>
+                <span>Petunjuk Penggunaan</span>
+              </button>
+            </NeoTooltip>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#FECDD3] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                restart_alt
-              </span>
-              <span>Reset Simulator</span>
-            </button>
+            <NeoTooltip content="Kembalikan himpunan ke contoh awal" bgClass="bg-[#FECDD3]" align="end">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-[#FECDD3] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  restart_alt
+                </span>
+                <span>Reset Simulator</span>
+              </button>
+            </NeoTooltip>
           </div>
         </div>
       </div>
 
-      <main id="simulator" className="flex-1 py-xl md:py-2xl nb-grid-bg">
+      <main id="simulator" className="flex-1 pt-xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl flex flex-col gap-xl">
           {/* 2. Baris Kontrol Atas */}
           <section
+            data-gsap-mount
             aria-label="Kontrol mode dan preset"
             className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col gap-lg"
           >
@@ -918,9 +976,17 @@ export function SimulatorPage({
           {/* 3. Workspace Utama (2 Kolom Desktop) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
             {/* KOLOM KIRI: Panel Input Himpunan */}
-            <section aria-label="Panel input himpunan" className="lg:col-span-5 flex flex-col gap-lg">
-              {config.mode === 'anggota' ? (
-                <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-xl">
+            <section data-gsap-card aria-label="Panel input himpunan" className="lg:col-span-5 flex flex-col gap-lg">
+              <AnimatePresence mode="wait" initial={false}>
+                {config.mode === 'anggota' ? (
+                  <motion.div
+                    key="mode-anggota-panel"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={NB_QUICK_TRANSITION}
+                    className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-xl"
+                  >
                   <div className="flex flex-wrap items-center justify-between gap-sm">
                     <h2 className="font-headline font-black text-headline-md text-black">Input Himpunan</h2>
                     <span className="px-sm py-0.5 rounded-full bg-[#FFEE32] border-2 border-black font-label font-bold text-label-md text-black">
@@ -1032,26 +1098,33 @@ export function SimulatorPage({
                         : 'Tambahkan anggota S termasuk elemen di luar himpunan (maksimal 20 anggota).'}
                     </p>
                     <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan Semesta">
-                      {effS.map((item) => (
-                        <span
-                          key={`s-${item}`}
-                          className="inline-flex items-center min-h-[30px] gap-xs px-md py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
-                        >
-                          <span className="text-label-md font-body font-bold">{item}</span>
-                          {config.semestaMode === 'manual' && (
-                            <button
-                              type="button"
-                              aria-label={`Hapus ${item} dari S`}
-                              onClick={() => removeMember('S', item)}
-                              className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-                            >
-                              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                                close
-                              </span>
-                            </button>
-                          )}
-                        </span>
-                      ))}
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        {effS.map((item) => (
+                          <motion.span
+                            layout="position"
+                            key={`s-${item}`}
+                            initial={{ opacity: 0, scale: 0.86 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.82 }}
+                            transition={NB_QUICK_TRANSITION}
+                            className="inline-flex items-center min-h-[30px] gap-xs px-md py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
+                          >
+                            <span className="text-label-md font-body font-bold">{item}</span>
+                            {config.semestaMode === 'manual' && (
+                              <button
+                                type="button"
+                                aria-label={`Hapus ${item} dari S`}
+                                onClick={() => removeMember('S', item)}
+                                className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                              >
+                                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                                  close
+                                </span>
+                              </button>
+                            )}
+                          </motion.span>
+                        ))}
+                      </AnimatePresence>
                     </div>
                   </div>
 
@@ -1087,24 +1160,31 @@ export function SimulatorPage({
                       Pisahkan beberapa anggota dengan koma atau baris baru (maks. 8 anggota).
                     </span>
                     <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan A">
-                      {config.setA.map((item) => (
-                        <span
-                          key={`a-${item}`}
-                          className="inline-flex items-center min-h-[30px] gap-xs pl-md pr-xs py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
-                        >
-                          <span className="text-label-md font-body font-bold">{item}</span>
-                          <button
-                            type="button"
-                            aria-label={`Hapus ${item} dari A`}
-                            onClick={() => removeMember('A', item)}
-                            className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        {config.setA.map((item) => (
+                          <motion.span
+                            layout="position"
+                            key={`a-${item}`}
+                            initial={{ opacity: 0, scale: 0.86 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.82 }}
+                            transition={NB_QUICK_TRANSITION}
+                            className="inline-flex items-center min-h-[30px] gap-xs pl-md pr-xs py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
                           >
-                            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                              close
-                            </span>
-                          </button>
-                        </span>
-                      ))}
+                            <span className="text-label-md font-body font-bold">{item}</span>
+                            <button
+                              type="button"
+                              aria-label={`Hapus ${item} dari A`}
+                              onClick={() => removeMember('A', item)}
+                              className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                            >
+                              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                                close
+                              </span>
+                            </button>
+                          </motion.span>
+                        ))}
+                      </AnimatePresence>
                     </div>
                   </div>
 
@@ -1140,117 +1220,159 @@ export function SimulatorPage({
                       Anggota yang sama antar himpunan otomatis masuk ke wilayah irisan.
                     </span>
                     <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan B">
-                      {config.setB.map((item) => (
-                        <span
-                          key={`b-${item}`}
-                          className="inline-flex items-center min-h-[30px] gap-xs pl-md pr-xs py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
-                        >
-                          <span className="text-label-md font-body font-bold">{item}</span>
-                          <button
-                            type="button"
-                            aria-label={`Hapus ${item} dari B`}
-                            onClick={() => removeMember('B', item)}
-                            className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-                          >
-                            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                              close
-                            </span>
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Input Himpunan C (jika 3 himpunan) atau Tombol Tambah Himpunan C (Maks. 3) */}
-                  {isThreeSets ? (
-                    <div className="flex flex-col gap-sm p-lg rounded-lg bg-[#DCFCE7] border-[2.5px] border-black shadow-[4px_4px_0px_#000]">
-                      <div className="flex items-center justify-between gap-sm">
-                        <label htmlFor="input-c" className="font-headline font-black text-title-md text-black">
-                          {config.labelC}
-                        </label>
-                        <div className="flex items-center gap-xs">
-                          <span className="font-math font-bold text-label-md text-black tabular-nums">
-                            {config.setC.length}/8
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleSetCountChange(2)}
-                            className="px-sm py-0.5 rounded-sm bg-[#FECDD3] hover:bg-[#FB7185] border-2 border-black font-headline font-extrabold text-label-sm text-black transition-colors"
-                          >
-                            Hapus C
-                          </button>
-                        </div>
-                      </div>
-                      <div className="flex gap-sm">
-                        <input
-                          id="input-c"
-                          type="text"
-                          value={inputC}
-                          onChange={(e) => setInputC(e.target.value)}
-                          onKeyDown={(e) => handleKeyDownAdd(e, 'C')}
-                          placeholder="Contoh: Budi, Gani"
-                          className="flex-1 min-w-0 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black placeholder:text-black/45 text-body-md font-medium focus:bg-[#FFFDF5] focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => addMembers('C')}
-                          className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-[#A3E635] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-                        >
-                          Tambah
-                        </button>
-                      </div>
-                      <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan C">
-                        {config.setC.map((item) => (
-                          <span
-                            key={`c-${item}`}
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        {config.setB.map((item) => (
+                          <motion.span
+                            layout="position"
+                            key={`b-${item}`}
+                            initial={{ opacity: 0, scale: 0.86 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.82 }}
+                            transition={NB_QUICK_TRANSITION}
                             className="inline-flex items-center min-h-[30px] gap-xs pl-md pr-xs py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
                           >
                             <span className="text-label-md font-body font-bold">{item}</span>
                             <button
                               type="button"
-                              aria-label={`Hapus ${item} dari C`}
-                              onClick={() => removeMember('C', item)}
+                              aria-label={`Hapus ${item} dari B`}
+                              onClick={() => removeMember('B', item)}
                               className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                             >
                               <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                                 close
                               </span>
                             </button>
-                          </span>
+                          </motion.span>
                         ))}
-                      </div>
+                      </AnimatePresence>
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleSetCountChange(3)}
-                      className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-lg bg-[#FFF9E6] hover:bg-[#A3E635] text-black border-[2.5px] border-dashed border-black font-headline font-black text-label-lg transition-colors duration-state-change"
-                    >
-                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                        add_circle_outline
-                      </span>
-                      <span>Tambah Himpunan C (Maks. 3 Himpunan)</span>
-                    </button>
-                  )}
+                  </div>
+
+                  {/* Input Himpunan C (jika 3 himpunan) atau Tombol Tambah Himpunan C (Maks. 3) */}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {isThreeSets ? (
+                      <motion.div
+                        key="set-c-card"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={NB_QUICK_TRANSITION}
+                        className="flex flex-col gap-sm p-lg rounded-lg bg-[#DCFCE7] border-[2.5px] border-black shadow-[4px_4px_0px_#000]"
+                      >
+                        <div className="flex items-center justify-between gap-sm">
+                          <label htmlFor="input-c" className="font-headline font-black text-title-md text-black">
+                            {config.labelC}
+                          </label>
+                          <div className="flex items-center gap-xs">
+                            <span className="font-math font-bold text-label-md text-black tabular-nums">
+                              {config.setC.length}/8
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleSetCountChange(2)}
+                              className="px-sm py-0.5 rounded-sm bg-[#FECDD3] hover:bg-[#FB7185] border-2 border-black font-headline font-extrabold text-label-sm text-black transition-colors"
+                            >
+                              Hapus C
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex gap-sm">
+                          <input
+                            id="input-c"
+                            type="text"
+                            value={inputC}
+                            onChange={(e) => setInputC(e.target.value)}
+                            onKeyDown={(e) => handleKeyDownAdd(e, 'C')}
+                            placeholder="Contoh: Budi, Gani"
+                            className="flex-1 min-w-0 min-h-[44px] px-md py-sm rounded-md bg-white text-black border-[2.5px] border-black placeholder:text-black/45 text-body-md font-medium focus:bg-[#FFFDF5] focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => addMembers('C')}
+                            className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-[#A3E635] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                          >
+                            Tambah
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap gap-xs pt-xs" aria-label="Anggota Himpunan C">
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            {config.setC.map((item) => (
+                              <motion.span
+                                layout="position"
+                                key={`c-${item}`}
+                                initial={{ opacity: 0, scale: 0.86 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.82 }}
+                                transition={NB_QUICK_TRANSITION}
+                                className="inline-flex items-center min-h-[30px] gap-xs pl-md pr-xs py-xs rounded-full bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000]"
+                              >
+                                <span className="text-label-md font-body font-bold">{item}</span>
+                                <button
+                                  type="button"
+                                  aria-label={`Hapus ${item} dari C`}
+                                  onClick={() => removeMember('C', item)}
+                                  className="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-[#FECDD3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                                >
+                                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                                    close
+                                  </span>
+                                </button>
+                              </motion.span>
+                            ))}
+                          </AnimatePresence>
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <motion.button
+                        key="add-c-btn"
+                        type="button"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={NB_QUICK_TRANSITION}
+                        onClick={() => handleSetCountChange(3)}
+                        className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-lg bg-[#FFF9E6] hover:bg-[#A3E635] text-black border-[2.5px] border-dashed border-black font-headline font-black text-label-lg transition-colors duration-state-change"
+                      >
+                        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                          add_circle_outline
+                        </span>
+                        <span>Tambah Himpunan C (Maks. 3 Himpunan)</span>
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
 
                   {/* Area Alert Validasi */}
-                  {validationMessage && (
-                    <div
-                      role="alert"
-                      className="p-md rounded-lg bg-[#FECDD3] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm"
-                    >
-                      <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
-                        error
-                      </span>
-                      <p className="font-body font-bold text-body-md text-black text-pretty">
-                        {validationMessage}
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence>
+                    {validationMessage && (
+                      <motion.div
+                        key="validation-alert-anggota"
+                        role="alert"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={NB_QUICK_TRANSITION}
+                        className="p-md rounded-lg bg-[#FECDD3] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm"
+                      >
+                        <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
+                          error
+                        </span>
+                        <p className="font-body font-bold text-body-md text-black text-pretty">
+                          {validationMessage}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               ) : (
                 /* Panel Mode Kardinalitas */
-                <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-lg">
+                <motion.div
+                  key="mode-kardinalitas-panel"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={NB_QUICK_TRANSITION}
+                  className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-lg"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-sm">
                     <h2 className="font-headline font-black text-headline-md text-black">Input Kardinalitas</h2>
                     <span className="px-sm py-0.5 rounded-full bg-[#FFEE32] border-2 border-black font-label font-bold text-label-md text-black">
@@ -1375,21 +1497,29 @@ export function SimulatorPage({
                   <p className="font-body text-body-md text-black/80 text-pretty">
                     Mode Kardinalitas menampilkan jumlah elemen di setiap wilayah tanpa nama anggota fiktif.
                   </p>
-                  {validationMessage && (
-                    <div
-                      role="alert"
-                      className="p-md rounded-lg bg-[#FECDD3] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm"
-                    >
-                      <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
-                        error
-                      </span>
-                      <p className="font-body font-bold text-body-md text-black text-pretty">
-                        {validationMessage}
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence>
+                    {validationMessage && (
+                      <motion.div
+                        key="validation-alert-card"
+                        role="alert"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={NB_QUICK_TRANSITION}
+                        className="p-md rounded-lg bg-[#FECDD3] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm"
+                      >
+                        <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
+                          error
+                        </span>
+                        <p className="font-body font-bold text-body-md text-black text-pretty">
+                          {validationMessage}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               )}
+              </AnimatePresence>
             </section>
 
             {/* KOLOM KANAN: Visualisasi, Operasi, Hasil, Status & Prediksi */}
@@ -1403,7 +1533,7 @@ export function SimulatorPage({
               />
 
               {/* Area Diagram Venn SVG */}
-              <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col gap-md">
+              <div data-gsap-card className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col gap-md">
                 <div className="flex flex-wrap items-center justify-between gap-sm">
                   <h2 className="font-headline font-black text-title-md text-black">Visualisasi Diagram Venn</h2>
                   <div className="flex flex-wrap items-center gap-md text-label-md font-label font-extrabold text-black">
@@ -1439,7 +1569,7 @@ export function SimulatorPage({
                   </div>
                 </div>
 
-                <div className="bg-[#FFFDF5] border-[2.5px] border-black rounded-lg p-sm md:p-md flex flex-col gap-xs">
+                <div className="relative bg-[#FFFDF5] border-[2.5px] border-black rounded-lg p-sm md:p-md flex flex-col gap-xs">
                   <VennDiagramSvg
                     setCount={config.setCount}
                     mode={config.mode}
@@ -1481,56 +1611,117 @@ export function SimulatorPage({
                         : `Di luar himpunan: ${cardOutside}`
                     }
                     onRegionClick={handleVennRegionClick}
+                    onRegionHover={setHoveredRegion}
                   />
+
+                  <AnimatePresence>
+                    {hoveredRegionDetails && (
+                      <motion.div
+                        key={`venn-tip-${hoveredRegion}`}
+                        role="status"
+                        initial={{ opacity: 0, y: 5, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                        transition={{ duration: 0.13, ease: NB_EASE }}
+                        className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[340px] px-3 py-2 rounded-lg bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[4px_4px_0px_#000] flex flex-col gap-0.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-headline font-black text-label-md text-black truncate">
+                            {hoveredRegionDetails.title}
+                          </span>
+                          <span className="font-label font-bold text-[11px] text-black/75 shrink-0">
+                            {hoveredRegionDetails.hint}
+                          </span>
+                        </div>
+                        <p className="font-math font-bold text-label-md text-black break-words">
+                          {hoveredRegionDetails.value}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   <span className="font-label font-semibold text-label-sm text-black/70 text-center">
-                    Tip: Klik langsung area A, B{isThreeSets ? ', C' : ''}, atau bagian irisan pada diagram untuk menyorot operasi.
+                    Tip: Arahkan kursor atau klik langsung area A, B{isThreeSets ? ', C' : ''}, atau bagian irisan pada diagram.
                   </span>
                 </div>
               </div>
 
               {/* Panel Hasil Operasi */}
-              <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md">
+              <article data-gsap-card className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md">
                 <header className="flex flex-wrap items-center justify-between gap-sm">
                   <h2 className="font-headline font-black text-title-lg text-black">Hasil Operasi</h2>
-                  {opMeta ? (
-                    <span className="px-md py-xs rounded-full bg-[#A3E635] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-math font-bold text-math-md tabular-nums">
-                      {config.mode === 'anggota'
-                        ? `n(${opMeta.symbol}) = ${resArr.length}`
-                        : `Kardinalitas: ${cardResult}`}
-                    </span>
-                  ) : (
-                    <span className="px-md py-xs rounded-full bg-[#FFF9E6] border-2 border-black text-black font-label font-extrabold text-label-md">
-                      Menunggu Pilihan Operasi
-                    </span>
-                  )}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {opMeta ? (
+                      <motion.span
+                        key={`res-badge-${config.op}-${config.mode}-${resArr.length}-${cardResult}`}
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.13, ease: NB_EASE }}
+                        className="px-md py-xs rounded-full bg-[#A3E635] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-math font-bold text-math-md tabular-nums"
+                      >
+                        {config.mode === 'anggota'
+                          ? `n(${opMeta.symbol}) = ${resArr.length}`
+                          : `Kardinalitas: ${cardResult}`}
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="res-badge-idle"
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.13, ease: NB_EASE }}
+                        className="px-md py-xs rounded-full bg-[#FFF9E6] border-2 border-black text-black font-label font-extrabold text-label-md"
+                      >
+                        Menunggu Pilihan Operasi
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </header>
 
-                {opMeta ? (
-                  <div className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs">
-                    <p className="font-math font-bold text-math-lg text-black tabular-nums break-words">
-                      {config.mode === 'anggota'
-                        ? resArr.length > 0
-                          ? `${opMeta.symbol} = {${resArr.join(', ')}}`
-                          : `${opMeta.symbol} = ∅`
-                        : `n(${opMeta.symbol}) = ${cardResult}`}
-                    </p>
-                    <p className="font-body font-medium text-body-md text-black text-pretty">{opMeta.desc}</p>
-                  </div>
-                ) : (
-                  <div className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black flex items-start gap-sm">
-                    <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
-                      touch_app
-                    </span>
-                    <p className="font-body font-medium text-body-md text-black text-pretty">
-                      Belum ada operasi yang dipilih. Klik salah satu tombol pada panel{' '}
-                      <strong>Pilih Operasi Himpunan</strong> untuk mengarsir wilayah dan melihat hasilnya.
-                    </p>
-                  </div>
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  {opMeta ? (
+                    <motion.div
+                      key={`op-result-${config.op}-${config.setCount}`}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={NB_QUICK_TRANSITION}
+                      className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs"
+                    >
+                      <p className="font-math font-bold text-math-lg text-black tabular-nums break-words">
+                        {config.mode === 'anggota'
+                          ? resArr.length > 0
+                            ? `${opMeta.symbol} = {${resArr.join(', ')}}`
+                            : `${opMeta.symbol} = ∅`
+                          : `n(${opMeta.symbol}) = ${cardResult}`}
+                      </p>
+                      <p className="font-body font-medium text-body-md text-black text-pretty">{opMeta.desc}</p>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="op-result-idle"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={NB_QUICK_TRANSITION}
+                      className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black flex items-start gap-sm"
+                    >
+                      <span className="material-symbols-outlined text-[20px] text-black shrink-0" aria-hidden="true">
+                        touch_app
+                      </span>
+                      <p className="font-body font-medium text-body-md text-black text-pretty">
+                        Belum ada operasi yang dipilih. Klik salah satu tombol pada panel{' '}
+                        <strong>Pilih Operasi Himpunan</strong> untuk mengarsir wilayah dan melihat hasilnya.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </article>
 
               {/* Panel Deteksi Real-Time Himpunan Bagian (Subset) */}
               <section
+                data-gsap-card
                 aria-label="Status relasi himpunan bagian"
                 className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md"
               >
@@ -1545,23 +1736,36 @@ export function SimulatorPage({
                       Cek Relasi Himpunan Bagian (Subset)
                     </h2>
                   </div>
-                  <span
-                    className={`px-md py-xs rounded-full border-2 border-black font-label font-extrabold text-label-md text-black ${
-                      cardinalityError
-                        ? 'bg-[#FECDD3] shadow-[2px_2px_0px_#000]'
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={
+                        cardinalityError
+                          ? 'err'
+                          : !isThreeSets
+                          ? subsetRelations[0]?.badgeText ?? 'none'
+                          : `${activeSubsetCount}`
+                      }
+                      initial={{ opacity: 0, y: -3, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 3, scale: 0.96 }}
+                      transition={{ duration: 0.14, ease: NB_EASE }}
+                      className={`px-md py-xs rounded-full border-2 border-black font-label font-extrabold text-label-md text-black ${
+                        cardinalityError
+                          ? 'bg-[#FECDD3] shadow-[2px_2px_0px_#000]'
+                          : activeSubsetCount > 0
+                          ? 'bg-[#A3E635] shadow-[2px_2px_0px_#000]'
+                          : 'bg-[#FFF9E6]'
+                      }`}
+                    >
+                      {cardinalityError
+                        ? 'Menunggu Input Valid'
+                        : !isThreeSets
+                        ? subsetRelations[0]?.badgeText
                         : activeSubsetCount > 0
-                        ? 'bg-[#A3E635] shadow-[2px_2px_0px_#000]'
-                        : 'bg-[#FFF9E6]'
-                    }`}
-                  >
-                    {cardinalityError
-                      ? 'Menunggu Input Valid'
-                      : !isThreeSets
-                      ? subsetRelations[0]?.badgeText
-                      : activeSubsetCount > 0
-                      ? `${activeSubsetCount} Relasi Subset Terdeteksi`
-                      : 'Tidak Ada Relasi Subset'}
-                  </span>
+                        ? `${activeSubsetCount} Relasi Subset Terdeteksi`
+                        : 'Tidak Ada Relasi Subset'}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
 
                 {cardinalityError ? (
@@ -1576,19 +1780,28 @@ export function SimulatorPage({
                 ) : (
                   <div className="flex flex-col gap-sm">
                     {subsetRelations.map((rel) => (
-                      <div
+                      <motion.div
+                        layout="position"
                         key={rel.key}
-                        className={`p-md rounded-lg ${rel.cardBgClass} border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs`}
+                        transition={NB_SPRING}
+                        className={`p-md rounded-lg ${rel.cardBgClass} border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs transition-colors duration-state-change`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-xs">
                           <span className="font-headline font-black text-label-lg text-black">
                             {rel.pairLabel}
                           </span>
-                          <span
-                            className={`px-sm py-0.5 rounded-full ${rel.badgeBgClass} border-2 border-black font-math font-bold text-math-md text-black`}
-                          >
-                            {rel.badgeText}
-                          </span>
+                          <AnimatePresence mode="wait" initial={false}>
+                            <motion.span
+                              key={`${rel.key}-${rel.badgeText}`}
+                              initial={{ opacity: 0, scale: 0.92 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.92 }}
+                              transition={{ duration: 0.13, ease: NB_EASE }}
+                              className={`px-sm py-0.5 rounded-full ${rel.badgeBgClass} border-2 border-black font-math font-bold text-math-md text-black`}
+                            >
+                              {rel.badgeText}
+                            </motion.span>
+                          </AnimatePresence>
                         </div>
                         <p className="font-math font-bold text-math-md text-black break-words">
                           {rel.formulaText}
@@ -1596,7 +1809,7 @@ export function SimulatorPage({
                         <p className="font-body font-medium text-body-md text-black/85 text-pretty">
                           {rel.explanation}
                         </p>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 )}

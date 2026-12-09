@@ -1,6 +1,7 @@
 import { useId } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { SetOperation } from '../types/bayanset';
+import { NB_DIAGRAM_TRANSITION, NB_EASE } from '../utils/motionPresets';
 import {
   computeVennLayout,
   type CircleGeometry,
@@ -28,12 +29,10 @@ interface VennDiagramSvgProps {
   compact?: boolean;
   ariaLabel?: string;
   onRegionClick?: (region: VennRegionHit) => void;
+  onRegionHover?: (region: VennRegionHit | null) => void;
 }
 
-const GEOM_TRANSITION = {
-  duration: 0.32,
-  ease: [0.22, 1, 0.36, 1] as const,
-};
+const GEOM_TRANSITION = NB_DIAGRAM_TRANSITION;
 
 function MaskCircle({
   circle,
@@ -72,6 +71,7 @@ export function VennDiagramSvg({
   compact = false,
   ariaLabel,
   onRegionClick,
+  onRegionHover,
 }: VennDiagramSvgProps) {
   const uid = useId().replace(/:/g, '');
   const isThreeSets = setCount === 3;
@@ -213,37 +213,43 @@ export function VennDiagramSvg({
       : 13;
 
     return (
-      <g
+      <motion.g
         key={slot.key}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.16, ease: NB_EASE }}
         fill="var(--venn-text)"
         textAnchor="middle"
         fontWeight={slot.bold ? 800 : 700}
         className="pointer-events-none select-none"
       >
         {visible.map((txt, idx) => (
-          <text
+          <motion.text
             key={`${slot.key}-${txt}-${idx}`}
-            x={slot.x}
-            y={startY + idx * step}
+            initial={false}
+            animate={{ x: slot.x, y: startY + idx * step }}
+            transition={GEOM_TRANSITION}
             fontSize={fontSize}
             fontWeight={isCard ? 900 : slot.bold ? 800 : 700}
             fontFamily={isCard ? 'Source Code Pro, monospace' : 'Open Sans, sans-serif'}
           >
             {txt}
-          </text>
+          </motion.text>
         ))}
         {slot.lines.length > slot.maxVisible && (
-          <text
-            x={slot.x}
-            y={startY + slot.maxVisible * step}
+          <motion.text
+            initial={false}
+            animate={{ x: slot.x, y: startY + slot.maxVisible * step }}
+            transition={GEOM_TRANSITION}
             fontSize={slot.small ? 10 : isThreeSets ? 10.5 : 12}
             fontWeight={700}
             fill="var(--venn-text)"
           >
             +{slot.lines.length - slot.maxVisible} lainnya
-          </text>
+          </motion.text>
         )}
-      </g>
+      </motion.g>
     );
   };
 
@@ -515,7 +521,7 @@ export function VennDiagramSvg({
             );
           })}
 
-      {/* Interactive Region Click Targets (enabled in Simulator) */}
+      {/* Interactive Region Click & Hover Targets (enabled in Simulator) */}
       {onRegionClick &&
         (!isThreeSets ? (
           <g>
@@ -528,10 +534,23 @@ export function VennDiagramSvg({
               <g
                 key={`hit-2-${item.hit}`}
                 mask={`url(#${item.maskId})`}
+                role="button"
+                tabIndex={0}
+                aria-label={item.label}
                 onClick={() => onRegionClick(item.hit)}
-                className="cursor-pointer opacity-0 hover:opacity-100 transition-opacity duration-150"
+                onMouseEnter={() => onRegionHover?.(item.hit)}
+                onMouseLeave={() => onRegionHover?.(null)}
+                onFocus={() => onRegionHover?.(item.hit)}
+                onBlur={() => onRegionHover?.(null)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onRegionClick(item.hit);
+                  }
+                }}
+                className="cursor-pointer opacity-0 hover:opacity-100 focus:opacity-100 focus:outline-none transition-opacity duration-150"
               >
-                <title>{item.label}</title>
+                {!onRegionHover && <title>{item.label}</title>}
                 <rect
                   x="10"
                   y="10"
@@ -558,10 +577,23 @@ export function VennDiagramSvg({
               <g
                 key={`hit-3-${item.key}`}
                 mask={`url(#${item.maskId})`}
+                role="button"
+                tabIndex={0}
+                aria-label={item.label}
                 onClick={() => onRegionClick(item.hit)}
-                className="cursor-pointer opacity-0 hover:opacity-100 transition-opacity duration-150"
+                onMouseEnter={() => onRegionHover?.(item.hit)}
+                onMouseLeave={() => onRegionHover?.(null)}
+                onFocus={() => onRegionHover?.(item.hit)}
+                onBlur={() => onRegionHover?.(null)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onRegionClick(item.hit);
+                  }
+                }}
+                className="cursor-pointer opacity-0 hover:opacity-100 focus:opacity-100 focus:outline-none transition-opacity duration-150"
               >
-                <title>{item.label}</title>
+                {!onRegionHover && <title>{item.label}</title>}
                 <rect
                   x="10"
                   y="10"
@@ -599,70 +631,86 @@ export function VennDiagramSvg({
       </text>
 
       {/* Empty Set Status Badge when one or more sets are ∅ */}
-      {layout.emptyBadge && !layout.allEmptyLabel && (
-        <g>
-          <rect
-            x={574 - emptyBadgeWidth}
-            y="20"
-            width={emptyBadgeWidth}
-            height="28"
-            rx="5"
-            fill="#BAE6FD"
-            stroke="var(--venn-stroke)"
-            strokeWidth="2.5"
-          />
-          <text
-            x={574 - emptyBadgeWidth / 2}
-            y="38.5"
-            textAnchor="middle"
-            fill="#000000"
-            fontFamily="Source Code Pro, monospace"
-            fontSize="12"
-            fontWeight="700"
+      <AnimatePresence>
+        {layout.emptyBadge && !layout.allEmptyLabel && (
+          <motion.g
+            key="empty-badge"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: NB_EASE }}
           >
-            {layout.emptyBadge.text}
-          </text>
-        </g>
-      )}
+            <rect
+              x={574 - emptyBadgeWidth}
+              y="20"
+              width={emptyBadgeWidth}
+              height="28"
+              rx="5"
+              fill="#BAE6FD"
+              stroke="var(--venn-stroke)"
+              strokeWidth="2.5"
+            />
+            <text
+              x={574 - emptyBadgeWidth / 2}
+              y="38.5"
+              textAnchor="middle"
+              fill="#000000"
+              fontFamily="Source Code Pro, monospace"
+              fontSize="12"
+              fontWeight="700"
+            >
+              {layout.emptyBadge.text}
+            </text>
+          </motion.g>
+        )}
+      </AnimatePresence>
 
       {/* All Sets Empty State */}
-      {layout.allEmptyLabel && (
-        <g>
-          <rect
-            x="140"
-            y={isThreeSets ? 150 : 128}
-            width="320"
-            height="86"
-            rx="8"
-            fill="var(--venn-frame-bg)"
-            stroke="var(--venn-stroke)"
-            strokeWidth="2.5"
-            strokeDasharray="6 4"
-          />
-          <text
-            x="300"
-            y={isThreeSets ? 186 : 164}
-            textAnchor="middle"
-            fill="var(--venn-text)"
-            fontFamily="Source Code Pro, monospace"
-            fontSize="16"
-            fontWeight="900"
+      <AnimatePresence>
+        {layout.allEmptyLabel && (
+          <motion.g
+            key="all-empty-state"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: NB_EASE }}
           >
-            {layout.allEmptyLabel}
-          </text>
-          <text
-            x="300"
-            y={isThreeSets ? 210 : 188}
-            textAnchor="middle"
-            fill="var(--venn-text)"
-            fontFamily="Open Sans, sans-serif"
-            fontSize="12"
-            fontWeight="600"
-          >
-            Semua himpunan sedang kosong (belum ada anggota).
-          </text>
-        </g>
-      )}
+            <rect
+              x="140"
+              y={isThreeSets ? 150 : 128}
+              width="320"
+              height="86"
+              rx="8"
+              fill="var(--venn-frame-bg)"
+              stroke="var(--venn-stroke)"
+              strokeWidth="2.5"
+              strokeDasharray="6 4"
+            />
+            <text
+              x="300"
+              y={isThreeSets ? 186 : 164}
+              textAnchor="middle"
+              fill="var(--venn-text)"
+              fontFamily="Source Code Pro, monospace"
+              fontSize="16"
+              fontWeight="900"
+            >
+              {layout.allEmptyLabel}
+            </text>
+            <text
+              x="300"
+              y={isThreeSets ? 210 : 188}
+              textAnchor="middle"
+              fill="var(--venn-text)"
+              fontFamily="Open Sans, sans-serif"
+              fontSize="12"
+              fontWeight="600"
+            >
+              Semua himpunan sedang kosong (belum ada anggota).
+            </text>
+          </motion.g>
+        )}
+      </AnimatePresence>
 
       {/* Permanent Animated Circle Outlines */}
       {layout.visualCircles.map((circle) => (
@@ -684,10 +732,11 @@ export function VennDiagramSvg({
 
       {/* Dynamic Circle Labels */}
       {layout.visualCircles.map((circle) => (
-        <text
+        <motion.text
           key={`label-${circle.key}`}
-          x={circle.labelX}
-          y={circle.labelY}
+          initial={false}
+          animate={{ x: circle.labelX, y: circle.labelY }}
+          transition={GEOM_TRANSITION}
           textAnchor={circle.labelAnchor}
           fill="var(--venn-text)"
           fontFamily="Nunito Sans, sans-serif"
@@ -696,11 +745,13 @@ export function VennDiagramSvg({
           className="pointer-events-none select-none"
         >
           {circle.label}
-        </text>
+        </motion.text>
       ))}
 
       {/* Region Members / Cardinalities */}
-      {layout.textSlots.map(renderSlot)}
+      <AnimatePresence initial={false}>
+        {layout.textSlots.map(renderSlot)}
+      </AnimatePresence>
 
       {outsideText && (
         <text

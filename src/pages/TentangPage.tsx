@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SUBMATERI_LIST } from '../data/materiData';
 import type { QuizAttempt } from '../types/bayanset';
+import { useGsapPageAnimations } from '../utils/gsapAnimations';
 
 interface TentangPageProps {
   completedCount: number;
@@ -11,6 +12,8 @@ interface TentangPageProps {
 export function TentangPage({ completedCount, quizHistory, onClearLocalData }: TentangPageProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deletedToast, setDeletedToast] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  useGsapPageAnimations(rootRef);
 
   useEffect(() => {
     if (!confirmOpen) return;
@@ -33,10 +36,11 @@ export function TentangPage({ completedCount, quizHistory, onClearLocalData }: T
   };
 
   return (
-    <main id="tentang" className="flex-1 py-xl md:py-2xl nb-grid-bg">
+    <main id="tentang" ref={rootRef} className="flex-1 pt-xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
       <div className="max-w-5xl mx-auto px-lg md:px-2xl flex flex-col gap-2xl">
         {/* 1. Informasi Produk & Pendekatan Integrasi */}
         <section
+          data-gsap-mount
           aria-label="Informasi produk BayanSet"
           className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-xl"
         >
@@ -49,8 +53,8 @@ export function TentangPage({ completedCount, quizHistory, onClearLocalData }: T
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-xl">
-            <article className="p-xl rounded-lg bg-[#FFEE32] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-sm">
+          <div data-gsap-group className="grid grid-cols-1 md:grid-cols-2 gap-xl">
+            <article data-gsap-item className="p-xl rounded-lg bg-[#FFEE32] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-sm">
               <div className="flex items-center gap-sm">
                 <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-white border-2 border-black">
                   <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
@@ -66,7 +70,7 @@ export function TentangPage({ completedCount, quizHistory, onClearLocalData }: T
               </p>
             </article>
 
-            <article className="p-xl rounded-lg bg-[#BAE6FD] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-sm">
+            <article data-gsap-item className="p-xl rounded-lg bg-[#BAE6FD] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-sm">
               <div className="flex items-center gap-sm">
                 <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-white border-2 border-black">
                   <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
@@ -88,6 +92,7 @@ export function TentangPage({ completedCount, quizHistory, onClearLocalData }: T
 
         {/* 2. Panel Penyimpanan Lokal (LocalStorage) */}
         <section
+          data-gsap-card
           aria-label="Pengaturan penyimpanan lokal"
           className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-xl"
         >
@@ -213,6 +218,7 @@ export function TentangPage({ completedCount, quizHistory, onClearLocalData }: T
       {/* Accessible Confirmation Modal Dialog */}
       {confirmOpen && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex items-center justify-center p-lg bg-black/50"
           onClick={() => setConfirmOpen(false)}
         >

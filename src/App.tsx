@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Footer } from './components/Footer';
+import { MobileBottomTabBar } from './components/MobileBottomTabBar';
 import { Navbar } from './components/Navbar';
 import { DEFAULT_SIMULATOR_CONFIG, SIMULATOR_PRESETS } from './data/simulatorPresets';
 import { BerandaPage } from './pages/BerandaPage';
@@ -34,6 +35,7 @@ import {
 } from './utils/storage';
 import { feedbackToggleHapticsOn, feedbackToggleSoundOn } from './utils/sensoryFeedback';
 import { decodeSimulatorConfigFromHash } from './utils/simulatorShare';
+import { useLenisScroll } from './utils/useLenis';
 
 const VALID_PAGES: AppPage[] = ['beranda', 'materi', 'simulator', 'kuis', 'hasil-kuis', 'tentang'];
 
@@ -48,6 +50,7 @@ function getInitialSimulatorConfig(): SimulatorConfig {
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>(() => parseHashPage(window.location.hash));
+  const { scrollToTop } = useLenisScroll(currentPage);
   const [progress, setProgress] = useState<BayanSetProgress>(loadProgress);
   const [quizHistory, setQuizHistory] = useState<QuizAttempt[]>(loadQuizHistory);
   const [customPresets, setCustomPresets] = useState<SimulatorPreset[]>(loadCustomPresets);
@@ -90,7 +93,7 @@ export default function App() {
     if (window.location.hash !== `#${page}`) {
       window.location.hash = page;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop(false);
   };
 
   const handleSelectSubmateri = (id: number) => {
@@ -100,7 +103,7 @@ export default function App() {
     };
     setProgress(next);
     saveProgress(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop(false);
   };
 
   const handleMarkCompleted = (id: number) => {
@@ -323,6 +326,7 @@ export default function App() {
       )}
 
       <Footer onNavigate={navigateTo} />
+      <MobileBottomTabBar currentPage={currentPage} onNavigate={navigateTo} />
       </div>
     </MotionConfig>
   );

@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { NeoTooltip } from '../components/NeoTooltip';
 import { SensoryToggleButtons } from '../components/SensoryToggleButtons';
 import { QUIZ_QUESTIONS, SUBTOPIC_ORDER, SUBTOPIC_RECOMMENDATION_TIPS } from '../data/quizData';
 import type { QuizAnswerState, QuizAttempt, QuizSubtopicMastery } from '../types/bayanset';
+import { useGsapPageAnimations } from '../utils/gsapAnimations';
+import { NB_QUICK_TRANSITION } from '../utils/motionPresets';
 import {
   feedbackQuizCheck,
   feedbackQuizComplete,
@@ -51,6 +55,8 @@ export function KuisPage({
 
   const { supported: speechSupported, speakingTarget, speak, stop: stopSpeech } = useIndonesianSpeech();
   const [autoReadFeedback, setAutoReadFeedback] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useGsapPageAnimations(rootRef);
 
   useEffect(() => {
     stopSpeech();
@@ -132,10 +138,10 @@ export function KuisPage({
   };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div ref={rootRef} className="flex-1 flex flex-col">
       {/* Header Kuis */}
       <div className="bg-white border-b-[3px] border-black">
-        <div className="max-w-4xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
+        <div data-gsap-mount className="max-w-4xl mx-auto px-lg md:px-2xl py-lg flex flex-wrap items-center justify-between gap-md">
           <div className="flex flex-col gap-xs min-w-0">
             <h1 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
               Kuis Evaluasi Pemahaman Himpunan
@@ -152,22 +158,28 @@ export function KuisPage({
               onToggleHaptics={onToggleHaptics}
             />
             {speechSupported && (
-              <button
-                type="button"
-                aria-pressed={autoReadFeedback}
-                onClick={() => setAutoReadFeedback((prev) => !prev)}
-                title="Bacakan umpan balik secara otomatis setelah memeriksa jawaban"
-                className={`inline-flex items-center gap-xs min-h-[42px] px-md py-xs rounded-md border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-extrabold text-label-md hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                  autoReadFeedback ? 'bg-[#A3E635] text-black' : 'bg-white text-black hover:bg-[#FFF9E6]'
-                }`}
+              <NeoTooltip
+                content="Bacakan umpan balik otomatis setelah memeriksa jawaban"
+                placement="bottom"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  {autoReadFeedback ? 'record_voice_over' : 'voice_over_off'}
-                </span>
-                <span className="whitespace-nowrap">
-                  {autoReadFeedback ? 'Suara Umpan Balik: Aktif' : 'Suara Umpan Balik: Mati'}
-                </span>
-              </button>
+                <motion.button
+                  type="button"
+                  whileTap={{ x: 1.5, y: 1.5 }}
+                  transition={{ duration: 0.08 }}
+                  aria-pressed={autoReadFeedback}
+                  onClick={() => setAutoReadFeedback((prev) => !prev)}
+                  className={`inline-flex items-center gap-xs min-h-[42px] px-md py-xs rounded-md border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-extrabold text-label-md hover:-translate-x-0.5 hover:-translate-y-0.5 active:shadow-none transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                    autoReadFeedback ? 'bg-[#A3E635] text-black' : 'bg-white text-black hover:bg-[#FFF9E6]'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    {autoReadFeedback ? 'record_voice_over' : 'voice_over_off'}
+                  </span>
+                  <span className="whitespace-nowrap">
+                    {autoReadFeedback ? 'Suara Umpan Balik: Aktif' : 'Suara Umpan Balik: Mati'}
+                  </span>
+                </motion.button>
+              </NeoTooltip>
             )}
             {hasPreviousAttempt && (
               <button
@@ -193,10 +205,11 @@ export function KuisPage({
         </div>
       </div>
 
-      <main id="kuis" className="flex-1 py-xl md:py-2xl nb-grid-bg">
+      <main id="kuis" className="flex-1 pt-xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
         <div className="max-w-4xl mx-auto px-lg md:px-2xl flex flex-col gap-xl">
           {/* 2. Navigator Nomor Soal (1 sampai 10) */}
           <section
+            data-gsap-mount
             aria-label="Navigator nomor soal"
             className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-lg md:p-xl flex flex-col gap-md"
           >
@@ -274,9 +287,11 @@ export function KuisPage({
                 }
 
                 return (
-                  <button
+                  <motion.button
                     key={q.id}
                     type="button"
+                    whileTap={{ x: 1, y: 1 }}
+                    transition={{ duration: 0.08 }}
                     aria-label={`Soal ${q.id}`}
                     aria-current={isActive ? 'step' : undefined}
                     onClick={() => onSelectIndex(idx)}
@@ -286,7 +301,7 @@ export function KuisPage({
                     <span className={`material-symbols-outlined text-[15px] shrink-0 ${iconCls}`} aria-hidden="true">
                       {iconName}
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -294,21 +309,30 @@ export function KuisPage({
 
           {/* 3. Kartu Soal Utama */}
           <section aria-label="Kartu soal utama" className="w-full flex flex-col gap-xl">
-            <article className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-xl">
-              {/* Metadata Soal */}
-              <header className="flex flex-wrap items-center justify-between gap-sm pb-md border-b-[2.5px] border-black">
-                <div className="flex flex-wrap items-center gap-sm">
-                  <span className="px-md py-xs rounded-full bg-[#FFEE32] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md whitespace-nowrap">
-                    Soal {currentQuestion.id} dari {QUIZ_QUESTIONS.length}
-                  </span>
-                  <span className="px-md py-xs rounded-full bg-[#BAE6FD] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-extrabold text-label-md">
-                    {currentQuestion.topic}
-                  </span>
-                </div>
-                <span className="px-md py-xs rounded-full bg-[#F472B6] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-label font-extrabold text-label-md whitespace-nowrap">
-                  {currentQuestion.type}
-                </span>
-              </header>
+            <article data-gsap-mount className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={currentQuestion.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={NB_QUICK_TRANSITION}
+                  className="flex flex-col gap-xl"
+                >
+                  {/* Metadata Soal */}
+                  <header className="flex flex-wrap items-center justify-between gap-sm pb-md border-b-[2.5px] border-black">
+                    <div className="flex flex-wrap items-center gap-sm">
+                      <span className="px-md py-xs rounded-full bg-[#FFEE32] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md whitespace-nowrap">
+                        Soal {currentQuestion.id} dari {QUIZ_QUESTIONS.length}
+                      </span>
+                      <span className="px-md py-xs rounded-full bg-[#BAE6FD] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-extrabold text-label-md">
+                        {currentQuestion.topic}
+                      </span>
+                    </div>
+                    <span className="px-md py-xs rounded-full bg-[#F472B6] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-label font-extrabold text-label-md whitespace-nowrap">
+                      {currentQuestion.type}
+                    </span>
+                  </header>
 
               {/* Teks Pertanyaan & Kontrol Narasi Suara */}
               <div className="flex flex-col gap-md min-w-0">
@@ -383,12 +407,14 @@ export function KuisPage({
                   }
 
                   return (
-                    <button
+                    <motion.button
                       key={`${currentQuestion.id}-opt-${idx}`}
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
                       disabled={isChecked}
+                      whileTap={!isChecked ? { x: 2, y: 2 } : undefined}
+                      transition={{ duration: 0.08 }}
                       onClick={() => {
                         if (!isChecked) {
                           feedbackQuizSelect(sensoryPrefs);
@@ -408,7 +434,7 @@ export function KuisPage({
                       <span className={`material-symbols-outlined text-[20px] shrink-0 ${iconCls}`} aria-hidden="true">
                         {iconName}
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -441,55 +467,64 @@ export function KuisPage({
               </div>
 
               {/* 4. Kotak Umpan Balik & Pembahasan */}
-              {currentState.checked && (
-                <div
-                  role="status"
-                  className={`p-lg rounded-lg border-[3px] border-black shadow-[4px_4px_0px_#000] flex flex-col gap-sm ${
-                    currentState.selected === currentQuestion.correct ? 'bg-[#A3E635]' : 'bg-[#FECDD3]'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-sm">
-                    <div className="flex items-start gap-md min-w-0 flex-1">
-                      <span
-                        className="material-symbols-outlined material-symbols-filled text-[24px] text-black shrink-0"
-                        aria-hidden="true"
-                      >
-                        {currentState.selected === currentQuestion.correct ? 'check_circle' : 'cancel'}
-                      </span>
-                      <div className="flex flex-col gap-xs min-w-0">
-                        <h3 className="font-headline font-black text-title-md text-black">
-                          {currentState.selected === currentQuestion.correct
-                            ? 'Benar! Jawaban Anda Tepat'
-                            : 'Belum Tepat — Simak Pembahasan'}
-                        </h3>
-                        <p className="font-body font-semibold text-body-md text-black text-pretty break-words">
-                          {currentQuestion.explanation}
-                        </p>
+              <AnimatePresence>
+                {currentState.checked && (
+                  <motion.div
+                    key={`feedback-${currentQuestion.id}`}
+                    role="status"
+                    initial={{ opacity: 0, y: 6, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={NB_QUICK_TRANSITION}
+                    className={`p-lg rounded-lg border-[3px] border-black shadow-[4px_4px_0px_#000] flex flex-col gap-sm ${
+                      currentState.selected === currentQuestion.correct ? 'bg-[#A3E635]' : 'bg-[#FECDD3]'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-sm">
+                      <div className="flex items-start gap-md min-w-0 flex-1">
+                        <span
+                          className="material-symbols-outlined material-symbols-filled text-[24px] text-black shrink-0"
+                          aria-hidden="true"
+                        >
+                          {currentState.selected === currentQuestion.correct ? 'check_circle' : 'cancel'}
+                        </span>
+                        <div className="flex flex-col gap-xs min-w-0">
+                          <h3 className="font-headline font-black text-title-md text-black">
+                            {currentState.selected === currentQuestion.correct
+                              ? 'Benar! Jawaban Anda Tepat'
+                              : 'Belum Tepat — Simak Pembahasan'}
+                          </h3>
+                          <p className="font-body font-semibold text-body-md text-black text-pretty break-words">
+                            {currentQuestion.explanation}
+                          </p>
+                        </div>
                       </div>
-                    </div>
 
-                    {speechSupported && (
-                      <button
-                        type="button"
-                        onClick={handleToggleFeedbackSpeech}
-                        aria-pressed={speakingTarget === 'feedback'}
-                        className={`shrink-0 inline-flex items-center justify-center gap-xs min-h-[38px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                          speakingTarget === 'feedback'
-                            ? 'bg-[#FFEE32] text-black shadow-[2px_2px_0px_#000]'
-                            : 'bg-white text-black shadow-[3px_3px_0px_#000] hover:bg-[#FFF9E6] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
-                        }`}
-                      >
-                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                          {speakingTarget === 'feedback' ? 'stop_circle' : 'volume_up'}
-                        </span>
-                        <span>
-                          {speakingTarget === 'feedback' ? 'Hentikan Suara' : 'Bacakan Pembahasan'}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
+                      {speechSupported && (
+                        <button
+                          type="button"
+                          onClick={handleToggleFeedbackSpeech}
+                          aria-pressed={speakingTarget === 'feedback'}
+                          className={`shrink-0 inline-flex items-center justify-center gap-xs min-h-[38px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                            speakingTarget === 'feedback'
+                              ? 'bg-[#FFEE32] text-black shadow-[2px_2px_0px_#000]'
+                              : 'bg-white text-black shadow-[3px_3px_0px_#000] hover:bg-[#FFF9E6] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                            {speakingTarget === 'feedback' ? 'stop_circle' : 'volume_up'}
+                          </span>
+                          <span>
+                            {speakingTarget === 'feedback' ? 'Hentikan Suara' : 'Bacakan Pembahasan'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+                </motion.div>
+              </AnimatePresence>
             </article>
 
             {/* 5. Navigasi Bawah Kuis */}

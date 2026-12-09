@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { NeoTooltip } from '../components/NeoTooltip';
 import { VennDiagramSvg } from '../components/VennDiagramSvg';
 import { SUBMATERI_LIST } from '../data/materiData';
 import type { AppPage, SimulatorConfig } from '../types/bayanset';
+import { useGsapPageAnimations } from '../utils/gsapAnimations';
+import { NB_QUICK_TRANSITION } from '../utils/motionPresets';
 import { feedbackQuickCheck, feedbackQuizSelect } from '../utils/sensoryFeedback';
 import type { SensoryPrefs } from '../utils/storage';
 
@@ -29,6 +33,8 @@ export function MateriPage({
   onLaunchSimulatorWithConfig,
 }: MateriPageProps) {
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useGsapPageAnimations(rootRef);
   const [answersBySub, setAnswersBySub] = useState<Record<number, { q1: string; q2: string }>>({});
   const [feedbackBySub, setFeedbackBySub] = useState<
     Record<number, { status: 'idle' | 'incomplete' | 'correct' | 'review'; score: number }>
@@ -83,10 +89,10 @@ export function MateriPage({
   const breadcrumbGroup = current.groupTitle.replace(/^Kelompok\s+(\d+)\s+·\s+/, '$1. ');
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div ref={rootRef} className="flex-1 flex flex-col">
       {/* Breadcrumb Bar */}
       <div className="bg-[#FFF9E6] border-b-[3px] border-black">
-        <div className="max-w-7xl mx-auto px-lg md:px-2xl py-md flex flex-wrap items-center justify-between gap-sm">
+        <div data-gsap-mount className="max-w-7xl mx-auto px-lg md:px-2xl py-md flex flex-wrap items-center justify-between gap-sm">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-xs text-black">
             <button
               type="button"
@@ -114,10 +120,10 @@ export function MateriPage({
       </div>
 
       {/* Main Two-Column Content */}
-      <main id="materi" className="flex-1 py-xl md:py-2xl nb-grid-bg">
+      <main id="materi" className="flex-1 pt-xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
           {/* 2. Sidebar Daftar Materi */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-[92px]">
+          <aside data-gsap-mount className="lg:col-span-4 lg:sticky lg:top-[92px]">
             <div className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] overflow-hidden">
               {/* Mobile Accordion Trigger */}
               <button
@@ -225,39 +231,60 @@ export function MateriPage({
           </aside>
 
           {/* 3. Area Baca Utama Submateri */}
-          <div className="lg:col-span-8 flex flex-col gap-2xl">
-            {/* Header Submateri + Kotak Tujuan Pembelajaran (TP) */}
-            <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
-              <div className="flex flex-wrap items-center justify-between gap-sm">
-                <div className="flex flex-wrap items-center gap-sm">
-                  <span className="px-md py-xs rounded-full bg-[#BAE6FD] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md">
-                    Submateri {current.id} dari {SUBMATERI_LIST.length}
-                  </span>
-                  <span className="px-md py-xs rounded-full bg-[#F472B6] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-math font-bold text-math-md">
-                    {current.notationBadge}
-                  </span>
-                </div>
+          <div className="lg:col-span-8">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={NB_QUICK_TRANSITION}
+                className="flex flex-col gap-2xl"
+              >
+                {/* Header Submateri + Kotak Tujuan Pembelajaran (TP) */}
+                <section data-gsap-card className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
+                  <div className="flex flex-wrap items-center justify-between gap-sm">
+                    <div className="flex flex-wrap items-center gap-sm">
+                      <span className="px-md py-xs rounded-full bg-[#BAE6FD] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md">
+                        Submateri {current.id} dari {SUBMATERI_LIST.length}
+                      </span>
+                      <span className="px-md py-xs rounded-full bg-[#F472B6] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-math font-bold text-math-md">
+                        {current.notationBadge}
+                      </span>
+                    </div>
 
-                <button
-                  type="button"
-                  onClick={() => onToggleCompleted(current.id)}
-                  className={`inline-flex items-center gap-xs min-h-[38px] px-md py-xs rounded-md border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-extrabold text-label-md transition-all duration-state-change active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                    isCompleted
-                      ? 'bg-[#A3E635] text-black'
-                      : 'bg-white text-black hover:bg-[#FFEE32]'
-                  }`}
-                >
-                  <span
-                    className={`material-symbols-outlined text-[16px] ${
-                      isCompleted ? 'material-symbols-filled text-black' : 'text-black'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {isCompleted ? 'check_circle' : 'radio_button_unchecked'}
-                  </span>
-                  <span>{isCompleted ? 'Selesai Dipelajari' : 'Tandai Selesai'}</span>
-                </button>
-              </div>
+                    <NeoTooltip
+                      content={
+                        isCompleted
+                          ? 'Klik untuk membatalkan status selesai'
+                          : 'Tandai submateri ini sudah selesai dipelajari'
+                      }
+                      placement="bottom"
+                      align="end"
+                    >
+                      <motion.button
+                        type="button"
+                        whileTap={{ x: 1.5, y: 1.5 }}
+                        transition={{ duration: 0.08 }}
+                        onClick={() => onToggleCompleted(current.id)}
+                        className={`inline-flex items-center gap-xs min-h-[38px] px-md py-xs rounded-md border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-extrabold text-label-md transition-colors duration-state-change active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                          isCompleted
+                            ? 'bg-[#A3E635] text-black'
+                            : 'bg-white text-black hover:bg-[#FFEE32]'
+                        }`}
+                      >
+                        <span
+                          className={`material-symbols-outlined text-[16px] ${
+                            isCompleted ? 'material-symbols-filled text-black' : 'text-black'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {isCompleted ? 'check_circle' : 'radio_button_unchecked'}
+                        </span>
+                        <span>{isCompleted ? 'Selesai Dipelajari' : 'Tandai Selesai'}</span>
+                      </motion.button>
+                    </NeoTooltip>
+                  </div>
 
               <h1 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black text-balance">
                 {current.title}
@@ -280,7 +307,7 @@ export function MateriPage({
             </section>
 
             {/* Blok Penjelasan Konsep & Notasi */}
-            <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
+            <section data-gsap-card className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
               <div className="flex items-center gap-sm">
                 <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#FFEE32] border-2 border-black">
                   <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
@@ -356,7 +383,7 @@ export function MateriPage({
             </section>
 
             {/* Blok Contoh Konkret & Visualisasi */}
-            <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
+            <section data-gsap-card className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
               <div className="flex items-center gap-sm">
                 <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#F472B6] border-2 border-black shrink-0">
                   <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
@@ -444,7 +471,7 @@ export function MateriPage({
             </section>
 
             {/* Blok Konteks & Nilai Islam */}
-            <section className="bg-[#FFEE32] border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-md">
+            <section data-gsap-card className="bg-[#FFEE32] border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-md">
               <div className="flex items-center gap-sm">
                 <span
                   className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-white border-[2.5px] border-black text-black shrink-0"
@@ -490,7 +517,7 @@ export function MateriPage({
             </section>
 
             {/* 4. Area Latihan Cek Cepat (Quick Check) */}
-            <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
+            <section data-gsap-card className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
               <div className="flex flex-wrap items-center justify-between gap-sm">
                 <div className="flex items-center gap-sm">
                   <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#A3E635] border-2 border-black shrink-0">
@@ -581,84 +608,106 @@ export function MateriPage({
                 </div>
 
                 {/* Feedback Box */}
-                {currentFeedback.status === 'idle' && (
-                  <div
-                    role="status"
-                    className="p-lg rounded-lg bg-[#BAE6FD] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
-                  >
-                    <span className="material-symbols-outlined text-[22px] text-black shrink-0" aria-hidden="true">
-                      info
-                    </span>
-                    <div className="flex flex-col gap-xs">
-                      <h3 className="font-headline font-black text-title-md text-black">
-                        Siap Menguji Pemahaman?
-                      </h3>
-                      <p className="font-body font-medium text-body-md text-black text-pretty">
-                        Pilih jawaban pada kedua soal lalu klik <strong>Periksa Jawaban</strong> untuk melihat pembahasan dan menandai submateri selesai.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {currentFeedback.status === 'incomplete' && (
-                  <div
-                    role="status"
-                    className="p-lg rounded-lg bg-[#FECDD3] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
-                  >
-                    <span className="material-symbols-outlined text-[22px] text-black shrink-0" aria-hidden="true">
-                      error
-                    </span>
-                    <div className="flex flex-col gap-xs">
-                      <h3 className="font-headline font-black text-title-md text-black">
-                        Lengkapi Kedua Jawaban Terlebih Dahulu
-                      </h3>
-                      <p className="font-body font-medium text-body-md text-black text-pretty">
-                        Pilih satu jawaban pada soal nomor 1 dan soal nomor 2 sebelum menekan Periksa Jawaban.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {currentFeedback.status === 'correct' && (
-                  <div
-                    role="status"
-                    className="p-lg rounded-lg bg-[#A3E635] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
-                  >
-                    <span
-                      className="material-symbols-outlined material-symbols-filled text-[22px] text-black shrink-0"
-                      aria-hidden="true"
+                <AnimatePresence mode="wait" initial={false}>
+                  {currentFeedback.status === 'idle' && (
+                    <motion.div
+                      key="idle"
+                      role="status"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={NB_QUICK_TRANSITION}
+                      className="p-lg rounded-lg bg-[#BAE6FD] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
                     >
-                      check_circle
-                    </span>
-                    <div className="flex flex-col gap-xs">
-                      <h3 className="font-headline font-black text-title-md text-black">
-                        Hebat! Kedua Jawaban Benar (2/2)
-                      </h3>
-                      <p className="font-body font-semibold text-body-md text-black text-pretty">
-                        {current.quickCheckSuccessFeedback}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                      <span className="material-symbols-outlined text-[22px] text-black shrink-0" aria-hidden="true">
+                        info
+                      </span>
+                      <div className="flex flex-col gap-xs">
+                        <h3 className="font-headline font-black text-title-md text-black">
+                          Siap Menguji Pemahaman?
+                        </h3>
+                        <p className="font-body font-medium text-body-md text-black text-pretty">
+                          Pilih jawaban pada kedua soal lalu klik <strong>Periksa Jawaban</strong> untuk melihat pembahasan dan menandai submateri selesai.
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
 
-                {currentFeedback.status === 'review' && (
-                  <div
-                    role="status"
-                    className="p-lg rounded-lg bg-[#FECDD3] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
-                  >
-                    <span className="material-symbols-outlined text-[22px] text-black shrink-0" aria-hidden="true">
-                      info
-                    </span>
-                    <div className="flex flex-col gap-xs">
-                      <h3 className="font-headline font-black text-title-md text-black">
-                        Skor Anda {currentFeedback.score}/2 — Mari Tinjau Pembahasan
-                      </h3>
-                      <p className="font-body font-semibold text-body-md text-black text-pretty">
-                        {current.quickCheckReviewFeedback}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                  {currentFeedback.status === 'incomplete' && (
+                    <motion.div
+                      key="incomplete"
+                      role="status"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={NB_QUICK_TRANSITION}
+                      className="p-lg rounded-lg bg-[#FECDD3] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
+                    >
+                      <span className="material-symbols-outlined text-[22px] text-black shrink-0" aria-hidden="true">
+                        error
+                      </span>
+                      <div className="flex flex-col gap-xs">
+                        <h3 className="font-headline font-black text-title-md text-black">
+                          Lengkapi Kedua Jawaban Terlebih Dahulu
+                        </h3>
+                        <p className="font-body font-medium text-body-md text-black text-pretty">
+                          Pilih satu jawaban pada soal nomor 1 dan soal nomor 2 sebelum menekan Periksa Jawaban.
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {currentFeedback.status === 'correct' && (
+                    <motion.div
+                      key="correct"
+                      role="status"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={NB_QUICK_TRANSITION}
+                      className="p-lg rounded-lg bg-[#A3E635] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
+                    >
+                      <span
+                        className="material-symbols-outlined material-symbols-filled text-[22px] text-black shrink-0"
+                        aria-hidden="true"
+                      >
+                        check_circle
+                      </span>
+                      <div className="flex flex-col gap-xs">
+                        <h3 className="font-headline font-black text-title-md text-black">
+                          Hebat! Kedua Jawaban Benar (2/2)
+                        </h3>
+                        <p className="font-body font-semibold text-body-md text-black text-pretty">
+                          {current.quickCheckSuccessFeedback}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {currentFeedback.status === 'review' && (
+                    <motion.div
+                      key="review"
+                      role="status"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={NB_QUICK_TRANSITION}
+                      className="p-lg rounded-lg bg-[#FECDD3] border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md"
+                    >
+                      <span className="material-symbols-outlined text-[22px] text-black shrink-0" aria-hidden="true">
+                        info
+                      </span>
+                      <div className="flex flex-col gap-xs">
+                        <h3 className="font-headline font-black text-title-md text-black">
+                          Skor Anda {currentFeedback.score}/2 — Mari Tinjau Pembahasan
+                        </h3>
+                        <p className="font-body font-semibold text-body-md text-black text-pretty">
+                          {current.quickCheckReviewFeedback}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </section>
 
@@ -705,6 +754,8 @@ export function MateriPage({
                 )}
               </div>
             </nav>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </main>

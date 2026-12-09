@@ -14,7 +14,7 @@ const FOOTER_LINKS: { id: Exclude<AppPage, 'hasil-kuis'>; label: string }[] = [
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="bg-white border-t-[3px] border-black py-2xl">
+    <footer className="hidden md:block bg-white border-t-[3px] border-black py-2xl">
       <div className="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 md:grid-cols-12 gap-xl items-start">
         <div className="md:col-span-5 flex flex-col gap-md min-w-0">
           <div className="inline-flex items-center gap-md self-start">

@@ -1,4 +1,8 @@
+import { useRef } from 'react';
+import { motion } from 'motion/react';
 import type { AppPage, QuizAttempt } from '../types/bayanset';
+import { useGsapPageAnimations } from '../utils/gsapAnimations';
+import { NB_EASE } from '../utils/motionPresets';
 
 interface HasilKuisPageProps {
   attempt: QuizAttempt | null;
@@ -20,11 +24,14 @@ export function HasilKuisPage({
   onReviewSubmateri,
   onNavigate,
 }: HasilKuisPageProps) {
+  const rootRef = useRef<HTMLElement>(null);
+  useGsapPageAnimations(rootRef, [Boolean(attempt)]);
+
   if (!attempt) {
     return (
-      <main className="flex-1 py-xl md:py-2xl nb-grid-bg">
+      <main ref={rootRef} className="flex-1 pt-xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
         <div className="max-w-3xl mx-auto px-lg md:px-2xl">
-          <section className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col items-start gap-lg">
+          <section data-gsap-mount className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col items-start gap-lg">
             <h1 className="font-headline font-black text-headline-lg text-black">Belum Ada Hasil Kuis</h1>
             <p className="font-body text-body-lg text-black/80">
               Selesaikan 10 soal pada Kuis Evaluasi terlebih dahulu untuk melihat skor dan rekomendasi belajar Anda.
@@ -46,10 +53,11 @@ export function HasilKuisPage({
   const weakSubtopics = attempt.mastery.filter((m) => m.correctCount < m.totalCount);
 
   return (
-    <main className="flex-1 py-xl md:py-2xl nb-grid-bg">
+    <main ref={rootRef} className="flex-1 pt-xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
       <div className="max-w-5xl mx-auto px-lg md:px-2xl flex flex-col gap-2xl">
         {/* 1. Kartu Skor Utama */}
         <section
+          data-gsap-mount
           aria-label="Ringkasan skor akhir"
           className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-xl"
         >
@@ -75,8 +83,8 @@ export function HasilKuisPage({
           </div>
 
           {/* Score Metrics Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-lg">
-            <div className="p-xl rounded-lg bg-[#FFEE32] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-xs">
+          <div data-gsap-group className="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+            <div data-gsap-item className="p-xl rounded-lg bg-[#FFEE32] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-xs">
               <span className="font-label font-extrabold text-label-md text-black">
                 Skor Akhir &amp; Ketepatan
               </span>
@@ -88,7 +96,7 @@ export function HasilKuisPage({
               </span>
             </div>
 
-            <div className="p-xl rounded-lg bg-[#A3E635] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-xs">
+            <div data-gsap-item className="p-xl rounded-lg bg-[#A3E635] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-xs">
               <span className="font-label font-extrabold text-label-md text-black">Jawaban Benar</span>
               <p className="font-display font-black text-display-lg-mobile md:text-display-lg text-black tabular-nums">
                 {attempt.correctCount}
@@ -98,7 +106,7 @@ export function HasilKuisPage({
               </span>
             </div>
 
-            <div className="p-xl rounded-lg bg-[#FECDD3] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-xs">
+            <div data-gsap-item className="p-xl rounded-lg bg-[#FECDD3] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-xs">
               <span className="font-label font-extrabold text-label-md text-black">Jawaban Salah</span>
               <p className="font-display font-black text-display-lg-mobile md:text-display-lg text-black tabular-nums">
                 {attempt.wrongCount}
@@ -123,6 +131,7 @@ export function HasilKuisPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
           {/* Ringkasan Penguasaan per Subtopik */}
           <section
+            data-gsap-card
             aria-label="Ringkasan penguasaan per subtopik"
             className="lg:col-span-7 bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg"
           >
@@ -138,7 +147,7 @@ export function HasilKuisPage({
             </div>
 
             <div className="flex flex-col gap-md">
-              {attempt.mastery.map((item) => {
+              {attempt.mastery.map((item, idx) => {
                 const isStrong = item.percentage >= 75;
                 return (
                   <div key={item.subtopic} className="flex flex-col gap-xs">
@@ -153,9 +162,11 @@ export function HasilKuisPage({
                       </span>
                     </div>
                     <div className="w-full h-4 rounded-full bg-white overflow-hidden border-[2.5px] border-black">
-                      <div
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${item.percentage}%` }}
+                        transition={{ duration: 0.4, delay: idx * 0.04, ease: NB_EASE }}
                         className={`h-full border-r-2 border-black ${isStrong ? 'bg-[#A3E635]' : 'bg-[#F472B6]'}`}
-                        style={{ width: `${item.percentage}%` }}
                       />
                     </div>
                   </div>
@@ -166,6 +177,7 @@ export function HasilKuisPage({
 
           {/* Kartu Rekomendasi Belajar */}
           <section
+            data-gsap-card
             aria-label="Rekomendasi belajar"
             className="lg:col-span-5 bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg"
           >
@@ -239,6 +251,7 @@ export function HasilKuisPage({
 
         {/* 4. Tombol Aksi Bawah */}
         <section
+          data-gsap-card
           aria-label="Aksi lanjutan"
           className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-wrap items-center justify-between gap-md"
         >

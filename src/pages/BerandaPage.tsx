@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import type { AppPage, SimulatorPreset } from '../types/bayanset';
+import { useGsapPageAnimations } from '../utils/gsapAnimations';
 
 interface BerandaPageProps {
   onNavigate: (page: AppPage) => void;
@@ -27,14 +28,16 @@ const HERO_OP_STATES: Record<
 export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
   const [heroOp, setHeroOp] = useState<HeroOp>('inter');
   const opState = HERO_OP_STATES[heroOp];
+  const rootRef = useRef<HTMLElement>(null);
+  useGsapPageAnimations(rootRef);
 
   return (
-    <main id="beranda" className="flex-1">
+    <main id="beranda" ref={rootRef} className="flex-1">
       {/* 2. Hero Section */}
       <section className="py-2xl md:py-section border-b-[3px] border-black nb-grid-bg">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl lg:gap-3xl items-center">
           {/* Left Copy & CTAs */}
-          <div className="lg:col-span-6 flex flex-col gap-lg min-w-0">
+          <div data-gsap-mount className="lg:col-span-6 flex flex-col gap-lg min-w-0">
             <div className="inline-flex items-center gap-xs self-start px-lg py-xs rounded-full bg-[#A3E635] border-[3px] border-black shadow-[3px_3px_0px_#000] text-black">
               <span className="material-symbols-outlined text-[18px] text-black shrink-0" aria-hidden="true">
                 school
@@ -87,7 +90,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
           </div>
 
           {/* Right Interactive Hero Visual (2-Set Venn Diagram Preview) */}
-          <div className="lg:col-span-6 min-w-0">
+          <div data-gsap-mount className="lg:col-span-6 min-w-0">
             <article className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-lg">
               <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
                 <div className="min-w-0">
@@ -293,7 +296,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
       {/* 3. Ringkasan Alur Belajar (3 Langkah Utama) */}
       <section className="py-3xl md:py-section bg-[#FFFDF5]">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl flex flex-col gap-2xl">
-          <div className="flex flex-col gap-xs max-w-2xl">
+          <div data-gsap-card className="flex flex-col gap-xs max-w-2xl">
             <h2 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
               Alur Belajar Terarah dalam 3 Langkah
             </h2>
@@ -302,8 +305,8 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
-            <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md h-full">
+          <div data-gsap-group className="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
+            <article data-gsap-item className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md h-full">
               <div className="flex items-center justify-between gap-sm">
                 <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-[#BAE6FD] border-[2.5px] border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md">
                   Langkah 1
@@ -325,7 +328,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
               </button>
             </article>
 
-            <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md h-full">
+            <article data-gsap-item className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md h-full">
               <div className="flex items-center justify-between gap-sm">
                 <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-[#FFEE32] border-[2.5px] border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md">
                   Langkah 2
@@ -347,7 +350,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
               </button>
             </article>
 
-            <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md h-full">
+            <article data-gsap-item className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md h-full">
               <div className="flex items-center justify-between gap-sm">
                 <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-[#A3E635] border-[2.5px] border-black shadow-[2px_2px_0px_#000] text-black font-headline font-black text-label-md">
                   Langkah 3
@@ -375,7 +378,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
       {/* 4. Daftar Tujuan Pembelajaran (Learning Objectives) */}
       <section className="py-3xl md:py-section bg-white border-y-[3px] border-black">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
-          <div className="lg:col-span-5 flex flex-col gap-sm">
+          <div data-gsap-card className="lg:col-span-5 flex flex-col gap-sm">
             <h2 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
               Tujuan Pembelajaran
             </h2>
@@ -384,8 +387,8 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
             </p>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-md">
-            <div className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
+          <div data-gsap-group className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div data-gsap-item className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#60A5FA] border-2 border-black shrink-0">
                 <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
                   check_circle
@@ -399,7 +402,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
               </div>
             </div>
 
-            <div className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
+            <div data-gsap-item className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#FFEE32] border-2 border-black shrink-0">
                 <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
                   check_circle
@@ -413,7 +416,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
               </div>
             </div>
 
-            <div className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
+            <div data-gsap-item className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#F472B6] border-2 border-black shrink-0">
                 <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
                   check_circle
@@ -428,7 +431,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
               </div>
             </div>
 
-            <div className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
+            <div data-gsap-item className="flex items-start gap-md p-lg rounded-xl bg-[#FFFDF5] border-[3px] border-black shadow-[4px_4px_0px_#000]">
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#FB923C] border-2 border-black shrink-0">
                 <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
                   check_circle
@@ -445,7 +448,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
               </div>
             </div>
 
-            <div className="sm:col-span-2 flex items-start gap-md p-lg rounded-xl bg-[#A3E635] border-[3px] border-black shadow-[5px_5px_0px_#000]">
+            <div data-gsap-item className="sm:col-span-2 flex items-start gap-md p-lg rounded-xl bg-[#A3E635] border-[3px] border-black shadow-[5px_5px_0px_#000]">
               <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-white border-2 border-black shrink-0">
                 <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
                   mosque
@@ -465,9 +468,9 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
       </section>
 
       {/* 5. Preview 3 Konteks Skenario Islami */}
-      <section className="py-3xl md:py-section nb-dot-bg">
+      <section className="pt-3xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-section nb-dot-bg">
         <div className="max-w-7xl mx-auto px-lg md:px-2xl flex flex-col gap-2xl">
-          <div className="flex flex-wrap items-end justify-between gap-lg bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl">
+          <div data-gsap-card className="flex flex-wrap items-end justify-between gap-lg bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl">
             <div className="flex flex-col gap-xs max-w-2xl">
               <h2 className="font-headline font-black text-headline-lg-mobile md:text-headline-lg text-black">
                 Contoh Skenario Kontekstual Islami
@@ -488,9 +491,9 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
+          <div data-gsap-group className="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
             {/* Skenario 1 */}
-            <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col justify-between gap-lg h-full">
+            <article data-gsap-item className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col justify-between gap-lg h-full">
               <div className="flex flex-col gap-sm">
                 <div className="flex items-center justify-between gap-sm">
                   <span
@@ -523,7 +526,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
             </article>
 
             {/* Skenario 2 */}
-            <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col justify-between gap-lg h-full">
+            <article data-gsap-item className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col justify-between gap-lg h-full">
               <div className="flex flex-col gap-sm">
                 <div className="flex items-center justify-between gap-sm">
                   <span
@@ -556,7 +559,7 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
             </article>
 
             {/* Skenario 3 */}
-            <article className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col justify-between gap-lg h-full">
+            <article data-gsap-item className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col justify-between gap-lg h-full">
               <div className="flex flex-col gap-sm">
                 <div className="flex items-center justify-between gap-sm">
                   <span
