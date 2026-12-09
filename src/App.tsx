@@ -22,13 +22,17 @@ import {
   loadCustomPresets,
   loadProgress,
   loadQuizHistory,
+  loadSensoryPrefs,
   loadTheme,
   saveCustomPresets,
   saveProgress,
   saveQuizAttempt,
+  saveSensoryPrefs,
   saveTheme,
+  type SensoryPrefs,
   type ThemeMode,
 } from './utils/storage';
+import { feedbackToggleHapticsOn, feedbackToggleSoundOn } from './utils/sensoryFeedback';
 import { decodeSimulatorConfigFromHash } from './utils/simulatorShare';
 
 const VALID_PAGES: AppPage[] = ['beranda', 'materi', 'simulator', 'kuis', 'hasil-kuis', 'tentang'];
@@ -49,6 +53,7 @@ export default function App() {
   const [customPresets, setCustomPresets] = useState<SimulatorPreset[]>(loadCustomPresets);
   const [simulatorConfig, setSimulatorConfig] = useState<SimulatorConfig>(getInitialSimulatorConfig);
   const [theme, setTheme] = useState<ThemeMode>(loadTheme);
+  const [sensoryPrefs, setSensoryPrefs] = useState<SensoryPrefs>(loadSensoryPrefs);
 
   // Active Quiz Session State
   const [quizAnswers, setQuizAnswers] = useState<Record<number, QuizAnswerState>>({});
@@ -222,6 +227,28 @@ export default function App() {
     setLatestAttempt(null);
   };
 
+  const handleToggleSound = () => {
+    setSensoryPrefs((prev) => {
+      const next: SensoryPrefs = { ...prev, soundEnabled: !prev.soundEnabled };
+      saveSensoryPrefs(next);
+      if (next.soundEnabled) {
+        feedbackToggleSoundOn();
+      }
+      return next;
+    });
+  };
+
+  const handleToggleHaptics = () => {
+    setSensoryPrefs((prev) => {
+      const next: SensoryPrefs = { ...prev, hapticsEnabled: !prev.hapticsEnabled };
+      saveSensoryPrefs(next);
+      if (next.hapticsEnabled) {
+        feedbackToggleHapticsOn();
+      }
+      return next;
+    });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-light-background text-light-on-background font-body">
@@ -240,6 +267,7 @@ export default function App() {
         <MateriPage
           activeSubmateriId={progress.lastVisitedSubmateriId}
           completedIds={progress.completedSubmateriIds}
+          sensoryPrefs={sensoryPrefs}
           onSelectSubmateri={handleSelectSubmateri}
           onMarkCompleted={handleMarkCompleted}
           onToggleCompleted={handleToggleCompleted}
@@ -252,6 +280,9 @@ export default function App() {
         <SimulatorPage
           config={simulatorConfig}
           customPresets={customPresets}
+          sensoryPrefs={sensoryPrefs}
+          onToggleSound={handleToggleSound}
+          onToggleHaptics={handleToggleHaptics}
           onChangeConfig={setSimulatorConfig}
           onAddCustomPreset={handleAddCustomPreset}
           onDeleteCustomPreset={handleDeleteCustomPreset}
@@ -263,6 +294,9 @@ export default function App() {
           answers={quizAnswers}
           currentIdx={currentQuizIdx}
           hasPreviousAttempt={latestAttempt !== null}
+          sensoryPrefs={sensoryPrefs}
+          onToggleSound={handleToggleSound}
+          onToggleHaptics={handleToggleHaptics}
           onSelectIndex={setCurrentQuizIdx}
           onSelectOption={handleSelectQuizOption}
           onCheckQuestion={handleCheckQuizQuestion}

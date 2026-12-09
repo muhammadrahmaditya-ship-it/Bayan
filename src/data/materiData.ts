@@ -16,18 +16,19 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     mathNotation: 'Subuh ∈ A   dan   Dhuha ∉ A',
     mathReadAs: '“Subuh anggota A, Dhuha bukan anggota A”',
     exampleIntro:
-      'Misalkan A adalah himpunan nama shalat fardhu 5 waktu dalam semesta S kegiatan ibadah harian:',
+      'Dalam semesta kegiatan ibadah harian S = {Subuh, Zuhur, Asar, Magrib, Isya, Dhuha, Tahajud, Tilawah} (n(S) = 8), misalkan A adalah himpunan shalat fardhu 5 waktu dan B adalah himpunan shalat sunnah:',
     exampleSetA: 'A = {Subuh, Zuhur, Asar, Magrib, Isya}',
-    exampleSetB: 'B = {Shalat Sunnah: Dhuha, Tahajud}',
-    exampleResultTitle: 'n(A) = 5 dan Subuh ∈ A',
+    exampleSetB: 'B = {Dhuha, Tahajud}',
+    exampleResultTitle: 'n(A) = 5, Subuh ∈ A, dan Dhuha ∉ A',
     exampleResultDetail:
-      'Setiap shalat wajib terdefinisi jelas dalam syariat, berbeda dengan kumpulan "bacaan yang merdu" yang bersifat subjektif.',
-    diagramCaption: 'Wilayah A memuat 5 anggota shalat fardhu yang terdefinisi jelas',
+      'Kelima shalat wajib terdefinisi jelas di A, dua shalat sunnah di B (n(B) = 2), dan Tilawah berada di luar A dan B. Sebaliknya, kumpulan "bacaan yang merdu" bersifat subjektif sehingga bukan himpunan.',
+    diagramCaption:
+      'Wilayah A memuat 5 shalat fardhu, wilayah B memuat 2 shalat sunnah, dan Tilawah di luar A & B (S = 8)',
     diagramConfig: {
       highlightOp: 'basic',
       labelA: 'A (Wajib)',
       labelB: 'B (Sunnah)',
-      aOnly: ['Subuh', 'Zuhur', 'Asar'],
+      aOnly: ['Subuh', 'Zuhur', 'Asar', 'Magrib', 'Isya'],
       inter: [],
       bOnly: ['Dhuha', 'Tahajud'],
       outside: ['Tilawah'],
@@ -35,7 +36,7 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     simulatorLaunch: {
       mode: 'anggota',
       semestaMode: 'manual',
-      op: 'diffAB',
+      op: null,
       labelA: 'A (Wajib)',
       labelB: 'B (Sunnah)',
       setA: ['Subuh', 'Zuhur', 'Asar', 'Magrib', 'Isya'],
@@ -92,13 +93,13 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     mathNotation: 'A = { x | x < 6, x ∈ bilangan asli }',
     mathReadAs: '“Himpunan x dengan syarat x kurang dari 6 dan x bilangan asli”',
     exampleIntro:
-      'Misalkan A adalah himpunan rakaat pada shalat fardhu dan B adalah bilangan prima kurang dari 6:',
-    exampleSetA: 'A = {2, 3, 4} (daftar unik dari 2, 4, 4, 3, 4)',
+      'Dalam semesta bilangan asli S = {1, 2, 3, 4, 5, 6} (n(S) = 6), misalkan A adalah himpunan jumlah rakaat shalat fardhu (daftar unik dari 2, 4, 4, 3, 4) dan B adalah himpunan bilangan prima kurang dari 6:',
+    exampleSetA: 'A = {2, 3, 4}',
     exampleSetB: 'B = {2, 3, 5}',
-    exampleResultTitle: 'n(A) = 3 (bukan 5)',
+    exampleResultTitle: 'n(A) = 3, n(B) = 3, dan n(S) = 6',
     exampleResultDetail:
-      'Meskipun jumlah rakaat 4 muncul tiga kali (Zuhur, Asar, Isya), dalam himpunan angka 4 hanya ditulis satu kali.',
-    diagramCaption: 'Elemen yang sama pada himpunan A dan B yaitu 2 dan 3 berada di irisan',
+      'Meskipun jumlah rakaat 4 muncul tiga kali (Zuhur, Asar, Isya), dalam himpunan angka 4 hanya ditulis satu kali. Elemen 2 dan 3 ada di kedua himpunan, sedangkan 1 dan 6 berada di luar A dan B.',
+    diagramCaption: 'Elemen yang sama pada himpunan A dan B (2 dan 3) berada di bagian tengah (S = 6)',
     diagramConfig: {
       highlightOp: 'inter',
       labelA: 'A (Rakaat)',
@@ -157,24 +158,24 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     id: 3,
     groupNumber: 2,
     groupTitle: 'Kelompok 2 · Jenis Himpunan',
-    shortTitle: '3. Himpunan Semesta, Kosong, & Bagian',
-    title: 'Himpunan Semesta, Himpunan Kosong & Himpunan Bagian',
-    notationBadge: 'Notasi: S, ∅, A ⊂ B',
+    shortTitle: '3. Himpunan Semesta & Kosong',
+    title: 'Himpunan Semesta & Himpunan Kosong',
+    notationBadge: 'Notasi: S, ∅, { }',
     learningObjective:
-      'Siswa mampu mengidentifikasi himpunan semesta (S), himpunan kosong (∅ atau {}), himpunan bagian (A ⊂ B), dan himpunan saling lepas.',
-    conceptLead: 'Jenis-Jenis Himpunan',
+      'Siswa mampu mengidentifikasi himpunan semesta (S) sebagai ruang lingkup pembicaraan, himpunan kosong (∅ atau {}), serta himpunan saling lepas.',
+    conceptLead: 'Himpunan Semesta & Himpunan Kosong',
     conceptDetail:
-      'meliputi Himpunan Semesta (S) sebagai ruang lingkup pembicaraan, Himpunan Kosong (∅) yang tidak memiliki anggota (n = 0), serta Himpunan Bagian (A ⊂ S) jika seluruh anggota A berada di dalam S.',
+      'memuat dua konsep penting: Himpunan Semesta (S) sebagai seluruh objek yang sedang dibicarakan, dan Himpunan Kosong (∅ atau { }) yang tidak memiliki satu pun anggota (n = 0). Semua himpunan yang dibahas berada di dalam S.',
     mathNotation: '∅ = { }   dan   A ⊂ S',
     mathReadAs: '“Himpunan kosong dan A himpunan bagian dari S”',
     exampleIntro:
-      'Misalkan S adalah himpunan shalat fardhu sehari semalam, A adalah shalat 4 rakaat, dan B adalah shalat berjamaah di malam hari:',
+      'Dalam semesta shalat fardhu S = {Subuh, Zuhur, Asar, Magrib, Isya} (n(S) = 5), misalkan A adalah himpunan shalat 4 rakaat dan B adalah himpunan shalat fardhu pada waktu malam:',
     exampleSetA: 'A = {Zuhur, Asar, Isya}',
     exampleSetB: 'B = {Magrib, Isya}',
-    exampleResultTitle: 'A ⊂ S dan C = {Shalat fardhu 5 rakaat} = ∅',
+    exampleResultTitle: 'A ⊂ S, B ⊂ S, dan C = { x | x shalat fardhu 5 rakaat } = ∅',
     exampleResultDetail:
-      'Semua anggota A berada dalam S sehingga A ⊂ S, sedangkan shalat fardhu 5 rakaat tidak ada sehingga menjadi himpunan kosong (∅).',
-    diagramCaption: 'Semua shalat pada A dan B merupakan bagian dari himpunan semesta S',
+      'Semua anggota A dan B termuat dalam S (dengan Subuh di luar A dan B), sedangkan tidak ada shalat fardhu 5 rakaat sehingga C menjadi himpunan kosong (∅).',
+    diagramCaption: 'Seluruh anggota A dan B merupakan bagian dari himpunan semesta S (S = 5)',
     diagramConfig: {
       highlightOp: 'subset',
       labelA: 'A (4 Rakaat)',
@@ -193,7 +194,7 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
       setA: ['Zuhur', 'Asar', 'Isya'],
       setB: ['Magrib', 'Isya'],
       setS: ['Subuh', 'Zuhur', 'Asar', 'Magrib', 'Isya'],
-      activePresetId: 'shalat',
+      activePresetId: null,
     },
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
@@ -231,9 +232,113 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
   },
   {
     id: 4,
+    groupNumber: 2,
+    groupTitle: 'Kelompok 2 · Jenis Himpunan',
+    shortTitle: '4. Himpunan Bagian (Subset)',
+    title: 'Himpunan Bagian, Bagian Sejati & Bukan Bagian',
+    notationBadge: 'Notasi: ⊆, ⊂, ⊈',
+    learningObjective:
+      'Siswa mampu membedakan himpunan bagian (⊆), himpunan bagian sejati (⊂), dan bukan himpunan bagian (⊈), serta memahami sifat khusus himpunan kosong (∅ ⊆ A) dan himpunan itu sendiri (A ⊆ A).',
+    conceptLead: 'Himpunan Bagian (Subset)',
+    conceptDetail:
+      'terjadi ketika setiap anggota himpunan pertama juga merupakan anggota himpunan kedua. Artinya, tidak ada satu pun anggota himpunan pertama yang berada di luar himpunan kedua.',
+    mathNotation: 'A ⊆ B   ·   A ⊂ B   ·   B ⊈ A',
+    mathReadAs: '“A subset B, A subset sejati B, B bukan subset A”',
+    notationBreakdown: [
+      {
+        symbol: 'A ⊆ B',
+        title: 'Himpunan Bagian (Subset)',
+        description:
+          'Setiap anggota A juga anggota B. Boleh sama persis (A = B) maupun lebih kecil.',
+        bgClass: 'bg-[#BAE6FD]',
+      },
+      {
+        symbol: 'A ⊂ B',
+        title: 'Himpunan Bagian Sejati (Proper)',
+        description:
+          'Setiap anggota A ada di B, dan B memiliki minimal satu anggota tambahan yang tidak ada di A (A ≠ B).',
+        bgClass: 'bg-[#A3E635]',
+      },
+      {
+        symbol: 'A ⊈ B',
+        title: 'Bukan Himpunan Bagian',
+        description:
+          'Ada minimal satu anggota A yang tidak terdapat di B (cukup temukan 1 anggota penyangkal).',
+        bgClass: 'bg-[#FECDD3]',
+      },
+    ],
+    edgeCaseNotes: [
+      'Himpunan Kosong (∅ ⊆ A): Himpunan kosong adalah himpunan bagian dari setiap himpunan (dan ∅ ⊂ A jika A tidak kosong), karena tidak ada anggota ∅ yang gagal masuk ke A.',
+      'Diri Sendiri (A ⊆ A): Setiap himpunan selalu merupakan himpunan bagian dari dirinya sendiri (A ⊆ A), tetapi bukan himpunan bagian sejati dari dirinya sendiri (A ⊄ A).',
+    ],
+    exampleIntro:
+      'Dalam semesta 5 santri S = {Ahmad, Budi, Citra, Dina, Eka} (n(S) = 5), misalkan A adalah tim Lomba Adzan dan B adalah tim Hadrah:',
+    exampleSetA: 'A = {Ahmad, Budi}',
+    exampleSetB: 'B = {Ahmad, Budi, Citra}',
+    exampleResultTitle: 'A ⊆ B, A ⊂ B, namun B ⊈ A',
+    exampleResultDetail:
+      'Ahmad dan Budi semuanya tergabung di B sehingga A ⊆ B. Karena Citra berada di B tetapi tidak di A, maka A ⊂ B (sejati) dan sebaliknya B ⊈ A.',
+    diagramCaption:
+      'Wilayah A saja kosong karena seluruh anggota A berada di dalam B, sementara Citra di B saja (A ⊂ B, S = 5)',
+    diagramConfig: {
+      highlightOp: 'inter',
+      labelA: 'A (Adzan)',
+      labelB: 'B (Hadrah)',
+      aOnly: [],
+      inter: ['Ahmad', 'Budi'],
+      bOnly: ['Citra'],
+      outside: ['Dina', 'Eka'],
+    },
+    simulatorLaunch: {
+      mode: 'anggota',
+      semestaMode: 'manual',
+      op: 'inter',
+      labelA: 'A (Adzan)',
+      labelB: 'B (Hadrah)',
+      setA: ['Ahmad', 'Budi'],
+      setB: ['Ahmad', 'Budi', 'Citra'],
+      setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka'],
+      activePresetId: null,
+    },
+    islamicTitle: 'Konteks & Nilai Islam',
+    islamicStory:
+      'Dalam kepengurusan rohis atau majelis taklim, seluruh anggota tim inti adzan (A) juga tergabung dalam tim hadrah (B), sehingga A ⊂ B. Meski memiliki peran lebih khusus, mereka tetap menjadi bagian utuh dari keluarga besar santri (S).',
+    islamicValueTitle: 'Nilai Keterikatan & Kebersamaan',
+    islamicValueDesc:
+      'Memahami relasi himpunan bagian mengajarkan bahwa kelompok kecil yang khusus tetap harmonis menjadi bagian dari kesatuan umat yang lebih luas.',
+    islamicSource: 'QS. Ali ‘Imran [3]: 103 tentang persatuan; Kurikulum Merdeka Matematika Kelas VII.',
+    quickCheck: [
+      {
+        id: 'm4-subset-q1',
+        prompt: '1. Diketahui P = {1, 3} dan Q = {1, 2, 3, 4}. Pernyataan manakah yang benar?',
+        options: [
+          { value: 'a', label: 'P ⊂ Q' },
+          { value: 'b', label: 'Q ⊆ P' },
+          { value: 'c', label: 'P ⊈ Q' },
+        ],
+        correctValue: 'a',
+      },
+      {
+        id: 'm4-subset-q2',
+        prompt: '2. Untuk sembarang himpunan A, pernyataan manakah yang selalu benar?',
+        options: [
+          { value: 'a', label: '∅ ⊆ A dan A ⊆ A' },
+          { value: 'b', label: 'A ⊂ ∅' },
+          { value: 'c', label: 'A ⊂ A' },
+        ],
+        correctValue: 'a',
+      },
+    ],
+    quickCheckSuccessFeedback:
+      'Tepat sekali! Setiap anggota P ada di Q dengan Q memiliki anggota tambahan (P ⊂ Q), dan sifat dasar subset menjamin ∅ ⊆ A serta A ⊆ A.',
+    quickCheckReviewFeedback:
+      'Pembahasan: (1) Semua anggota P ({1, 3}) termuat di Q dan Q punya 2 dan 4, maka P ⊂ Q. (2) Himpunan kosong adalah subset setiap himpunan (∅ ⊆ A) dan setiap himpunan adalah subset dirinya sendiri (A ⊆ A), tetapi bukan proper subset dirinya (A ⊄ A).',
+  },
+  {
+    id: 5,
     groupNumber: 3,
     groupTitle: 'Kelompok 3 · Gabungan',
-    shortTitle: '4. Gabungan (A ∪ B)',
+    shortTitle: '5. Gabungan (A ∪ B)',
     title: 'Operasi Gabungan Dua Himpunan',
     notationBadge: 'Notasi: A ∪ B',
     learningObjective:
@@ -244,12 +349,13 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     mathNotation: 'A ∪ B = { x | x ∈ A atau x ∈ B }',
     mathReadAs: '“A gabungan B”',
     exampleIntro:
-      'Diketahui himpunan bilangan cacah berikut dalam semesta S = {1, 2, 3, 4, 5, 6, 7, 8}:',
+      'Diketahui dua himpunan dalam semesta bilangan asli S = {1, 2, 3, 4, 5, 6, 7, 8} (n(S) = 8):',
     exampleSetA: 'A = {1, 2, 3, 4}',
     exampleSetB: 'B = {3, 4, 5, 6}',
     exampleResultTitle: 'A ∪ B = {1, 2, 3, 4, 5, 6}',
-    exampleResultDetail: 'Banyak anggota: n(A ∪ B) = 6. Angka 3 dan 4 hanya ditulis satu kali.',
-    diagramCaption: 'Wilayah tersorot: seluruh area Himpunan A dan Himpunan B',
+    exampleResultDetail:
+      'Banyak anggota: n(A ∪ B) = 6. Angka 3 dan 4 hanya ditulis satu kali, sementara 7 dan 8 berada di luar A dan B.',
+    diagramCaption: 'Wilayah tersorot: seluruh area Himpunan A dan Himpunan B (n(A ∪ B) = 6, S = 8)',
     diagramConfig: {
       highlightOp: 'union',
       labelA: 'A',
@@ -308,10 +414,10 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
       'Pembahasan: (1) Gabungan P ∪ Q = {Subuh, Zuhur, Asar, Magrib} tanpa mengulang Zuhur. (2) n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = 5 + 4 − 2 = 7.',
   },
   {
-    id: 5,
+    id: 6,
     groupNumber: 4,
     groupTitle: 'Kelompok 4 · Irisan',
-    shortTitle: '5. Irisan (A ∩ B)',
+    shortTitle: '6. Irisan (A ∩ B)',
     title: 'Operasi Irisan Dua Himpunan',
     notationBadge: 'Notasi: A ∩ B',
     learningObjective:
@@ -322,13 +428,14 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     mathNotation: 'A ∩ B = { x | x ∈ A dan x ∈ B }',
     mathReadAs: '“A irisan B”',
     exampleIntro:
-      'Dalam kegiatan ekstrakurikuler pesantren, berikut daftar santri kelas VII:',
-    exampleSetA: 'A (Tilawah) = {Ahmad, Budi, Citra, Dina}',
-    exampleSetB: 'B (Tahfiz) = {Citra, Dina, Eka, Faris}',
+      'Dalam semesta 7 santri kelas VII S = {Ahmad, Budi, Citra, Dina, Eka, Faris, Gani} (n(S) = 7), misalkan A adalah himpunan santri kelas Tilawah dan B adalah himpunan santri kelas Tahfiz:',
+    exampleSetA: 'A = {Ahmad, Budi, Citra, Dina}',
+    exampleSetB: 'B = {Citra, Dina, Eka, Faris}',
     exampleResultTitle: 'A ∩ B = {Citra, Dina}',
     exampleResultDetail:
-      'Banyak anggota: n(A ∩ B) = 2. Hanya Citra dan Dina yang mengikuti Tilawah sekaligus Tahfiz.',
-    diagramCaption: 'Wilayah tersorot: bagian tengah tempat lingkaran A dan B tumpang tindih',
+      'Banyak anggota: n(A ∩ B) = 2. Hanya Citra dan Dina yang mengikuti Tilawah sekaligus Tahfiz, sedangkan Gani berada di luar A dan B.',
+    diagramCaption:
+      'Wilayah tersorot: bagian tengah tempat A (Tilawah) dan B (Tahfiz) tumpang tindih (n(A ∩ B) = 2, S = 7)',
     diagramConfig: {
       highlightOp: 'inter',
       labelA: 'A (Tilawah)',
@@ -340,13 +447,13 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     },
     simulatorLaunch: {
       mode: 'anggota',
-      semestaMode: 'auto',
+      semestaMode: 'manual',
       op: 'inter',
       labelA: 'A (Tilawah)',
       labelB: 'B (Tahfiz)',
       setA: ['Ahmad', 'Budi', 'Citra', 'Dina'],
       setB: ['Citra', 'Dina', 'Eka', 'Faris'],
-      setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris'],
+      setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris', 'Gani'],
       activePresetId: 'santri',
     },
     islamicTitle: 'Konteks & Nilai Islam',
@@ -384,10 +491,10 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
       'Pembahasan: (1) Anggota persekutuan A dan B adalah {3, 5}. (2) Jika irisannya kosong (∅), kedua himpunan disebut saling lepas.',
   },
   {
-    id: 6,
+    id: 7,
     groupNumber: 5,
     groupTitle: 'Kelompok 5 · Selisih & Komplemen',
-    shortTitle: '6. Selisih (A − B)',
+    shortTitle: '7. Selisih (A − B)',
     title: 'Operasi Selisih Dua Himpunan',
     notationBadge: 'Notasi: A − B dan B − A',
     learningObjective:
@@ -398,13 +505,13 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     mathNotation: 'A − B = { x | x ∈ A dan x ∉ B }',
     mathReadAs: '“Selisih A terhadap B, atau anggota A saja”',
     exampleIntro:
-      'Dari data kegiatan santri A (Tilawah) dan B (Tahfiz):',
+      'Dari semesta 7 santri S = {Ahmad, Budi, Citra, Dina, Eka, Faris, Gani} (n(S) = 7) pada kegiatan Tilawah (A) dan Tahfiz (B):',
     exampleSetA: 'A = {Ahmad, Budi, Citra, Dina}',
     exampleSetB: 'B = {Citra, Dina, Eka, Faris}',
     exampleResultTitle: 'A − B = {Ahmad, Budi}',
     exampleResultDetail:
-      'Citra dan Dina tidak masuk dalam A − B karena mereka juga mengikuti Tahfiz (B). Sebaliknya, B − A = {Eka, Faris}.',
-    diagramCaption: 'Wilayah tersorot: bulan sabit kiri (anggota A saja tanpa irisan B)',
+      'Citra dan Dina tidak masuk dalam A − B karena juga mengikuti Tahfiz (B), sementara Gani berada di luar A dan B. Sebaliknya, B − A = {Eka, Faris}.',
+    diagramCaption: 'Wilayah tersorot: bulan sabit kiri (anggota A saja tanpa irisan B, n(A − B) = 2, S = 7)',
     diagramConfig: {
       highlightOp: 'diffAB',
       labelA: 'A (Tilawah)',
@@ -416,13 +523,13 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     },
     simulatorLaunch: {
       mode: 'anggota',
-      semestaMode: 'auto',
+      semestaMode: 'manual',
       op: 'diffAB',
       labelA: 'A (Tilawah)',
       labelB: 'B (Tahfiz)',
       setA: ['Ahmad', 'Budi', 'Citra', 'Dina'],
       setB: ['Citra', 'Dina', 'Eka', 'Faris'],
-      setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris'],
+      setS: ['Ahmad', 'Budi', 'Citra', 'Dina', 'Eka', 'Faris', 'Gani'],
       activePresetId: 'santri',
     },
     islamicTitle: 'Konteks & Nilai Islam',
@@ -460,10 +567,10 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
       'Pembahasan: (1) K − L membuang anggota K yang ada di L (4, 5), tersisa {1, 2, 3}. (2) L − K membuang anggota L yang ada di K, tersisa {6}.',
   },
   {
-    id: 7,
+    id: 8,
     groupNumber: 5,
     groupTitle: 'Kelompok 5 · Selisih & Komplemen',
-    shortTitle: '7. Komplemen (Aᶜ)',
+    shortTitle: '8. Komplemen (Aᶜ)',
     title: 'Operasi Komplemen Himpunan',
     notationBadge: 'Notasi: Aᶜ dan Bᶜ',
     learningObjective:
@@ -474,13 +581,13 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     mathNotation: 'Aᶜ = { x | x ∈ S dan x ∉ A }',
     mathReadAs: '“Komplemen A, yaitu anggota S di luar A”',
     exampleIntro:
-      'Diketahui S = {Subuh, Zuhur, Asar, Magrib, Isya} dan A = {Zuhur, Asar, Isya}:',
-    exampleSetA: 'A (4 Rakaat) = {Zuhur, Asar, Isya}',
-    exampleSetB: 'B (Malam) = {Magrib, Isya}',
+      'Dalam semesta shalat fardhu S = {Subuh, Zuhur, Asar, Magrib, Isya} (n(S) = 5), misalkan A adalah shalat 4 rakaat dan B adalah shalat waktu malam:',
+    exampleSetA: 'A = {Zuhur, Asar, Isya}',
+    exampleSetB: 'B = {Magrib, Isya}',
     exampleResultTitle: 'Aᶜ = {Subuh, Magrib}',
     exampleResultDetail:
-      'Shalat fardhu yang jumlah rakaatnya bukan 4 adalah Subuh (2 rakaat) dan Magrib (3 rakaat).',
-    diagramCaption: 'Wilayah tersorot: seluruh area S di luar lingkaran A',
+      'Banyak anggota: n(Aᶜ) = 2. Shalat fardhu yang jumlah rakaatnya bukan 4 adalah Subuh (di luar A dan B) dan Magrib (di B saja).',
+    diagramCaption: 'Wilayah tersorot: seluruh area S di luar lingkaran A (Aᶜ = {Subuh, Magrib}, S = 5)',
     diagramConfig: {
       highlightOp: 'compA',
       labelA: 'A (4 Rakaat)',
@@ -536,10 +643,10 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
       'Pembahasan: (1) Anggota S selain {1, 3, 5} adalah {2, 4, 6}. (2) Setiap anggota S pasti berada di A atau di Aᶜ, sehingga n(A) + n(Aᶜ) = n(S).',
   },
   {
-    id: 8,
+    id: 9,
     groupNumber: 6,
     groupTitle: 'Kelompok 6 · Aplikasi',
-    shortTitle: '8. Soal Cerita & Penerapan',
+    shortTitle: '9. Soal Cerita & Penerapan',
     title: 'Penerapan Himpunan & Kardinalitas dalam Soal Cerita',
     notationBadge: 'Rumus: n(A ∪ B)',
     learningObjective:
@@ -556,7 +663,8 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     exampleResultTitle: 'n(A ∪ B) = 30, Di luar A & B = 10',
     exampleResultDetail:
       'A saja = 22 − 6 = 16; B saja = 14 − 6 = 8; total gemar minimal satu = 16 + 6 + 8 = 30; tidak gemar keduanya = 40 − 30 = 10.',
-    diagramCaption: 'Mode Kardinalitas: angka di setiap wilayah menunjukkan banyaknya santri',
+    diagramCaption:
+      'Setiap wilayah menampilkan banyaknya santri: 16 + 6 + 8 = 30 di dalam A ∪ B, dan 10 di luar (S = 40)',
     diagramConfig: {
       highlightOp: 'union',
       labelA: 'A (Kaligrafi)',

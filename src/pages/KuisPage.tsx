@@ -1,10 +1,26 @@
+import { useEffect, useState } from 'react';
+import { SensoryToggleButtons } from '../components/SensoryToggleButtons';
 import { QUIZ_QUESTIONS, SUBTOPIC_ORDER, SUBTOPIC_RECOMMENDATION_TIPS } from '../data/quizData';
 import type { QuizAnswerState, QuizAttempt, QuizSubtopicMastery } from '../types/bayanset';
+import {
+  feedbackQuizCheck,
+  feedbackQuizComplete,
+  feedbackQuizSelect,
+} from '../utils/sensoryFeedback';
+import {
+  buildFeedbackSpeechText,
+  buildQuestionSpeechText,
+  useIndonesianSpeech,
+} from '../utils/speechNarration';
+import type { SensoryPrefs } from '../utils/storage';
 
 interface KuisPageProps {
   answers: Record<number, QuizAnswerState>;
   currentIdx: number;
   hasPreviousAttempt: boolean;
+  sensoryPrefs: SensoryPrefs;
+  onToggleSound: () => void;
+  onToggleHaptics: () => void;
   onSelectIndex: (idx: number) => void;
   onSelectOption: (questionId: number, optionIdx: number) => void;
   onCheckQuestion: (questionId: number) => void;
@@ -18,6 +34,9 @@ export function KuisPage({
   answers,
   currentIdx,
   hasPreviousAttempt,
+  sensoryPrefs,
+  onToggleSound,
+  onToggleHaptics,
   onSelectIndex,
   onSelectOption,
   onCheckQuestion,
@@ -30,8 +49,43 @@ export function KuisPage({
   const checkedCount = QUIZ_QUESTIONS.filter((q) => answers[q.id]?.checked).length;
   const allChecked = checkedCount === QUIZ_QUESTIONS.length;
 
+  const { supported: speechSupported, speakingTarget, speak, stop: stopSpeech } = useIndonesianSpeech();
+  const [autoReadFeedback, setAutoReadFeedback] = useState(false);
+
+  useEffect(() => {
+    stopSpeech();
+  }, [currentQuestion.id, stopSpeech]);
+
+  const handleToggleQuestionSpeech = () => {
+    if (speakingTarget === 'question') {
+      stopSpeech();
+      return;
+    }
+    speak(buildQuestionSpeechText(currentQuestion), 'question');
+  };
+
+  const handleToggleFeedbackSpeech = () => {
+    if (speakingTarget === 'feedback') {
+      stopSpeech();
+      return;
+    }
+    const isCorrect = currentState.selected === currentQuestion.correct;
+    speak(buildFeedbackSpeechText(isCorrect, currentQuestion.explanation), 'feedback');
+  };
+
+  const handleCheckAnswer = () => {
+    if (currentState.checked || currentState.selected === null) return;
+    const isCorrect = currentState.selected === currentQuestion.correct;
+    onCheckQuestion(currentQuestion.id);
+    feedbackQuizCheck(sensoryPrefs, isCorrect);
+    if (autoReadFeedback && speechSupported) {
+      speak(buildFeedbackSpeechText(isCorrect, currentQuestion.explanation), 'feedback');
+    }
+  };
+
   const handleFinish = () => {
     if (!allChecked) return;
+    stopSpeech();
 
     let correctCount = 0;
     const answerMap: Record<number, number> = {};
@@ -73,6 +127,7 @@ export function KuisPage({
       mastery,
     };
 
+    feedbackQuizComplete(sensoryPrefs, scorePercent);
     onCompleteQuiz(attempt);
   };
 
@@ -91,6 +146,29 @@ export function KuisPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-sm">
+            <SensoryToggleButtons
+              prefs={sensoryPrefs}
+              onToggleSound={onToggleSound}
+              onToggleHaptics={onToggleHaptics}
+            />
+            {speechSupported && (
+              <button
+                type="button"
+                aria-pressed={autoReadFeedback}
+                onClick={() => setAutoReadFeedback((prev) => !prev)}
+                title="Bacakan umpan balik secara otomatis setelah memeriksa jawaban"
+                className={`inline-flex items-center gap-xs min-h-[42px] px-md py-xs rounded-md border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-extrabold text-label-md hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                  autoReadFeedback ? 'bg-[#A3E635] text-black' : 'bg-white text-black hover:bg-[#FFF9E6]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  {autoReadFeedback ? 'record_voice_over' : 'voice_over_off'}
+                </span>
+                <span className="whitespace-nowrap">
+                  {autoReadFeedback ? 'Suara Umpan Balik: Aktif' : 'Suara Umpan Balik: Mati'}
+                </span>
+              </button>
+            )}
             {hasPreviousAttempt && (
               <button
                 type="button"
@@ -232,14 +310,43 @@ export function KuisPage({
                 </span>
               </header>
 
-              {/* Teks Pertanyaan */}
-              <div className="flex flex-col gap-sm min-w-0">
-                <h2 className="font-headline font-black text-headline-md text-black text-pretty break-words">
-                  {currentQuestion.prompt}
-                </h2>
-                <p className="font-body font-medium text-body-md text-black/80 text-pretty break-words">
-                  {currentQuestion.context}
-                </p>
+              {/* Teks Pertanyaan & Kontrol Narasi Suara */}
+              <div className="flex flex-col gap-md min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-md">
+                  <div className="flex flex-col gap-sm min-w-0 flex-1">
+                    <h2 className="font-headline font-black text-headline-md text-black text-pretty break-words">
+                      {currentQuestion.prompt}
+                    </h2>
+                    <p className="font-body font-medium text-body-md text-black/80 text-pretty break-words">
+                      {currentQuestion.context}
+                    </p>
+                  </div>
+
+                  {speechSupported ? (
+                    <button
+                      type="button"
+                      onClick={handleToggleQuestionSpeech}
+                      aria-pressed={speakingTarget === 'question'}
+                      className={`shrink-0 inline-flex items-center justify-center gap-xs min-h-[42px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                        speakingTarget === 'question'
+                          ? 'bg-[#FB7185] text-black shadow-[2px_2px_0px_#000]'
+                          : 'bg-[#FEF08A] text-black shadow-[3px_3px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        {speakingTarget === 'question' ? 'stop_circle' : 'volume_up'}
+                      </span>
+                      <span>{speakingTarget === 'question' ? 'Hentikan Suara' : 'Bacakan Soal'}</span>
+                    </button>
+                  ) : (
+                    <span className="shrink-0 inline-flex items-center gap-xs px-md py-xs rounded-md bg-black/5 border-2 border-black/40 font-label font-semibold text-label-sm text-black/60 whitespace-nowrap">
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        volume_off
+                      </span>
+                      <span>Audio tidak didukung</span>
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Pilihan Jawaban */}
@@ -282,7 +389,12 @@ export function KuisPage({
                       role="radio"
                       aria-checked={isSelected}
                       disabled={isChecked}
-                      onClick={() => !isChecked && onSelectOption(currentQuestion.id, idx)}
+                      onClick={() => {
+                        if (!isChecked) {
+                          feedbackQuizSelect(sensoryPrefs);
+                          onSelectOption(currentQuestion.id, idx);
+                        }
+                      }}
                       className={cls}
                     >
                       <span className="flex items-start sm:items-center gap-md min-w-0 flex-1">
@@ -314,7 +426,7 @@ export function KuisPage({
                 <button
                   type="button"
                   disabled={currentState.checked || currentState.selected === null}
-                  onClick={() => onCheckQuestion(currentQuestion.id)}
+                  onClick={handleCheckAnswer}
                   className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
                     !currentState.checked && currentState.selected !== null
                       ? 'bg-[#FFEE32] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none'
@@ -332,25 +444,49 @@ export function KuisPage({
               {currentState.checked && (
                 <div
                   role="status"
-                  className={`p-lg rounded-lg border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-start gap-md ${
+                  className={`p-lg rounded-lg border-[3px] border-black shadow-[4px_4px_0px_#000] flex flex-col gap-sm ${
                     currentState.selected === currentQuestion.correct ? 'bg-[#A3E635]' : 'bg-[#FECDD3]'
                   }`}
                 >
-                  <span
-                    className="material-symbols-outlined material-symbols-filled text-[24px] text-black shrink-0"
-                    aria-hidden="true"
-                  >
-                    {currentState.selected === currentQuestion.correct ? 'check_circle' : 'cancel'}
-                  </span>
-                  <div className="flex flex-col gap-xs min-w-0">
-                    <h3 className="font-headline font-black text-title-md text-black">
-                      {currentState.selected === currentQuestion.correct
-                        ? 'Benar! Jawaban Anda Tepat'
-                        : 'Belum Tepat — Simak Pembahasan'}
-                    </h3>
-                    <p className="font-body font-semibold text-body-md text-black text-pretty break-words">
-                      {currentQuestion.explanation}
-                    </p>
+                  <div className="flex flex-wrap items-start justify-between gap-sm">
+                    <div className="flex items-start gap-md min-w-0 flex-1">
+                      <span
+                        className="material-symbols-outlined material-symbols-filled text-[24px] text-black shrink-0"
+                        aria-hidden="true"
+                      >
+                        {currentState.selected === currentQuestion.correct ? 'check_circle' : 'cancel'}
+                      </span>
+                      <div className="flex flex-col gap-xs min-w-0">
+                        <h3 className="font-headline font-black text-title-md text-black">
+                          {currentState.selected === currentQuestion.correct
+                            ? 'Benar! Jawaban Anda Tepat'
+                            : 'Belum Tepat — Simak Pembahasan'}
+                        </h3>
+                        <p className="font-body font-semibold text-body-md text-black text-pretty break-words">
+                          {currentQuestion.explanation}
+                        </p>
+                      </div>
+                    </div>
+
+                    {speechSupported && (
+                      <button
+                        type="button"
+                        onClick={handleToggleFeedbackSpeech}
+                        aria-pressed={speakingTarget === 'feedback'}
+                        className={`shrink-0 inline-flex items-center justify-center gap-xs min-h-[38px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                          speakingTarget === 'feedback'
+                            ? 'bg-[#FFEE32] text-black shadow-[2px_2px_0px_#000]'
+                            : 'bg-white text-black shadow-[3px_3px_0px_#000] hover:bg-[#FFF9E6] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                          {speakingTarget === 'feedback' ? 'stop_circle' : 'volume_up'}
+                        </span>
+                        <span>
+                          {speakingTarget === 'feedback' ? 'Hentikan Suara' : 'Bacakan Pembahasan'}
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

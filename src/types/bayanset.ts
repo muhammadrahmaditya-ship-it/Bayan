@@ -81,6 +81,13 @@ export interface SubmateriItem {
   conceptDetail: string;
   mathNotation: string;
   mathReadAs: string;
+  notationBreakdown?: {
+    symbol: string;
+    title: string;
+    description: string;
+    bgClass: string;
+  }[];
+  edgeCaseNotes?: string[];
   exampleIntro: string;
   exampleSetA: string;
   exampleSetB: string;

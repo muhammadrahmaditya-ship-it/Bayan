@@ -1,11 +1,45 @@
+import { SUBMATERI_LIST } from '../data/materiData';
 import type { BayanSetProgress, QuizAttempt, SimulatorPreset } from '../types/bayanset';
 
 const PROGRESS_KEY = 'bayanset_progress';
 const QUIZ_HISTORY_KEY = 'bayanset_quiz_history';
 const CUSTOM_PRESETS_KEY = 'bayanset_custom_presets';
 const THEME_KEY = 'bayanset_theme';
+const SENSORY_PREFS_KEY = 'bayanset_sensory_prefs';
 
 export type ThemeMode = 'light' | 'dark';
+
+export interface SensoryPrefs {
+  soundEnabled: boolean;
+  hapticsEnabled: boolean;
+}
+
+const DEFAULT_SENSORY_PREFS: SensoryPrefs = {
+  soundEnabled: true,
+  hapticsEnabled: true,
+};
+
+export function loadSensoryPrefs(): SensoryPrefs {
+  try {
+    const raw = window.localStorage.getItem(SENSORY_PREFS_KEY);
+    if (!raw) return DEFAULT_SENSORY_PREFS;
+    const parsed = JSON.parse(raw) as Partial<SensoryPrefs>;
+    return {
+      soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+      hapticsEnabled: typeof parsed.hapticsEnabled === 'boolean' ? parsed.hapticsEnabled : true,
+    };
+  } catch {
+    return DEFAULT_SENSORY_PREFS;
+  }
+}
+
+export function saveSensoryPrefs(prefs: SensoryPrefs): void {
+  try {
+    window.localStorage.setItem(SENSORY_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function loadTheme(): ThemeMode {
   try {
@@ -34,13 +68,16 @@ export function loadProgress(): BayanSetProgress {
     const raw = window.localStorage.getItem(PROGRESS_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<BayanSetProgress>;
+    const maxSubmateriId = SUBMATERI_LIST.length;
     const completed = Array.isArray(parsed.completedSubmateriIds)
-      ? parsed.completedSubmateriIds.filter((id): id is number => typeof id === 'number' && id >= 1 && id <= 8)
+      ? parsed.completedSubmateriIds.filter(
+          (id): id is number => typeof id === 'number' && id >= 1 && id <= maxSubmateriId
+        )
       : [];
     const lastId =
       typeof parsed.lastVisitedSubmateriId === 'number' &&
       parsed.lastVisitedSubmateriId >= 1 &&
-      parsed.lastVisitedSubmateriId <= 8
+      parsed.lastVisitedSubmateriId <= maxSubmateriId
         ? parsed.lastVisitedSubmateriId
         : 4;
     return {

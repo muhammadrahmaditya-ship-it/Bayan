@@ -1,9 +1,17 @@
 import { useId } from 'react';
 import { motion } from 'motion/react';
 import type { SetOperation } from '../types/bayanset';
+import {
+  computeVennLayout,
+  type CircleGeometry,
+  type RegionTextSlot,
+} from '../utils/vennTopology';
+
+export type VennRegionHit = 'onlyA' | 'onlyB' | 'onlyC' | 'inter' | 'outside';
 
 interface VennDiagramSvgProps {
   setCount?: 2 | 3;
+  mode?: 'anggota' | 'kardinalitas';
   highlightOp: SetOperation | 'subset' | 'basic' | 'none';
   labelA: string;
   labelB: string;
@@ -19,10 +27,35 @@ interface VennDiagramSvgProps {
   semestaCount?: number;
   compact?: boolean;
   ariaLabel?: string;
+  onRegionClick?: (region: VennRegionHit) => void;
+}
+
+const GEOM_TRANSITION = {
+  duration: 0.32,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
+
+function MaskCircle({
+  circle,
+  fill,
+}: {
+  circle: CircleGeometry | null;
+  fill: 'white' | 'black';
+}) {
+  if (!circle) return null;
+  return (
+    <motion.circle
+      initial={false}
+      animate={{ cx: circle.cx, cy: circle.cy, r: circle.r }}
+      transition={GEOM_TRANSITION}
+      fill={fill}
+    />
+  );
 }
 
 export function VennDiagramSvg({
   setCount = 2,
+  mode = 'anggota',
   highlightOp,
   labelA,
   labelB,
@@ -38,6 +71,7 @@ export function VennDiagramSvg({
   semestaCount,
   compact = false,
   ariaLabel,
+  onRegionClick,
 }: VennDiagramSvgProps) {
   const uid = useId().replace(/:/g, '');
   const isThreeSets = setCount === 3;
@@ -52,8 +86,34 @@ export function VennDiagramSvg({
   const semestaLabel = semestaCount !== undefined ? `S = ${semestaCount}` : 'S';
   const semestaBadgeWidth = Math.max(36, semestaLabel.length * 10 + 18);
 
+  const layout = computeVennLayout({
+    setCount,
+    mode,
+    highlightOp,
+    labelA,
+    labelB,
+    labelC,
+    aOnlyLines,
+    interLines,
+    bOnlyLines,
+    cOnlyLines,
+    acOnlyLines,
+    bcOnlyLines,
+    abcLines,
+  });
+
+  const { circleA, circleB, circleC } = layout;
+
   type TwoSetRegion = 'onlyA' | 'bothAB' | 'onlyB' | 'outside';
-  type ThreeSetRegion = 'onlyA' | 'onlyB' | 'onlyC' | 'abOnly' | 'acOnly' | 'bcOnly' | 'abc' | 'outside';
+  type ThreeSetRegion =
+    | 'onlyA'
+    | 'onlyB'
+    | 'onlyC'
+    | 'abOnly'
+    | 'acOnly'
+    | 'bcOnly'
+    | 'abc'
+    | 'outside';
 
   const active2Regions = new Set<TwoSetRegion>();
   if (!isThreeSets) {
@@ -112,26 +172,6 @@ export function VennDiagramSvg({
     }
   }
 
-  const emphasizeA =
-    highlightOp === 'union' ||
-    highlightOp === 'subset' ||
-    highlightOp === 'inter' ||
-    highlightOp === 'diffAB' ||
-    highlightOp === 'compA';
-  const emphasizeB =
-    highlightOp === 'union' ||
-    highlightOp === 'subset' ||
-    highlightOp === 'inter' ||
-    highlightOp === 'diffBA' ||
-    highlightOp === 'compB';
-  const emphasizeC =
-    isThreeSets &&
-    (highlightOp === 'union' ||
-      highlightOp === 'subset' ||
-      highlightOp === 'inter' ||
-      highlightOp === 'diffCA' ||
-      highlightOp === 'compC');
-
   const twoSetList: { key: TwoSetRegion; maskId: string }[] = [
     { key: 'onlyA', maskId: `mask-2-onlyA-${uid}` },
     { key: 'bothAB', maskId: `mask-2-bothAB-${uid}` },
@@ -150,71 +190,66 @@ export function VennDiagramSvg({
     { key: 'outside', maskId: `mask-3-outside-${uid}` },
   ];
 
-  const renderLines = (
-    lines: string[],
-    x: number,
-    baseY: number,
-    isCardinality: boolean,
-    maxVisible: number
-  ) => {
-    const visible = lines.slice(0, maxVisible);
-    const total = visible.length + (lines.length > maxVisible ? 1 : 0);
-    const step = isCardinality ? 0 : isThreeSets ? 17 : 21;
-    const startY = total <= 1 ? baseY : baseY - ((total - 1) * step) / 2;
+  const showIdleOverlapTint = highlightOp === 'none' && layout.hasOverlap;
+
+  const renderSlot = (slot: RegionTextSlot) => {
+    const isNumeric = slot.lines.length === 1 && /^\d+$/.test(slot.lines[0].trim());
+    const isCard = isNumeric && layout.isCardinalityDisplay;
+    const visible = slot.lines.slice(0, slot.maxVisible);
+    const total = visible.length + (slot.lines.length > slot.maxVisible ? 1 : 0);
+
+    const step = isCard ? 0 : slot.small ? 15 : isThreeSets ? 17 : 20;
+    const startY = total <= 1 ? slot.y : slot.y - ((total - 1) * step) / 2;
+    const fontSize = isCard
+      ? slot.small
+        ? 16
+        : isThreeSets
+        ? 19
+        : 22
+      : slot.small
+      ? 11
+      : isThreeSets
+      ? 11.5
+      : 13;
 
     return (
-      <>
+      <g
+        key={slot.key}
+        fill="var(--venn-text)"
+        textAnchor="middle"
+        fontWeight={slot.bold ? 800 : 700}
+        className="pointer-events-none select-none"
+      >
         {visible.map((txt, idx) => (
           <text
-            key={`${txt}-${idx}`}
-            x={x}
+            key={`${slot.key}-${txt}-${idx}`}
+            x={slot.x}
             y={startY + idx * step}
-            fontSize={isCardinality ? (isThreeSets ? 19 : 22) : isThreeSets ? 11.5 : 13}
-            fontWeight={isCardinality ? 900 : 700}
-            fontFamily={isCardinality ? 'Source Code Pro, monospace' : 'Open Sans, sans-serif'}
+            fontSize={fontSize}
+            fontWeight={isCard ? 900 : slot.bold ? 800 : 700}
+            fontFamily={isCard ? 'Source Code Pro, monospace' : 'Open Sans, sans-serif'}
           >
             {txt}
           </text>
         ))}
-        {lines.length > maxVisible && (
+        {slot.lines.length > slot.maxVisible && (
           <text
-            x={x}
-            y={startY + maxVisible * step}
-            fontSize={isThreeSets ? 10.5 : 12}
+            x={slot.x}
+            y={startY + slot.maxVisible * step}
+            fontSize={slot.small ? 10 : isThreeSets ? 10.5 : 12}
             fontWeight={700}
             fill="var(--venn-text)"
           >
-            +{lines.length - maxVisible} lainnya
+            +{slot.lines.length - slot.maxVisible} lainnya
           </text>
         )}
-      </>
+      </g>
     );
   };
 
-  const isCardinalityMode = isThreeSets
-    ? aOnlyLines.length === 1 &&
-      bOnlyLines.length === 1 &&
-      cOnlyLines.length === 1 &&
-      interLines.length === 1 &&
-      acOnlyLines.length === 1 &&
-      bcOnlyLines.length === 1 &&
-      abcLines.length === 1 &&
-      /^\d+$/.test(aOnlyLines[0]) &&
-      /^\d+$/.test(abcLines[0])
-    : aOnlyLines.length === 1 &&
-      interLines.length === 1 &&
-      bOnlyLines.length === 1 &&
-      /^\d+$/.test(aOnlyLines[0]) &&
-      /^\d+$/.test(interLines[0]) &&
-      /^\d+$/.test(bOnlyLines[0]);
-
-  const aCx = isThreeSets ? 236 : 235;
-  const aCy = isThreeSets ? 156 : 175;
-  const bCx = isThreeSets ? 364 : 365;
-  const bCy = isThreeSets ? 156 : 175;
-  const cCx = 300;
-  const cCy = 260;
-  const radius = isThreeSets ? 96 : 108;
+  const emptyBadgeWidth = layout.emptyBadge
+    ? Math.max(82, layout.emptyBadge.text.length * 7.2 + 22)
+    : 0;
 
   return (
     <svg
@@ -235,93 +270,119 @@ export function VennDiagramSvg({
         </pattern>
 
         <clipPath id={`clip-a-${uid}`}>
-          <circle cx={aCx} cy={aCy} r={radius} />
+          {circleA ? (
+            <motion.circle
+              initial={false}
+              animate={{ cx: circleA.cx, cy: circleA.cy, r: circleA.r }}
+              transition={GEOM_TRANSITION}
+            />
+          ) : (
+            <circle cx={0} cy={0} r={0} />
+          )}
         </clipPath>
         <clipPath id={`clip-b-${uid}`}>
-          <circle cx={bCx} cy={bCy} r={radius} />
+          {circleB ? (
+            <motion.circle
+              initial={false}
+              animate={{ cx: circleB.cx, cy: circleB.cy, r: circleB.r }}
+              transition={GEOM_TRANSITION}
+            />
+          ) : (
+            <circle cx={0} cy={0} r={0} />
+          )}
         </clipPath>
 
-        {/* Disjoint atomic region masks so adjacent active areas cross-fade fluidly without double opacity */}
+        {/* Disjoint atomic region masks dynamically bound to active circle coordinates */}
         {!isThreeSets ? (
           <>
             <mask id={`mask-2-onlyA-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <circle cx={aCx} cy={aCy} r={radius} fill="white" />
-              <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+              <MaskCircle circle={circleA} fill="white" />
+              <MaskCircle circle={circleB} fill="black" />
             </mask>
             <mask id={`mask-2-onlyB-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <circle cx={bCx} cy={bCy} r={radius} fill="white" />
-              <circle cx={aCx} cy={aCy} r={radius} fill="black" />
+              <MaskCircle circle={circleB} fill="white" />
+              <MaskCircle circle={circleA} fill="black" />
             </mask>
             <mask id={`mask-2-bothAB-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <g clipPath={`url(#clip-a-${uid})`}>
-                <circle cx={bCx} cy={bCy} r={radius} fill="white" />
-              </g>
+              {circleA && circleB && (
+                <g clipPath={`url(#clip-a-${uid})`}>
+                  <MaskCircle circle={circleB} fill="white" />
+                </g>
+              )}
             </mask>
             <mask id={`mask-2-outside-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
               <rect x="10" y="10" width="574" height={frameHeight} rx="8" fill="white" />
-              <circle cx={aCx} cy={aCy} r={radius} fill="black" />
-              <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+              <MaskCircle circle={circleA} fill="black" />
+              <MaskCircle circle={circleB} fill="black" />
             </mask>
           </>
         ) : (
           <>
             <mask id={`mask-3-onlyA-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <circle cx={aCx} cy={aCy} r={radius} fill="white" />
-              <circle cx={bCx} cy={bCy} r={radius} fill="black" />
-              <circle cx={cCx} cy={cCy} r={radius} fill="black" />
+              <MaskCircle circle={circleA} fill="white" />
+              <MaskCircle circle={circleB} fill="black" />
+              <MaskCircle circle={circleC} fill="black" />
             </mask>
             <mask id={`mask-3-onlyB-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <circle cx={bCx} cy={bCy} r={radius} fill="white" />
-              <circle cx={aCx} cy={aCy} r={radius} fill="black" />
-              <circle cx={cCx} cy={cCy} r={radius} fill="black" />
+              <MaskCircle circle={circleB} fill="white" />
+              <MaskCircle circle={circleA} fill="black" />
+              <MaskCircle circle={circleC} fill="black" />
             </mask>
             <mask id={`mask-3-onlyC-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <circle cx={cCx} cy={cCy} r={radius} fill="white" />
-              <circle cx={aCx} cy={aCy} r={radius} fill="black" />
-              <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+              <MaskCircle circle={circleC} fill="white" />
+              <MaskCircle circle={circleA} fill="black" />
+              <MaskCircle circle={circleB} fill="black" />
             </mask>
             <mask id={`mask-3-abOnly-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <g clipPath={`url(#clip-a-${uid})`}>
-                <circle cx={bCx} cy={bCy} r={radius} fill="white" />
-              </g>
-              <circle cx={cCx} cy={cCy} r={radius} fill="black" />
+              {circleA && circleB && (
+                <g clipPath={`url(#clip-a-${uid})`}>
+                  <MaskCircle circle={circleB} fill="white" />
+                </g>
+              )}
+              <MaskCircle circle={circleC} fill="black" />
             </mask>
             <mask id={`mask-3-acOnly-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <g clipPath={`url(#clip-a-${uid})`}>
-                <circle cx={cCx} cy={cCy} r={radius} fill="white" />
-              </g>
-              <circle cx={bCx} cy={bCy} r={radius} fill="black" />
+              {circleA && circleC && (
+                <g clipPath={`url(#clip-a-${uid})`}>
+                  <MaskCircle circle={circleC} fill="white" />
+                </g>
+              )}
+              <MaskCircle circle={circleB} fill="black" />
             </mask>
             <mask id={`mask-3-bcOnly-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <g clipPath={`url(#clip-b-${uid})`}>
-                <circle cx={cCx} cy={cCy} r={radius} fill="white" />
-              </g>
-              <circle cx={aCx} cy={aCy} r={radius} fill="black" />
+              {circleB && circleC && (
+                <g clipPath={`url(#clip-b-${uid})`}>
+                  <MaskCircle circle={circleC} fill="white" />
+                </g>
+              )}
+              <MaskCircle circle={circleA} fill="black" />
             </mask>
             <mask id={`mask-3-abc-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
-              <g clipPath={`url(#clip-a-${uid})`}>
-                <g clipPath={`url(#clip-b-${uid})`}>
-                  <circle cx={cCx} cy={cCy} r={radius} fill="white" />
+              {circleA && circleB && circleC && (
+                <g clipPath={`url(#clip-a-${uid})`}>
+                  <g clipPath={`url(#clip-b-${uid})`}>
+                    <MaskCircle circle={circleC} fill="white" />
+                  </g>
                 </g>
-              </g>
+              )}
             </mask>
             <mask id={`mask-3-outside-${uid}`}>
               <rect x="0" y="0" width="600" height={frameHeight + 30} fill="black" />
               <rect x="10" y="10" width="574" height={frameHeight} rx="8" fill="white" />
-              <circle cx={aCx} cy={aCy} r={radius} fill="black" />
-              <circle cx={bCx} cy={bCy} r={radius} fill="black" />
-              <circle cx={cCx} cy={cCy} r={radius} fill="black" />
+              <MaskCircle circle={circleA} fill="black" />
+              <MaskCircle circle={circleB} fill="black" />
+              <MaskCircle circle={circleC} fill="black" />
             </mask>
           </>
         )}
@@ -330,7 +391,7 @@ export function VennDiagramSvg({
       {/* Hard Neo-Brutalist Offset Shadow */}
       <rect x="18" y="18" width="574" height={frameHeight} rx="8" fill="var(--venn-shadow)" />
 
-      {/* Universal Set S Frame (pure white in light mode, obsidian in dark mode) */}
+      {/* Universal Set S Frame */}
       <rect
         x="10"
         y="10"
@@ -342,7 +403,62 @@ export function VennDiagramSvg({
         strokeWidth="3.5"
       />
 
-      {/* Animated Disjoint Sections (fluid opacity cross-fade per region) */}
+      {/* Distinct Intersection Highlight when overlapping & no operation is selected */}
+      {!isThreeSets ? (
+        <motion.g
+          mask={`url(#mask-2-bothAB-${uid})`}
+          initial={false}
+          animate={{ opacity: showIdleOverlapTint ? 1 : 0 }}
+          transition={{ duration: 0.24, ease: 'easeOut' }}
+        >
+          <rect
+            x="10"
+            y="10"
+            width="574"
+            height={frameHeight}
+            rx="8"
+            fill="var(--venn-inter-tint)"
+          />
+        </motion.g>
+      ) : (
+        <>
+          {(['abOnly', 'acOnly', 'bcOnly'] as const).map((regionKey) => (
+            <motion.g
+              key={`idle-${regionKey}`}
+              mask={`url(#mask-3-${regionKey}-${uid})`}
+              initial={false}
+              animate={{ opacity: showIdleOverlapTint ? 1 : 0 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
+            >
+              <rect
+                x="10"
+                y="10"
+                width="574"
+                height={frameHeight}
+                rx="8"
+                fill="var(--venn-inter-tint)"
+              />
+            </motion.g>
+          ))}
+          <motion.g
+            mask={`url(#mask-3-abc-${uid})`}
+            initial={false}
+            animate={{ opacity: showIdleOverlapTint ? 1 : 0 }}
+            transition={{ duration: 0.24, ease: 'easeOut' }}
+          >
+            <rect
+              x="10"
+              y="10"
+              width="574"
+              height={frameHeight}
+              rx="8"
+              fill="var(--venn-inter-triple-tint)"
+            />
+          </motion.g>
+        </>
+      )}
+
+      {/* Animated Disjoint Operation Sections */}
       {!isThreeSets
         ? twoSetList.map(({ key, maskId }, idx) => {
             const isActive = active2Regions.has(key);
@@ -399,6 +515,66 @@ export function VennDiagramSvg({
             );
           })}
 
+      {/* Interactive Region Click Targets (enabled in Simulator) */}
+      {onRegionClick &&
+        (!isThreeSets ? (
+          <g>
+            {[
+              { maskId: `mask-2-outside-${uid}`, hit: 'outside' as const, label: 'Wilayah luar himpunan' },
+              { maskId: `mask-2-onlyA-${uid}`, hit: 'onlyA' as const, label: 'Wilayah A saja' },
+              { maskId: `mask-2-onlyB-${uid}`, hit: 'onlyB' as const, label: 'Wilayah B saja' },
+              { maskId: `mask-2-bothAB-${uid}`, hit: 'inter' as const, label: 'Wilayah irisan A dan B' },
+            ].map((item) => (
+              <g
+                key={`hit-2-${item.hit}`}
+                mask={`url(#${item.maskId})`}
+                onClick={() => onRegionClick(item.hit)}
+                className="cursor-pointer opacity-0 hover:opacity-100 transition-opacity duration-150"
+              >
+                <title>{item.label}</title>
+                <rect
+                  x="10"
+                  y="10"
+                  width="574"
+                  height={frameHeight}
+                  rx="8"
+                  fill="rgba(59, 130, 246, 0.16)"
+                />
+              </g>
+            ))}
+          </g>
+        ) : (
+          <g>
+            {[
+              { key: 'outside', maskId: `mask-3-outside-${uid}`, hit: 'outside' as const, label: 'Wilayah luar himpunan' },
+              { key: 'onlyA', maskId: `mask-3-onlyA-${uid}`, hit: 'onlyA' as const, label: 'Wilayah A saja' },
+              { key: 'onlyB', maskId: `mask-3-onlyB-${uid}`, hit: 'onlyB' as const, label: 'Wilayah B saja' },
+              { key: 'onlyC', maskId: `mask-3-onlyC-${uid}`, hit: 'onlyC' as const, label: 'Wilayah C saja' },
+              { key: 'abOnly', maskId: `mask-3-abOnly-${uid}`, hit: 'inter' as const, label: 'Wilayah irisan' },
+              { key: 'acOnly', maskId: `mask-3-acOnly-${uid}`, hit: 'inter' as const, label: 'Wilayah irisan' },
+              { key: 'bcOnly', maskId: `mask-3-bcOnly-${uid}`, hit: 'inter' as const, label: 'Wilayah irisan' },
+              { key: 'abc', maskId: `mask-3-abc-${uid}`, hit: 'inter' as const, label: 'Wilayah irisan A, B, dan C' },
+            ].map((item) => (
+              <g
+                key={`hit-3-${item.key}`}
+                mask={`url(#${item.maskId})`}
+                onClick={() => onRegionClick(item.hit)}
+                className="cursor-pointer opacity-0 hover:opacity-100 transition-opacity duration-150"
+              >
+                <title>{item.label}</title>
+                <rect
+                  x="10"
+                  y="10"
+                  width="574"
+                  height={frameHeight}
+                  rx="8"
+                  fill="rgba(59, 130, 246, 0.16)"
+                />
+              </g>
+            ))}
+          </g>
+        ))}
+
       {/* Dynamic Semesta Badge (S = count) */}
       <rect
         x="20"
@@ -422,122 +598,109 @@ export function VennDiagramSvg({
         {semestaLabel}
       </text>
 
-      {/* Permanent Thick Circle Outlines with Responsive Emphasis */}
-      <motion.circle
-        cx={aCx}
-        cy={aCy}
-        r={radius}
-        fill="none"
-        stroke="var(--venn-stroke)"
-        initial={false}
-        animate={{ strokeWidth: emphasizeA ? 4.5 : 3.5 }}
-        transition={{ duration: 0.22, ease: 'easeOut' }}
-      />
-      <motion.circle
-        cx={bCx}
-        cy={bCy}
-        r={radius}
-        fill="none"
-        stroke="var(--venn-stroke)"
-        initial={false}
-        animate={{ strokeWidth: emphasizeB ? 4.5 : 3.5 }}
-        transition={{ duration: 0.22, ease: 'easeOut' }}
-      />
-      {isThreeSets && (
+      {/* Empty Set Status Badge when one or more sets are ∅ */}
+      {layout.emptyBadge && !layout.allEmptyLabel && (
+        <g>
+          <rect
+            x={574 - emptyBadgeWidth}
+            y="20"
+            width={emptyBadgeWidth}
+            height="28"
+            rx="5"
+            fill="#BAE6FD"
+            stroke="var(--venn-stroke)"
+            strokeWidth="2.5"
+          />
+          <text
+            x={574 - emptyBadgeWidth / 2}
+            y="38.5"
+            textAnchor="middle"
+            fill="#000000"
+            fontFamily="Source Code Pro, monospace"
+            fontSize="12"
+            fontWeight="700"
+          >
+            {layout.emptyBadge.text}
+          </text>
+        </g>
+      )}
+
+      {/* All Sets Empty State */}
+      {layout.allEmptyLabel && (
+        <g>
+          <rect
+            x="140"
+            y={isThreeSets ? 150 : 128}
+            width="320"
+            height="86"
+            rx="8"
+            fill="var(--venn-frame-bg)"
+            stroke="var(--venn-stroke)"
+            strokeWidth="2.5"
+            strokeDasharray="6 4"
+          />
+          <text
+            x="300"
+            y={isThreeSets ? 186 : 164}
+            textAnchor="middle"
+            fill="var(--venn-text)"
+            fontFamily="Source Code Pro, monospace"
+            fontSize="16"
+            fontWeight="900"
+          >
+            {layout.allEmptyLabel}
+          </text>
+          <text
+            x="300"
+            y={isThreeSets ? 210 : 188}
+            textAnchor="middle"
+            fill="var(--venn-text)"
+            fontFamily="Open Sans, sans-serif"
+            fontSize="12"
+            fontWeight="600"
+          >
+            Semua himpunan sedang kosong (belum ada anggota).
+          </text>
+        </g>
+      )}
+
+      {/* Permanent Animated Circle Outlines */}
+      {layout.visualCircles.map((circle) => (
         <motion.circle
-          cx={cCx}
-          cy={cCy}
-          r={radius}
+          key={circle.key}
           fill="none"
           stroke="var(--venn-stroke)"
+          className="pointer-events-none"
           initial={false}
-          animate={{ strokeWidth: emphasizeC ? 4.5 : 3.5 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          animate={{
+            cx: circle.cx,
+            cy: circle.cy,
+            r: circle.r,
+            strokeWidth: circle.emphasize ? 4.5 : 3.5,
+          }}
+          transition={GEOM_TRANSITION}
         />
-      )}
+      ))}
 
-      {/* Set Titles */}
-      <text
-        x={isThreeSets ? 142 : 175}
-        y={isThreeSets ? 52 : 52}
-        textAnchor="middle"
-        fill="var(--venn-text)"
-        fontFamily="Nunito Sans, sans-serif"
-        fontSize={isThreeSets ? 14 : 15}
-        fontWeight="900"
-      >
-        {labelA}
-      </text>
-      <text
-        x={isThreeSets ? 458 : 425}
-        y={isThreeSets ? 52 : 52}
-        textAnchor="middle"
-        fill="var(--venn-text)"
-        fontFamily="Nunito Sans, sans-serif"
-        fontSize={isThreeSets ? 14 : 15}
-        fontWeight="900"
-      >
-        {labelB}
-      </text>
-      {isThreeSets && (
+      {/* Dynamic Circle Labels */}
+      {layout.visualCircles.map((circle) => (
         <text
-          x="194"
-          y="366"
-          textAnchor="end"
+          key={`label-${circle.key}`}
+          x={circle.labelX}
+          y={circle.labelY}
+          textAnchor={circle.labelAnchor}
           fill="var(--venn-text)"
           fontFamily="Nunito Sans, sans-serif"
-          fontSize="14"
+          fontSize={circle.r < 75 ? 12.5 : isThreeSets ? 14 : 15}
           fontWeight="900"
+          className="pointer-events-none select-none"
         >
-          {labelC}
+          {circle.label}
         </text>
-      )}
+      ))}
 
       {/* Region Members / Cardinalities */}
-      {!isThreeSets ? (
-        <>
-          <g fill="var(--venn-text)" textAnchor="middle">
-            {renderLines(aOnlyLines, 170, 180, isCardinalityMode, 4)}
-          </g>
-          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
-            {renderLines(interLines, 300, 180, isCardinalityMode, 4)}
-          </g>
-          <g fill="var(--venn-text)" textAnchor="middle">
-            {renderLines(bOnlyLines, 430, 180, isCardinalityMode, 4)}
-          </g>
-        </>
-      ) : (
-        <>
-          {/* A only */}
-          <g fill="var(--venn-text)" textAnchor="middle">
-            {renderLines(aOnlyLines, 192, 134, isCardinalityMode, 3)}
-          </g>
-          {/* B only */}
-          <g fill="var(--venn-text)" textAnchor="middle">
-            {renderLines(bOnlyLines, 408, 134, isCardinalityMode, 3)}
-          </g>
-          {/* C only */}
-          <g fill="var(--venn-text)" textAnchor="middle">
-            {renderLines(cOnlyLines, 300, 304, isCardinalityMode, 3)}
-          </g>
-          {/* A ∩ B only */}
-          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
-            {renderLines(interLines, 300, 114, isCardinalityMode, 2)}
-          </g>
-          {/* A ∩ C only */}
-          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
-            {renderLines(acOnlyLines, 232, 224, isCardinalityMode, 2)}
-          </g>
-          {/* B ∩ C only */}
-          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="800">
-            {renderLines(bcOnlyLines, 368, 224, isCardinalityMode, 2)}
-          </g>
-          {/* A ∩ B ∩ C */}
-          <g fill="var(--venn-text)" textAnchor="middle" fontWeight="900">
-            {renderLines(abcLines, 300, 190, isCardinalityMode, 2)}
-          </g>
-        </>
-      )}
+      {layout.textSlots.map(renderSlot)}
 
       {outsideText && (
         <text
@@ -548,6 +711,7 @@ export function VennDiagramSvg({
           fontFamily="Open Sans, sans-serif"
           fontSize="12"
           fontWeight="700"
+          className="pointer-events-none select-none"
         >
           {outsideText}
         </text>

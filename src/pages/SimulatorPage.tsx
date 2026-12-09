@@ -1,7 +1,8 @@
 import { useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Modal } from '../components/Modal';
 import { OperationSelector } from '../components/OperationSelector';
-import { VennDiagramSvg } from '../components/VennDiagramSvg';
+import { SensoryToggleButtons } from '../components/SensoryToggleButtons';
+import { VennDiagramSvg, type VennRegionHit } from '../components/VennDiagramSvg';
 import {
   DEFAULT_SIMULATOR_CONFIG,
   SIMULATOR_PRESETS,
@@ -9,14 +10,26 @@ import {
 } from '../data/simulatorPresets';
 import type { SemestaMode, SetOperation, SimulatorConfig, SimulatorPreset } from '../types/bayanset';
 import {
+  feedbackVennMemberAdd,
+  feedbackVennMemberRemove,
+  feedbackVennModeOrPreset,
+  feedbackVennOperation,
+  feedbackVennReset,
+  feedbackVennWarning,
+} from '../utils/sensoryFeedback';
+import {
   buildShareableSimulatorUrl,
   exportSimulatorConfigJson,
   parseSimulatorConfigJson,
 } from '../utils/simulatorShare';
+import type { SensoryPrefs } from '../utils/storage';
 
 interface SimulatorPageProps {
   config: SimulatorConfig;
   customPresets: SimulatorPreset[];
+  sensoryPrefs: SensoryPrefs;
+  onToggleSound: () => void;
+  onToggleHaptics: () => void;
   onChangeConfig: (next: SimulatorConfig) => void;
   onAddCustomPreset: (preset: SimulatorPreset) => void;
   onDeleteCustomPreset: (presetId: string) => void;
@@ -47,9 +60,179 @@ function parseList(raw: string): string[] {
   );
 }
 
+interface SubsetPairRelation {
+  key: string;
+  pairLabel: string;
+  hasSubset: boolean;
+  badgeText: string;
+  badgeBgClass: string;
+  cardBgClass: string;
+  formulaText: string;
+  explanation: string;
+}
+
+function formatMemberSample(items: string[]): string {
+  if (items.length === 0) return '';
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} dan ${items[1]}`;
+  return `${items[0]}, ${items[1]} (+${items.length - 2} lainnya)`;
+}
+
+function evaluateSubsetPairMembers(
+  leftName: string,
+  leftSet: string[],
+  rightName: string,
+  rightSet: string[]
+): SubsetPairRelation {
+  const leftInRight = leftSet.every((x) => rightSet.includes(x));
+  const rightInLeft = rightSet.every((x) => leftSet.includes(x));
+  const leftOnly = leftSet.filter((x) => !rightSet.includes(x));
+  const rightOnly = rightSet.filter((x) => !leftSet.includes(x));
+  const bothEmpty = leftSet.length === 0 && rightSet.length === 0;
+  const pairLabel = `Himpunan ${leftName} & ${rightName}`;
+
+  if (leftInRight && rightInLeft) {
+    return {
+      key: `${leftName}-${rightName}`,
+      pairLabel,
+      hasSubset: true,
+      badgeText: bothEmpty ? `${leftName} = ${rightName} = ∅` : `${leftName} = ${rightName}`,
+      badgeBgClass: 'bg-[#A3E635]',
+      cardBgClass: 'bg-[#DCFCE7]/70',
+      formulaText: `${leftName} ⊆ ${rightName}  dan  ${rightName} ⊆ ${leftName}`,
+      explanation: bothEmpty
+        ? 'Kedua himpunan kosong (∅), sehingga saling menjadi himpunan bagian.'
+        : `Semua anggota ${leftName} dan ${rightName} sama persis (saling subset, bukan subset sejati).`,
+    };
+  }
+
+  if (leftInRight) {
+    return {
+      key: `${leftName}-${rightName}`,
+      pairLabel,
+      hasSubset: true,
+      badgeText: `${leftName} ⊂ ${rightName}`,
+      badgeBgClass: 'bg-[#A3E635]',
+      cardBgClass: 'bg-[#DCFCE7]/70',
+      formulaText: `${leftName} ⊆ ${rightName},  ${leftName} ⊂ ${rightName},  ${rightName} ⊈ ${leftName}`,
+      explanation:
+        leftSet.length === 0
+          ? `${leftName} = ∅. Himpunan kosong selalu menjadi himpunan bagian sejati dari himpunan tak kosong.`
+          : `Setiap anggota ${leftName} ada di ${rightName}, sementara ${formatMemberSample(rightOnly)} di ${rightName} tidak ada di ${leftName}.`,
+    };
+  }
+
+  if (rightInLeft) {
+    return {
+      key: `${leftName}-${rightName}`,
+      pairLabel,
+      hasSubset: true,
+      badgeText: `${rightName} ⊂ ${leftName}`,
+      badgeBgClass: 'bg-[#FFEE32]',
+      cardBgClass: 'bg-[#FFF9E6]',
+      formulaText: `${rightName} ⊆ ${leftName},  ${rightName} ⊂ ${leftName},  ${leftName} ⊈ ${rightName}`,
+      explanation:
+        rightSet.length === 0
+          ? `${rightName} = ∅. Himpunan kosong selalu menjadi himpunan bagian sejati dari himpunan tak kosong.`
+          : `Setiap anggota ${rightName} ada di ${leftName}, sementara ${formatMemberSample(leftOnly)} di ${leftName} tidak ada di ${rightName}.`,
+    };
+  }
+
+  const disjoint = leftSet.every((x) => !rightSet.includes(x));
+  return {
+    key: `${leftName}-${rightName}`,
+    pairLabel,
+    hasSubset: false,
+    badgeText: disjoint ? 'Saling Lepas (⊈)' : 'Bukan Subset (⊈)',
+    badgeBgClass: 'bg-[#BAE6FD]',
+    cardBgClass: 'bg-[#FFFDF5]',
+    formulaText: `${leftName} ⊈ ${rightName}  dan  ${rightName} ⊈ ${leftName}`,
+    explanation: disjoint
+      ? `Tidak ada anggota bersama (${leftName} ∩ ${rightName} = ∅), sehingga tidak saling menjadi himpunan bagian.`
+      : `Ada ${formatMemberSample(leftOnly)} yang hanya di ${leftName} serta ${formatMemberSample(rightOnly)} yang hanya di ${rightName}.`,
+  };
+}
+
+function evaluateSubsetPairCardinality(
+  leftName: string,
+  nLeft: number,
+  rightName: string,
+  nRight: number,
+  nInter: number
+): SubsetPairRelation {
+  const leftInRight = nInter === nLeft;
+  const rightInLeft = nInter === nRight;
+  const pairLabel = `Himpunan ${leftName} & ${rightName}`;
+
+  if (leftInRight && rightInLeft) {
+    return {
+      key: `${leftName}-${rightName}`,
+      pairLabel,
+      hasSubset: true,
+      badgeText: nLeft === 0 ? `${leftName} = ${rightName} = ∅` : `${leftName} = ${rightName}`,
+      badgeBgClass: 'bg-[#A3E635]',
+      cardBgClass: 'bg-[#DCFCE7]/70',
+      formulaText: `${leftName} ⊆ ${rightName}  dan  ${rightName} ⊆ ${leftName}`,
+      explanation:
+        nLeft === 0
+          ? 'Kardinalitas kedua himpunan nol (∅), sehingga saling menjadi himpunan bagian.'
+          : `Seluruh anggota ${leftName} dan ${rightName} beririsan penuh (n(${leftName}) = n(${rightName}) = n(${leftName} ∩ ${rightName}) = ${nLeft}).`,
+    };
+  }
+
+  if (leftInRight) {
+    return {
+      key: `${leftName}-${rightName}`,
+      pairLabel,
+      hasSubset: true,
+      badgeText: `${leftName} ⊂ ${rightName}`,
+      badgeBgClass: 'bg-[#A3E635]',
+      cardBgClass: 'bg-[#DCFCE7]/70',
+      formulaText: `${leftName} ⊆ ${rightName},  ${leftName} ⊂ ${rightName},  ${rightName} ⊈ ${leftName}`,
+      explanation:
+        nLeft === 0
+          ? `n(${leftName}) = 0 (himpunan kosong ∅), sehingga ${leftName} ⊂ ${rightName}.`
+          : `n(${leftName} ∩ ${rightName}) = n(${leftName}) = ${nLeft}, sehingga seluruh anggota ${leftName} termuat di ${rightName}.`,
+    };
+  }
+
+  if (rightInLeft) {
+    return {
+      key: `${leftName}-${rightName}`,
+      pairLabel,
+      hasSubset: true,
+      badgeText: `${rightName} ⊂ ${leftName}`,
+      badgeBgClass: 'bg-[#FFEE32]',
+      cardBgClass: 'bg-[#FFF9E6]',
+      formulaText: `${rightName} ⊆ ${leftName},  ${rightName} ⊂ ${leftName},  ${leftName} ⊈ ${rightName}`,
+      explanation:
+        nRight === 0
+          ? `n(${rightName}) = 0 (himpunan kosong ∅), sehingga ${rightName} ⊂ ${leftName}.`
+          : `n(${leftName} ∩ ${rightName}) = n(${rightName}) = ${nRight}, sehingga seluruh anggota ${rightName} termuat di ${leftName}.`,
+    };
+  }
+
+  const disjoint = nInter === 0 && nLeft > 0 && nRight > 0;
+  return {
+    key: `${leftName}-${rightName}`,
+    pairLabel,
+    hasSubset: false,
+    badgeText: disjoint ? 'Saling Lepas (⊈)' : 'Bukan Subset (⊈)',
+    badgeBgClass: 'bg-[#BAE6FD]',
+    cardBgClass: 'bg-[#FFFDF5]',
+    formulaText: `${leftName} ⊈ ${rightName}  dan  ${rightName} ⊈ ${leftName}`,
+    explanation: disjoint
+      ? `Nilai irisan n(${leftName} ∩ ${rightName}) = 0, sehingga kedua himpunan saling lepas.`
+      : `Terdapat ${nLeft - nInter} anggota di ${leftName} saja dan ${nRight - nInter} anggota di ${rightName} saja.`,
+  };
+}
+
 export function SimulatorPage({
   config,
   customPresets,
+  sensoryPrefs,
+  onToggleSound,
+  onToggleHaptics,
   onChangeConfig,
   onAddCustomPreset,
   onDeleteCustomPreset,
@@ -199,6 +382,31 @@ export function SimulatorPage({
   else if (config.op === 'compB') cardResult = Math.max(0, config.cardNs - config.cardNb);
   else if (config.op === 'compC') cardResult = Math.max(0, config.cardNs - config.cardNc);
 
+  const subsetRelations: SubsetPairRelation[] = (() => {
+    if (config.mode === 'anggota') {
+      const pairs: SubsetPairRelation[] = [
+        evaluateSubsetPairMembers('A', config.setA, 'B', config.setB),
+      ];
+      if (isThreeSets) {
+        pairs.push(evaluateSubsetPairMembers('A', config.setA, 'C', activeSetC));
+        pairs.push(evaluateSubsetPairMembers('B', config.setB, 'C', activeSetC));
+      }
+      return pairs;
+    }
+
+    if (cardinalityError) return [];
+    const pairs: SubsetPairRelation[] = [
+      evaluateSubsetPairCardinality('A', config.cardNa, 'B', config.cardNb, config.cardNab),
+    ];
+    if (isThreeSets) {
+      pairs.push(evaluateSubsetPairCardinality('A', config.cardNa, 'C', config.cardNc, config.cardNac));
+      pairs.push(evaluateSubsetPairCardinality('B', config.cardNb, 'C', config.cardNc, config.cardNbc));
+    }
+    return pairs;
+  })();
+
+  const activeSubsetCount = subsetRelations.filter((rel) => rel.hasSubset).length;
+
   const addMembers = (target: 'A' | 'B' | 'C' | 'S') => {
     const rawText =
       target === 'A' ? inputA : target === 'B' ? inputB : target === 'C' ? inputC : inputS;
@@ -231,6 +439,11 @@ export function SimulatorPage({
       hitLimit ? `Batas maksimal Himpunan ${target} adalah ${maxLen} anggota agar diagram tetap terbaca jelas.` : ''
     );
     clearFn('');
+    if (hitLimit && currentArr.length === config[key].length) {
+      feedbackVennWarning(sensoryPrefs);
+    } else {
+      feedbackVennMemberAdd(sensoryPrefs);
+    }
     onChangeConfig({
       ...config,
       [key]: currentArr,
@@ -247,6 +460,7 @@ export function SimulatorPage({
 
   const removeMember = (target: 'A' | 'B' | 'C' | 'S', item: string) => {
     setLimitNotice('');
+    feedbackVennMemberRemove(sensoryPrefs);
     const key =
       target === 'A' ? 'setA' : target === 'B' ? 'setB' : target === 'C' ? 'setC' : 'setS';
     onChangeConfig({
@@ -259,6 +473,7 @@ export function SimulatorPage({
   const handleSetCountChange = (nextCount: 2 | 3) => {
     if (nextCount === config.setCount) return;
     setLimitNotice('');
+    feedbackVennModeOrPreset(sensoryPrefs);
     const nextOp =
       nextCount === 2 && (config.op === 'diffCA' || config.op === 'compC') ? null : config.op;
     onChangeConfig({
@@ -275,6 +490,7 @@ export function SimulatorPage({
 
   const applyPreset = (preset: SimulatorPreset) => {
     setLimitNotice('');
+    feedbackVennModeOrPreset(sensoryPrefs);
     onChangeConfig({
       setCount: preset.setCount ?? 2,
       mode: preset.mode,
@@ -305,6 +521,7 @@ export function SimulatorPage({
     setInputB('');
     setInputC('');
     setInputS('');
+    feedbackVennReset(sensoryPrefs);
     onChangeConfig({
       ...DEFAULT_SIMULATOR_CONFIG,
       op: null,
@@ -318,7 +535,33 @@ export function SimulatorPage({
 
   const handleToggleOperation = (op: SetOperation) => {
     const nextOp = config.op === op ? null : op;
+    feedbackVennOperation(sensoryPrefs, nextOp !== null);
     onChangeConfig({ ...config, op: nextOp });
+  };
+
+  const handleVennRegionClick = (region: VennRegionHit) => {
+    if (region === 'outside') {
+      if (config.op !== null) {
+        feedbackVennOperation(sensoryPrefs, false);
+        onChangeConfig({ ...config, op: null });
+      } else {
+        feedbackVennMemberRemove(sensoryPrefs);
+      }
+      return;
+    }
+
+    const mappedOp: SetOperation =
+      region === 'onlyA'
+        ? 'diffAB'
+        : region === 'onlyB'
+        ? 'diffBA'
+        : region === 'onlyC'
+        ? isThreeSets
+          ? 'diffCA'
+          : 'inter'
+        : 'inter';
+
+    handleToggleOperation(mappedOp);
   };
 
   const openPresetModal = () => {
@@ -482,6 +725,11 @@ export function SimulatorPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-sm">
+            <SensoryToggleButtons
+              prefs={sensoryPrefs}
+              onToggleSound={onToggleSound}
+              onToggleHaptics={onToggleHaptics}
+            />
             <button
               type="button"
               onClick={openShareModal}
@@ -540,6 +788,9 @@ export function SimulatorPage({
                     type="button"
                     aria-pressed={config.mode === 'anggota'}
                     onClick={() => {
+                      if (config.mode !== 'anggota') {
+                        feedbackVennModeOrPreset(sensoryPrefs);
+                      }
                       onChangeConfig({ ...config, mode: 'anggota' });
                     }}
                     className={`min-h-[40px] px-lg py-xs rounded-sm border-2 font-headline font-extrabold text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
@@ -554,6 +805,9 @@ export function SimulatorPage({
                     type="button"
                     aria-pressed={config.mode === 'kardinalitas'}
                     onClick={() => {
+                      if (config.mode !== 'kardinalitas') {
+                        feedbackVennModeOrPreset(sensoryPrefs);
+                      }
                       onChangeConfig({ ...config, mode: 'kardinalitas' });
                     }}
                     className={`min-h-[40px] px-lg py-xs rounded-sm border-2 font-headline font-extrabold text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
@@ -689,6 +943,9 @@ export function SimulatorPage({
                         aria-pressed={config.semestaMode === 'auto'}
                         onClick={() => {
                           setLimitNotice('');
+                          if (config.semestaMode !== 'auto') {
+                            feedbackVennModeOrPreset(sensoryPrefs);
+                          }
                           onChangeConfig({ ...config, semestaMode: 'auto' });
                         }}
                         className={`min-h-[40px] px-sm py-xs rounded-sm border-2 font-headline font-extrabold text-label-md text-center transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
@@ -704,6 +961,9 @@ export function SimulatorPage({
                         aria-pressed={config.semestaMode === 'manual'}
                         onClick={() => {
                           setLimitNotice('');
+                          if (config.semestaMode !== 'manual') {
+                            feedbackVennModeOrPreset(sensoryPrefs);
+                          }
                           onChangeConfig({
                             ...config,
                             semestaMode: 'manual',
@@ -1147,6 +1407,16 @@ export function SimulatorPage({
                 <div className="flex flex-wrap items-center justify-between gap-sm">
                   <h2 className="font-headline font-black text-title-md text-black">Visualisasi Diagram Venn</h2>
                   <div className="flex flex-wrap items-center gap-md text-label-md font-label font-extrabold text-black">
+                    {config.op === null && (
+                      <span className="inline-flex items-center gap-xs">
+                        <span
+                          className="w-4 h-4 rounded-sm border-2 border-black inline-block"
+                          style={{ backgroundColor: 'var(--venn-inter-tint)' }}
+                          aria-hidden="true"
+                        />
+                        Area Irisan
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-xs">
                       <span
                         className="w-4 h-4 rounded-sm border-2 border-black inline-block"
@@ -1169,9 +1439,10 @@ export function SimulatorPage({
                   </div>
                 </div>
 
-                <div className="bg-[#FFFDF5] border-[2.5px] border-black rounded-lg p-sm md:p-md">
+                <div className="bg-[#FFFDF5] border-[2.5px] border-black rounded-lg p-sm md:p-md flex flex-col gap-xs">
                   <VennDiagramSvg
                     setCount={config.setCount}
+                    mode={config.mode}
                     highlightOp={config.op ?? 'none'}
                     semestaCount={semestaCountDisplay}
                     labelA={config.labelA}
@@ -1209,7 +1480,11 @@ export function SimulatorPage({
                           : undefined
                         : `Di luar himpunan: ${cardOutside}`
                     }
+                    onRegionClick={handleVennRegionClick}
                   />
+                  <span className="font-label font-semibold text-label-sm text-black/70 text-center">
+                    Tip: Klik langsung area A, B{isThreeSets ? ', C' : ''}, atau bagian irisan pada diagram untuk menyorot operasi.
+                  </span>
                 </div>
               </div>
 
@@ -1253,6 +1528,79 @@ export function SimulatorPage({
                   </div>
                 )}
               </article>
+
+              {/* Panel Deteksi Real-Time Himpunan Bagian (Subset) */}
+              <section
+                aria-label="Status relasi himpunan bagian"
+                className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-sm">
+                  <div className="flex items-center gap-sm min-w-0">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#FFEE32] border-2 border-black shrink-0">
+                      <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
+                        join_inner
+                      </span>
+                    </span>
+                    <h2 className="font-headline font-black text-title-lg text-black">
+                      Cek Relasi Himpunan Bagian (Subset)
+                    </h2>
+                  </div>
+                  <span
+                    className={`px-md py-xs rounded-full border-2 border-black font-label font-extrabold text-label-md text-black ${
+                      cardinalityError
+                        ? 'bg-[#FECDD3] shadow-[2px_2px_0px_#000]'
+                        : activeSubsetCount > 0
+                        ? 'bg-[#A3E635] shadow-[2px_2px_0px_#000]'
+                        : 'bg-[#FFF9E6]'
+                    }`}
+                  >
+                    {cardinalityError
+                      ? 'Menunggu Input Valid'
+                      : !isThreeSets
+                      ? subsetRelations[0]?.badgeText
+                      : activeSubsetCount > 0
+                      ? `${activeSubsetCount} Relasi Subset Terdeteksi`
+                      : 'Tidak Ada Relasi Subset'}
+                  </span>
+                </div>
+
+                {cardinalityError ? (
+                  <div className="p-md rounded-lg bg-[#FECDD3] border-[2.5px] border-black flex items-start gap-sm">
+                    <span className="material-symbols-outlined text-[18px] text-black shrink-0" aria-hidden="true">
+                      info
+                    </span>
+                    <p className="font-body font-medium text-body-md text-black text-pretty">
+                      Perbaiki nilai kardinalitas di panel kiri agar relasi himpunan bagian dapat dievaluasi secara otomatis.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-sm">
+                    {subsetRelations.map((rel) => (
+                      <div
+                        key={rel.key}
+                        className={`p-md rounded-lg ${rel.cardBgClass} border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-xs">
+                          <span className="font-headline font-black text-label-lg text-black">
+                            {rel.pairLabel}
+                          </span>
+                          <span
+                            className={`px-sm py-0.5 rounded-full ${rel.badgeBgClass} border-2 border-black font-math font-bold text-math-md text-black`}
+                          >
+                            {rel.badgeText}
+                          </span>
+                        </div>
+                        <p className="font-math font-bold text-math-md text-black break-words">
+                          {rel.formulaText}
+                        </p>
+                        <p className="font-body font-medium text-body-md text-black/85 text-pretty">
+                          {rel.explanation}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
 
               {/* Panel Penjelasan Status Keanggotaan */}
               <section className="bg-white border-[3px] border-black rounded-xl shadow-[6px_6px_0px_#000] p-xl flex flex-col gap-md">

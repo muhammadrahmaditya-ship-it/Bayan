@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { VennDiagramSvg } from '../components/VennDiagramSvg';
 import { SUBMATERI_LIST } from '../data/materiData';
 import type { AppPage, SimulatorConfig } from '../types/bayanset';
+import { feedbackQuickCheck, feedbackQuizSelect } from '../utils/sensoryFeedback';
+import type { SensoryPrefs } from '../utils/storage';
 
 interface MateriPageProps {
   activeSubmateriId: number;
   completedIds: number[];
+  sensoryPrefs: SensoryPrefs;
   onSelectSubmateri: (id: number) => void;
   onMarkCompleted: (id: number) => void;
   onToggleCompleted: (id: number) => void;
@@ -18,6 +21,7 @@ const GROUP_NUMBERS = [1, 2, 3, 4, 5, 6];
 export function MateriPage({
   activeSubmateriId,
   completedIds,
+  sensoryPrefs,
   onSelectSubmateri,
   onMarkCompleted,
   onToggleCompleted,
@@ -36,6 +40,7 @@ export function MateriPage({
   const isCompleted = completedIds.includes(current.id);
 
   const handleSelectOption = (slot: 'q1' | 'q2', val: string) => {
+    feedbackQuizSelect(sensoryPrefs);
     setAnswersBySub((prev) => ({
       ...prev,
       [current.id]: {
@@ -48,6 +53,7 @@ export function MateriPage({
   const handleCheckQuickCheck = () => {
     const [q1, q2] = current.quickCheck;
     if (!currentAnswers.q1 || !currentAnswers.q2) {
+      feedbackQuickCheck(sensoryPrefs, false, true);
       setFeedbackBySub((prev) => ({
         ...prev,
         [current.id]: { status: 'incomplete', score: 0 },
@@ -58,6 +64,8 @@ export function MateriPage({
     const score =
       (currentAnswers.q1 === q1.correctValue ? 1 : 0) +
       (currentAnswers.q2 === q2.correctValue ? 1 : 0);
+
+    feedbackQuickCheck(sensoryPrefs, score === 2, false);
 
     setFeedbackBySub((prev) => ({
       ...prev,
@@ -123,7 +131,9 @@ export function MateriPage({
                   <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
                     menu_book
                   </span>
-                  <span className="font-headline font-black text-title-md">Daftar Materi (8 Submateri)</span>
+                  <span className="font-headline font-black text-title-md">
+                    Daftar Materi ({SUBMATERI_LIST.length} Submateri)
+                  </span>
                 </span>
                 <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
                   {mobileTocOpen ? 'expand_less' : 'expand_more'}
@@ -287,7 +297,7 @@ export function MateriPage({
               </p>
 
               {/* Mathematical Notation Box */}
-              <div className="p-lg rounded-lg bg-[#FFF9E6] border-[3px] border-black shadow-[4px_4px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div className="p-lg rounded-lg bg-[#FFF9E6] border-[3px] border-black shadow-[4px_4px_0px_#000] grid grid-cols-1 sm:grid-cols-2 items-start sm:items-center gap-md">
                 <div className="flex flex-col gap-xs min-w-0">
                   <span className="font-label font-extrabold text-label-md text-black/75">
                     Notasi Matematis
@@ -299,6 +309,50 @@ export function MateriPage({
                   <p className="font-body font-semibold text-body-md text-black text-pretty break-words">{current.mathReadAs}</p>
                 </div>
               </div>
+
+              {current.notationBreakdown && current.notationBreakdown.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
+                  {current.notationBreakdown.map((item) => (
+                    <article
+                      key={item.symbol}
+                      className={`p-md rounded-lg ${item.bgClass} border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-xs min-w-0`}
+                    >
+                      <span className="self-start px-sm py-0.5 rounded-sm bg-white border-2 border-black font-math font-bold text-math-md text-black">
+                        {item.symbol}
+                      </span>
+                      <h3 className="font-headline font-black text-title-md text-black text-pretty">
+                        {item.title}
+                      </h3>
+                      <p className="font-body font-medium text-body-md text-black text-pretty">
+                        {item.description}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {current.edgeCaseNotes && current.edgeCaseNotes.length > 0 && (
+                <div className="p-lg rounded-lg bg-[#FFFDF5] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-sm">
+                  <div className="flex items-center gap-xs">
+                    <span className="material-symbols-outlined text-[18px] text-black" aria-hidden="true">
+                      rule
+                    </span>
+                    <h3 className="font-headline font-black text-title-md text-black">
+                      Kasus Khusus yang Perlu Diingat
+                    </h3>
+                  </div>
+                  <ul className="flex flex-col gap-xs font-body font-medium text-body-md text-black text-pretty">
+                    {current.edgeCaseNotes.map((note) => (
+                      <li key={note} className="flex items-start gap-xs">
+                        <span className="font-black text-black shrink-0" aria-hidden="true">
+                          •
+                        </span>
+                        <span>{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
 
             {/* Blok Contoh Konkret & Visualisasi */}
@@ -379,7 +433,7 @@ export function MateriPage({
                 <button
                   type="button"
                   onClick={() => onLaunchSimulatorWithConfig(current.simulatorLaunch)}
-                  className="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-[#FFEE32] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                  className="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-[#FFEE32] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg text-center sm:whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                 >
                   <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                     play_arrow
@@ -614,7 +668,7 @@ export function MateriPage({
                 type="button"
                 disabled={!prevSubmateri}
                 onClick={() => prevSubmateri && onSelectSubmateri(prevSubmateri.id)}
-                className={`inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
+                className={`inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md border-[3px] border-black font-headline font-black text-label-lg text-center sm:whitespace-nowrap transition-all duration-state-change ${
                   prevSubmateri
                     ? 'bg-white text-black shadow-[4px_4px_0px_#000] hover:bg-[#BAE6FD] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black'
                     : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
@@ -627,7 +681,7 @@ export function MateriPage({
                 <button
                   type="button"
                   onClick={() => onNavigate('kuis')}
-                  className="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-[#F472B6] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                  className="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-md bg-[#F472B6] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg text-center sm:whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                 >
                   <span>Uji Pemahaman (Kuis)</span>
                 </button>
@@ -636,7 +690,7 @@ export function MateriPage({
                   <button
                     type="button"
                     onClick={() => onSelectSubmateri(nextSubmateri.id)}
-                    className="inline-flex items-center justify-center min-h-[44px] px-xl py-md rounded-md bg-[#FFEE32] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                    className="inline-flex items-center justify-center min-h-[44px] px-xl py-md rounded-md bg-[#FFEE32] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg text-center sm:whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                   >
                     <span>Submateri Berikutnya →</span>
                   </button>
@@ -644,7 +698,7 @@ export function MateriPage({
                   <button
                     type="button"
                     onClick={() => onNavigate('simulator')}
-                    className="inline-flex items-center justify-center min-h-[44px] px-xl py-md rounded-md bg-[#A3E635] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                    className="inline-flex items-center justify-center min-h-[44px] px-xl py-md rounded-md bg-[#A3E635] text-black border-[3px] border-black shadow-[4px_4px_0px_#000] font-headline font-black text-label-lg text-center sm:whitespace-nowrap transition-all duration-state-change hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
                   >
                     <span>Eksplorasi Simulator →</span>
                   </button>
