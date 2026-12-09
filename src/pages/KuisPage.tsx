@@ -205,7 +205,7 @@ export function KuisPage({
         </div>
       </div>
 
-      <main id="kuis" className="flex-1 pt-xl pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
+      <main id="kuis" className="flex-1 pt-xl pb-[calc(7rem+env(safe-area-inset-bottom))] md:py-2xl nb-grid-bg">
         <div className="max-w-4xl mx-auto px-lg md:px-2xl flex flex-col gap-xl">
           {/* 2. Navigator Nomor Soal (1 sampai 10) */}
           <section
@@ -351,7 +351,7 @@ export function KuisPage({
                       type="button"
                       onClick={handleToggleQuestionSpeech}
                       aria-pressed={speakingTarget === 'question'}
-                      className={`shrink-0 inline-flex items-center justify-center gap-xs min-h-[42px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                      className={`self-start sm:self-auto shrink-0 inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
                         speakingTarget === 'question'
                           ? 'bg-[#FB7185] text-black shadow-[2px_2px_0px_#000]'
                           : 'bg-[#FEF08A] text-black shadow-[3px_3px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
@@ -363,7 +363,7 @@ export function KuisPage({
                       <span>{speakingTarget === 'question' ? 'Hentikan Suara' : 'Bacakan Soal'}</span>
                     </button>
                   ) : (
-                    <span className="shrink-0 inline-flex items-center gap-xs px-md py-xs rounded-md bg-black/5 border-2 border-black/40 font-label font-semibold text-label-sm text-black/60 whitespace-nowrap">
+                    <span className="self-start sm:self-auto shrink-0 inline-flex items-center gap-xs px-md py-xs rounded-md bg-black/5 border-2 border-black/40 font-label font-semibold text-label-sm text-black/60 whitespace-nowrap">
                       <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                         volume_off
                       </span>
@@ -440,8 +440,8 @@ export function KuisPage({
               </div>
 
               {/* Tombol Aksi Utama: Periksa Jawaban */}
-              <div className="flex flex-wrap items-center justify-between gap-md pt-sm">
-                <span className="font-label font-semibold text-label-sm text-black/75 text-pretty min-w-0 flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-sm sm:gap-md pt-sm">
+                <span className="font-label font-semibold text-label-sm text-black/80 text-pretty leading-snug min-w-0 sm:flex-1">
                   {currentState.checked
                     ? 'Jawaban soal ini sudah diperiksa dan terkunci.'
                     : currentState.selected !== null
@@ -453,7 +453,7 @@ export function KuisPage({
                   type="button"
                   disabled={currentState.checked || currentState.selected === null}
                   onClick={handleCheckAnswer}
-                  className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
+                  className={`w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-xs min-h-[46px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
                     !currentState.checked && currentState.selected !== null
                       ? 'bg-[#FFEE32] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none'
                       : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
@@ -476,28 +476,23 @@ export function KuisPage({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={NB_QUICK_TRANSITION}
-                    className={`p-lg rounded-lg border-[3px] border-black shadow-[4px_4px_0px_#000] flex flex-col gap-sm ${
+                    className={`p-lg md:p-xl rounded-lg border-[3px] border-black shadow-[4px_4px_0px_#000] flex flex-col gap-md ${
                       currentState.selected === currentQuestion.correct ? 'bg-[#A3E635]' : 'bg-[#FECDD3]'
                     }`}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-sm">
-                      <div className="flex items-start gap-md min-w-0 flex-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                      <div className="flex items-start sm:items-center gap-sm min-w-0">
                         <span
-                          className="material-symbols-outlined material-symbols-filled text-[24px] text-black shrink-0"
+                          className="material-symbols-outlined material-symbols-filled text-[24px] text-black shrink-0 mt-0.5 sm:mt-0"
                           aria-hidden="true"
                         >
                           {currentState.selected === currentQuestion.correct ? 'check_circle' : 'cancel'}
                         </span>
-                        <div className="flex flex-col gap-xs min-w-0">
-                          <h3 className="font-headline font-black text-title-md text-black">
-                            {currentState.selected === currentQuestion.correct
-                              ? 'Benar! Jawaban Anda Tepat'
-                              : 'Belum Tepat — Simak Pembahasan'}
-                          </h3>
-                          <p className="font-body font-semibold text-body-md text-black text-pretty break-words">
-                            {currentQuestion.explanation}
-                          </p>
-                        </div>
+                        <h3 className="font-headline font-black text-title-md text-black text-pretty">
+                          {currentState.selected === currentQuestion.correct
+                            ? 'Benar! Jawaban Anda Tepat'
+                            : 'Belum Tepat — Simak Pembahasan'}
+                        </h3>
                       </div>
 
                       {speechSupported && (
@@ -505,7 +500,7 @@ export function KuisPage({
                           type="button"
                           onClick={handleToggleFeedbackSpeech}
                           aria-pressed={speakingTarget === 'feedback'}
-                          className={`shrink-0 inline-flex items-center justify-center gap-xs min-h-[38px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                          className={`self-start sm:self-auto shrink-0 inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-md border-[2.5px] border-black font-headline font-extrabold text-label-md whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
                             speakingTarget === 'feedback'
                               ? 'bg-[#FFEE32] text-black shadow-[2px_2px_0px_#000]'
                               : 'bg-white text-black shadow-[3px_3px_0px_#000] hover:bg-[#FFF9E6] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
@@ -520,6 +515,10 @@ export function KuisPage({
                         </button>
                       )}
                     </div>
+
+                    <p className="w-full min-w-0 font-body font-semibold text-body-md leading-relaxed text-black text-pretty break-words">
+                      {currentQuestion.explanation}
+                    </p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -528,12 +527,15 @@ export function KuisPage({
             </article>
 
             {/* 5. Navigasi Bawah Kuis */}
-            <nav aria-label="Navigasi soal kuis" className="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+            <nav
+              aria-label="Navigasi soal kuis"
+              className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-sm sm:gap-md pb-xs"
+            >
               <button
                 type="button"
                 disabled={currentIdx <= 0}
                 onClick={() => currentIdx > 0 && onSelectIndex(currentIdx - 1)}
-                className={`inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
+                className={`w-full sm:w-auto inline-flex items-center justify-center gap-xs min-h-[46px] px-md sm:px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
                   currentIdx > 0
                     ? 'bg-white text-black shadow-[4px_4px_0px_#000] hover:bg-[#BAE6FD] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black'
                     : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
@@ -542,36 +544,34 @@ export function KuisPage({
                 <span>← Sebelumnya</span>
               </button>
 
-              <div className="flex flex-wrap items-center justify-end gap-md">
-                <button
-                  type="button"
-                  disabled={currentIdx >= QUIZ_QUESTIONS.length - 1}
-                  onClick={() => currentIdx < QUIZ_QUESTIONS.length - 1 && onSelectIndex(currentIdx + 1)}
-                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
-                    currentIdx < QUIZ_QUESTIONS.length - 1
-                      ? 'bg-[#BAE6FD] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black'
-                      : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
-                  }`}
-                >
-                  <span>Selanjutnya →</span>
-                </button>
+              <button
+                type="button"
+                disabled={currentIdx >= QUIZ_QUESTIONS.length - 1}
+                onClick={() => currentIdx < QUIZ_QUESTIONS.length - 1 && onSelectIndex(currentIdx + 1)}
+                className={`w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-xs min-h-[46px] px-md sm:px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change ${
+                  currentIdx < QUIZ_QUESTIONS.length - 1
+                    ? 'bg-[#BAE6FD] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black'
+                    : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
+                }`}
+              >
+                <span>Selanjutnya →</span>
+              </button>
 
-                <button
-                  type="button"
-                  disabled={!allChecked}
-                  onClick={handleFinish}
-                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                    allChecked
-                      ? 'bg-[#A3E635] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none'
-                      : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    emoji_events
-                  </span>
-                  <span>Selesaikan Kuis</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled={!allChecked}
+                onClick={handleFinish}
+                className={`col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-xs min-h-[46px] px-xl py-sm rounded-md border-[3px] border-black font-headline font-black text-label-lg whitespace-nowrap transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                  allChecked
+                    ? 'bg-[#A3E635] text-black shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none'
+                    : 'bg-white/60 text-black/40 border-black/40 cursor-not-allowed'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  emoji_events
+                </span>
+                <span>Selesaikan Kuis</span>
+              </button>
             </nav>
           </section>
         </div>
