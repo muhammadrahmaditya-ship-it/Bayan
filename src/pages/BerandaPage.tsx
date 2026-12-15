@@ -87,6 +87,47 @@ export function BerandaPage({ onNavigate, onLaunchPreset }: BerandaPageProps) {
                 Gratis dan langsung dapat diakses tanpa perlu registrasi atau login.
               </span>
             </div>
+
+            {/* Compact Doa Sebelum Belajar Card */}
+            <aside
+              aria-label="Doa sebelum belajar"
+              className="bg-[#FFF9E6] border-[3px] border-black rounded-lg shadow-[4px_4px_0px_#000] p-md flex flex-col gap-sm max-w-full"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-xs">
+                <div className="flex items-center gap-xs">
+                  <span
+                    className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#A3E635] border-2 border-black text-black shrink-0"
+                    aria-hidden="true"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">volunteer_activism</span>
+                  </span>
+                  <span className="font-headline font-black text-label-lg text-black">
+                    Doa Sebelum Belajar
+                  </span>
+                </div>
+                <span className="px-sm py-0.5 rounded-full bg-[#FFEE32] border-2 border-black font-label font-extrabold text-label-sm text-black">
+                  QS. Taha [20]: 114
+                </span>
+              </div>
+
+              <div className="bg-white border-2 border-black rounded-md px-md py-sm flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className="font-bold text-[20px] md:text-[22px] leading-[1.8] text-black sm:order-2 sm:text-right shrink-0"
+                >
+                  رَبِّ زِدْنِيْ عِلْمًا
+                </p>
+                <div className="flex flex-col gap-0.5 min-w-0 sm:order-1">
+                  <p className="font-body font-bold italic text-[13px] text-black">
+                    Rabbi zidnī ‘ilmā
+                  </p>
+                  <p className="font-body font-medium text-[13px] text-black/85 text-pretty">
+                    “Ya Tuhanku, tambahkanlah ilmu kepadaku.”
+                  </p>
+                </div>
+              </div>
+            </aside>
           </div>
 
           {/* Right Interactive Hero Visual (2-Set Venn Diagram Preview) */}
