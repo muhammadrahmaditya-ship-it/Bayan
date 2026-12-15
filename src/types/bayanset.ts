@@ -106,6 +106,12 @@ export interface SubmateriItem {
   simulatorLaunch: Partial<SimulatorConfig>;
   islamicTitle: string;
   islamicStory: string;
+  islamicDalil?: {
+    reference: string;
+    arabic: string;
+    translation: string;
+    connection: string;
+  };
   islamicValueTitle: string;
   islamicValueDesc: string;
   islamicSource: string;

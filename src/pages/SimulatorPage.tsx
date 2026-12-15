@@ -1987,6 +1987,15 @@ export function SimulatorPage({
           </>
         }
       >
+        <div className="w-full p-3.5 rounded-lg bg-[#FEF08A] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-2.5 mb-3">
+          <span className="material-symbols-outlined text-[18px] text-black shrink-0 mt-0.5" aria-hidden="true">
+            auto_stories
+          </span>
+          <p className="font-body font-medium text-body-md text-black leading-[1.55] text-pretty min-w-0 flex-1">
+            <strong>Penguatan &amp; Ulasan Konsep:</strong> BayanSet dirancang untuk mengulas kembali konsep inti himpunan secara fleksibel, tidak terikat jumlah pertemuan kelas tertentu.
+          </p>
+        </div>
+
         <ol className="w-full flex flex-col gap-3">
           <li className="w-full p-4 rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-3">
             <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#FFEE32] border-2 border-black font-headline font-black text-label-md shrink-0 mt-0.5">

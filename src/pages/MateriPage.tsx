@@ -227,11 +227,62 @@ export function MateriPage({
                   );
                 })}
               </nav>
+
+              <div className="px-lg py-md bg-[#FFF9E6] border-t-[3px] border-black flex items-start gap-sm">
+                <span className="material-symbols-outlined text-[18px] text-black shrink-0 mt-0.5" aria-hidden="true">
+                  auto_stories
+                </span>
+                <p className="font-body font-medium text-[13px] text-black/85 leading-[1.5] text-pretty">
+                  <strong>Catatan Penguatan &amp; Ulasan:</strong> Materi disusun untuk mengulas kembali konsep inti himpunan secara fleksibel, tidak terikat jumlah pertemuan kelas tertentu.
+                </p>
+              </div>
             </div>
           </aside>
 
           {/* 3. Area Baca Utama Submateri */}
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 flex flex-col gap-xl min-w-0">
+            {/* Doa Sebelum Belajar */}
+            <aside
+              data-gsap-mount
+              aria-label="Doa sebelum belajar"
+              className="bg-[#FFF9E6] border-[3px] border-black rounded-xl shadow-[5px_5px_0px_#000] p-lg md:p-xl flex flex-col gap-sm"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-sm">
+                <div className="flex items-center gap-sm">
+                  <span
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#A3E635] border-2 border-black text-black shrink-0"
+                    aria-hidden="true"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  </span>
+                  <h2 className="font-headline font-black text-title-md text-black">
+                    Doa Sebelum Belajar
+                  </h2>
+                </div>
+                <span className="px-md py-0.5 rounded-full bg-[#FFEE32] border-2 border-black shadow-[2px_2px_0px_#000] font-label font-extrabold text-label-md text-black">
+                  QS. Taha [20]: 114
+                </span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-sm bg-white border-[2.5px] border-black rounded-lg p-md shadow-[3px_3px_0px_#000]">
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className="font-bold text-[22px] md:text-[26px] leading-[1.9] text-black sm:order-2 sm:text-right"
+                >
+                  رَبِّ زِدْنِيْ عِلْمًا
+                </p>
+                <div className="flex flex-col gap-0.5 min-w-0 sm:order-1">
+                  <p className="font-body font-bold italic text-body-md text-black">
+                    Rabbi zidnī ‘ilmā
+                  </p>
+                  <p className="font-body font-medium text-body-md text-black/85 text-pretty">
+                    “Ya Tuhanku, tambahkanlah ilmu kepadaku.” (Kemenag RI)
+                  </p>
+                </div>
+              </div>
+            </aside>
+
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={current.id}
@@ -487,6 +538,38 @@ export function MateriPage({
               <p className="font-body font-semibold text-body-md text-black text-pretty">
                 {current.islamicStory}
               </p>
+
+              {current.islamicDalil && (
+                <div className="p-md md:p-lg rounded-lg bg-white border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-sm min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-xs">
+                    <span className="font-headline font-black text-label-lg text-black flex items-center gap-xs">
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        menu_book
+                      </span>
+                      <span>Dalil Penguat Konsep</span>
+                    </span>
+                    <span className="px-sm py-0.5 rounded-full bg-[#BAE6FD] border-2 border-black font-label font-extrabold text-label-md text-black">
+                      {current.islamicDalil.reference}
+                    </span>
+                  </div>
+
+                  <p
+                    dir="rtl"
+                    lang="ar"
+                    className="font-bold text-[20px] md:text-[22px] leading-[2] text-black text-right"
+                  >
+                    {current.islamicDalil.arabic}
+                  </p>
+
+                  <p className="font-body font-semibold text-body-md text-black text-pretty">
+                    {current.islamicDalil.translation}
+                  </p>
+
+                  <p className="pt-xs border-t-2 border-black font-body font-medium text-[13px] text-black/85 leading-[1.55] text-pretty">
+                    <strong>Keterkaitan Konsep:</strong> {current.islamicDalil.connection}
+                  </p>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-md pt-xs">
                 <div className="p-md rounded-md bg-white border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex items-start gap-sm min-w-0">

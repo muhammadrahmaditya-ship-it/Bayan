@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { SUBMATERI_LIST } from '../data/materiData';
-import type { QuizAttempt } from '../types/bayanset';
+import type { AppPage, QuizAttempt } from '../types/bayanset';
 import { useGsapPageAnimations } from '../utils/gsapAnimations';
 
 interface TentangPageProps {
   completedCount: number;
   quizHistory: QuizAttempt[];
   onClearLocalData: () => void;
+  onNavigate?: (page: AppPage) => void;
 }
 
-export function TentangPage({ completedCount, quizHistory, onClearLocalData }: TentangPageProps) {
+export function TentangPage({ completedCount, quizHistory, onClearLocalData, onNavigate }: TentangPageProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deletedToast, setDeletedToast] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
@@ -88,9 +89,228 @@ export function TentangPage({ completedCount, quizHistory, onClearLocalData }: T
               </ul>
             </article>
           </div>
+
+          {/* Doa Belajar & Memohon Ilmu Bermanfaat */}
+          <aside
+            aria-label="Doa belajar memohon ilmu yang bermanfaat"
+            className="p-lg md:p-xl rounded-lg bg-[#DCFCE7] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-md"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-sm">
+              <div className="flex items-center gap-sm">
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-white border-2 border-black shrink-0">
+                  <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
+                    volunteer_activism
+                  </span>
+                </span>
+                <h2 className="font-headline font-black text-title-lg text-black">
+                  Doa Belajar &amp; Memohon Ilmu Bermanfaat
+                </h2>
+              </div>
+              <span className="px-md py-xs rounded-full bg-white border-2 border-black shadow-[2px_2px_0px_#000] font-headline font-black text-label-sm text-black">
+                HR. Ibnu Majah no. 925
+              </span>
+            </div>
+
+            <div className="p-md md:p-lg rounded-lg bg-white border-[2.5px] border-black shadow-[3px_3px_0px_#000] flex flex-col gap-sm">
+              <p
+                dir="rtl"
+                lang="ar"
+                className="font-bold text-[21px] md:text-[24px] leading-[2] text-black text-right"
+              >
+                اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا
+              </p>
+              <p className="font-body font-bold italic text-body-md text-black">
+                Allāhumma innī as-aluka ‘ilman nāfi‘an, wa rizqan thayyiban, wa ‘amalan mutaqabbalan
+              </p>
+              <p className="font-body font-medium text-body-md text-black/85 text-pretty">
+                “Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik (halal), dan amal yang diterima.” (HR. Ibnu Majah no. 925, dari Ummu Salamah r.a.)
+              </p>
+            </div>
+          </aside>
+
+          {/* Keterangan Penguatan & Ulasan */}
+          <aside
+            aria-label="Keterangan ruang lingkup penguatan dan ulasan"
+            className="p-lg md:p-xl rounded-lg bg-[#FFF9E6] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col gap-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-sm">
+              <div className="flex items-center gap-sm">
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#A3E635] border-2 border-black shrink-0">
+                  <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
+                    auto_stories
+                  </span>
+                </span>
+                <h2 className="font-headline font-black text-title-lg text-black">
+                  Keterangan Penguatan &amp; Ulasan
+                </h2>
+              </div>
+              <span className="px-md py-xs rounded-full bg-[#FFEE32] border-2 border-black shadow-[2px_2px_0px_#000] font-headline font-black text-label-sm text-black">
+                Fleksibel · Bukan Per Pertemuan
+              </span>
+            </div>
+            <p className="font-body font-medium text-body-md text-black/85 leading-[1.65] text-pretty">
+              BayanSet dirancang sebagai media <strong>penguatan dan ulasan</strong> (<em>reinforcement &amp; review</em>), sehingga penyajiannya <strong>tidak terikat pada jumlah pertemuan kelas tertentu</strong>. Seluruh materi di dalamnya disusun ringkas untuk <strong>mengulas kembali konsep-konsep inti himpunan</strong> Kelas VII SMP/MTs—cocok digunakan secara mandiri maupun sebagai pendamping belajar kapan saja.
+            </p>
+          </aside>
         </section>
 
-        {/* 2. Panel Penyimpanan Lokal (LocalStorage) */}
+        {/* 2. Petunjuk Penggunaan BayanSet */}
+        <section
+          data-gsap-card
+          aria-label="Petunjuk penggunaan BayanSet"
+          className="bg-white border-[3px] border-black rounded-xl shadow-[8px_8px_0px_#000] p-xl md:p-2xl flex flex-col gap-xl"
+        >
+          <div className="flex flex-col gap-xs">
+            <div className="flex items-center gap-sm">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#FFEE32] border-2 border-black shrink-0">
+                <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
+                  explore
+                </span>
+              </span>
+              <h2 className="font-headline font-black text-headline-md text-black">
+                Petunjuk Penggunaan BayanSet
+              </h2>
+            </div>
+            <p className="font-body font-medium text-body-md text-black/80 text-pretty max-w-prose">
+              Ikuti alur tiga langkah di bawah ini untuk mengulas konsep inti, bereksperimen secara visual, dan menguji pemahaman Anda sesuai tempo belajar masing-masing.
+            </p>
+          </div>
+
+          <div data-gsap-group className="grid grid-cols-1 md:grid-cols-3 gap-lg">
+            <article
+              data-gsap-item
+              className="p-lg rounded-lg bg-[#FFF9E6] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col justify-between gap-md"
+            >
+              <div className="flex flex-col gap-sm">
+                <div className="flex items-center gap-sm">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FFEE32] border-2 border-black font-headline font-black text-label-lg text-black shrink-0">
+                    1
+                  </span>
+                  <h3 className="font-headline font-black text-title-md text-black">
+                    Ulas Konsep di Materi
+                  </h3>
+                </div>
+                <p className="font-body font-medium text-body-md text-black/85 leading-[1.6] text-pretty">
+                  Buka menu <strong>Materi</strong>, pilih submateri dari <em>Daftar Materi</em> (termasuk himpunan bagian/<em>subset</em>, irisan, dan gabungan), pelajari contoh Diagram Venn, lalu kerjakan <em>Latihan Cek Cepat</em> untuk menandai selesai.
+                </p>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('materi')}
+                  className="inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-md bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-md hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    menu_book
+                  </span>
+                  <span>Buka Menu Materi</span>
+                </button>
+              )}
+            </article>
+
+            <article
+              data-gsap-item
+              className="p-lg rounded-lg bg-[#BAE6FD] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col justify-between gap-md"
+            >
+              <div className="flex flex-col gap-sm">
+                <div className="flex items-center gap-sm">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border-2 border-black font-headline font-black text-label-lg text-black shrink-0">
+                    2
+                  </span>
+                  <h3 className="font-headline font-black text-title-md text-black">
+                    Eksperimen di Simulator
+                  </h3>
+                </div>
+                <p className="font-body font-medium text-body-md text-black/85 leading-[1.6] text-pretty">
+                  Gunakan <strong>Simulator</strong> untuk mencoba <strong>2 atau 3 himpunan</strong> lewat <em>Mode Anggota</em> atau <em>Kardinalitas</em>. Amati hubungan saling lepas, beririsan, sama, hingga <em>subset</em>, lalu klik wilayah diagram untuk info instan.
+                </p>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('simulator')}
+                  className="inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-md bg-white text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-md hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    hub
+                  </span>
+                  <span>Buka Simulator</span>
+                </button>
+              )}
+            </article>
+
+            <article
+              data-gsap-item
+              className="p-lg rounded-lg bg-[#DCFCE7] border-[3px] border-black shadow-[5px_5px_0px_#000] flex flex-col justify-between gap-md"
+            >
+              <div className="flex flex-col gap-sm">
+                <div className="flex items-center gap-sm">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#A3E635] border-2 border-black font-headline font-black text-label-lg text-black shrink-0">
+                    3
+                  </span>
+                  <h3 className="font-headline font-black text-title-md text-black">
+                    Uji Pemahaman di Kuis
+                  </h3>
+                </div>
+                <p className="font-body font-medium text-body-md text-black/85 leading-[1.6] text-pretty">
+                  Kerjakan 10 soal latihan pada menu <strong>Kuis</strong> tanpa batas waktu. Gunakan tombol <em>Bacakan Soal</em> atau <em>Pembahasan</em> untuk narasi suara Bahasa Indonesia, lalu tinjau ulasan hasil akhir Anda.
+                </p>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('kuis')}
+                  className="inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded-md bg-[#A3E635] text-black border-[2.5px] border-black shadow-[3px_3px_0px_#000] font-headline font-black text-label-md hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    quiz
+                  </span>
+                  <span>Mulai Kuis</span>
+                </button>
+              )}
+            </article>
+          </div>
+
+          {/* Tips Navigasi Desktop & Seluler */}
+          <div className="p-lg rounded-lg bg-[#FFF9E6] border-[2.5px] border-black shadow-[4px_4px_0px_#000] flex flex-col gap-md">
+            <div className="flex items-center gap-sm">
+              <span className="material-symbols-outlined text-[20px] text-black" aria-hidden="true">
+                devices
+              </span>
+              <h3 className="font-headline font-black text-title-md text-black">
+                Tips Navigasi Desktop &amp; Seluler
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
+              <div className="p-md rounded-md bg-white border-2 border-black flex flex-col gap-xs">
+                <span className="font-headline font-black text-label-md text-black">
+                  Bilah Navigasi Responsif
+                </span>
+                <p className="font-body font-medium text-[13px] text-black/85 leading-[1.55]">
+                  Di desktop/tablet, gunakan bilah <strong>Floating Pill</strong> di atas layar. Di ponsel, pindah halaman dengan cepat lewat <strong>Bottom Tab Bar</strong> di bagian bawah layar.
+                </p>
+              </div>
+              <div className="p-md rounded-md bg-white border-2 border-black flex flex-col gap-xs">
+                <span className="font-headline font-black text-label-md text-black">
+                  Tema, Suara &amp; Getar
+                </span>
+                <p className="font-body font-medium text-[13px] text-black/85 leading-[1.55]">
+                  Ganti <strong>Mode Terang/Gelap</strong> melalui bilah atas, serta atur efek suara (<em>sound</em>) dan getar (<em>haptics</em>) di Simulator atau Kuis sesuai kenyamanan Anda.
+                </p>
+              </div>
+              <div className="p-md rounded-md bg-white border-2 border-black flex flex-col gap-xs">
+                <span className="font-headline font-black text-label-md text-black">
+                  Belajar Bebas Tanpa Login
+                </span>
+                <p className="font-body font-medium text-[13px] text-black/85 leading-[1.55]">
+                  Mulai dari topik mana pun yang ingin diulas tanpa perlu akun atau jadwal pertemuan tetap—progres tersimpan otomatis di browser perangkat Anda.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Panel Penyimpanan Lokal (LocalStorage) */}
         <section
           data-gsap-card
           aria-label="Pengaturan penyimpanan lokal"

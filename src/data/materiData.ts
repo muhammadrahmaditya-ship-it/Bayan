@@ -47,10 +47,18 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Dalam rukun Islam dan fiqih ibadah, batasan antara ibadah wajib dan sunnah ditetapkan secara jelas agar umat Islam memiliki kepastian dalam beramal. Ketepatan membedakan anggota himpunan mencerminkan kejelasan hukum dan ketertiban berpikir.',
+    islamicDalil: {
+      reference: 'QS. Al-Hujurat [49]: 13',
+      arabic: 'وَجَعَلْنٰكُمْ شُعُوْبًا وَّقَبَاۤىِٕلَ لِتَعَارَفُوْا ۚ',
+      translation:
+        '“Dan Kami menjadikan kamu berbangsa-bangsa dan bersuku-suku agar kamu saling mengenal.” (QS. Al-Hujurat [49]: 13, Kemenag RI)',
+      connection:
+        'Pengelompokan yang memiliki batasan jelas memudahkan kita mengenali anggota setiap golongan (∈) dan membedakannya dari yang bukan anggota (∉) secara objektif.',
+    },
     islamicValueTitle: 'Nilai Kejelasan & Objektivitas',
     islamicValueDesc:
       'Menilai sesuatu secara objektif sesuai kriteria yang jelas melatih sikap adil dan tidak berprasangka.',
-    islamicSource: 'HR. Bukhari & Muslim tentang Rukun Islam; Kurikulum Merdeka Matematika Kelas VII.',
+    islamicSource: 'QS. Al-Hujurat [49]: 13; HR. Bukhari no. 8 & Muslim no. 16 tentang Rukun Islam.',
     quickCheck: [
       {
         id: 'm1-q1',
@@ -123,6 +131,14 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Dalam menyusun daftar nama penerima bantuan atau jadwal piket kebersihan masjid, setiap nama dicatat satu kali agar data rapi dan ringkas. Aturan tidak menggandakan anggota dalam himpunan sejalan dengan ketelitian pencatatan.',
+    islamicDalil: {
+      reference: 'QS. Al-Baqarah [2]: 282',
+      arabic: 'فَاكْتُبُوْهُۗ وَلْيَكْتُبْ بَّيْنَكُمْ كَاتِبٌۢ بِالْعَدْلِۖ',
+      translation:
+        '“Hendaklah kamu menuliskannya. Dan hendaklah seorang penulis di antara kamu menuliskannya dengan benar.” (QS. Al-Baqarah [2]: 282, Kemenag RI)',
+      connection:
+        'Pencatatan yang tertib, adil, dan bebas kekeliruan sejalan dengan penulisan himpunan—jelas syarat keanggotaannya serta tidak menggandakan anggota yang sama.',
+    },
     islamicValueTitle: 'Nilai Ketertiban & Ketelitian',
     islamicValueDesc:
       'Menuliskan notasi himpunan secara tepat dan ringkas membiasakan kerapian dalam menyampaikan informasi.',
@@ -199,6 +215,14 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Dalam kajian zakat fitrah, masyarakat satu kampung adalah Himpunan Semesta (S). Di dalamnya ada kelompok muzakki (A) dan mustahik (B). Pada ketentuan zakat fitrah di satu waktu yang sama, tidak ada orang yang sekaligus wajib memberi dan berhak menerima, sehingga keduanya saling lepas.',
+    islamicDalil: {
+      reference: 'QS. At-Taubah [9]: 60',
+      arabic: 'اِنَّمَا الصَّدَقٰتُ لِلْفُقَرَآءِ وَا لْمَسٰكِيْنِ ... فَرِيْضَةً مِّنَ اللّٰهِ ۗ',
+      translation:
+        '“Sesungguhnya zakat itu hanyalah untuk orang-orang fakir, orang miskin... sebagai kewajiban dari Allah.” (QS. At-Taubah [9]: 60, Kemenag RI)',
+      connection:
+        'Dalam semesta masyarakat (S), delapan golongan penerima zakat (asnaf) ditetapkan tegas; pihak di luar kriteria asnaf tidak masuk himpunan mustahik (irisannya ∅).',
+    },
     islamicValueTitle: 'Nilai Keadilan & Kepedulian',
     islamicValueDesc:
       'Memahami pembagian himpunan membantu menyalurkan amanah zakat secara tepat sasaran kepada yang berhak.',
@@ -303,6 +327,14 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Dalam kepengurusan rohis atau majelis taklim, seluruh anggota tim inti adzan (A) juga tergabung dalam tim hadrah (B), sehingga A ⊂ B. Meski memiliki peran lebih khusus, mereka tetap menjadi bagian utuh dari keluarga besar santri (S).',
+    islamicDalil: {
+      reference: 'QS. Ali ‘Imran [3]: 103',
+      arabic: 'وَاَعْتَصِمُوْا بِحَبْلِ اللّٰهِ جَمِيْعًا وَّلَا تَفَرَّقُوْا',
+      translation:
+        '“Dan berpegangteguhlah kamu semuanya pada tali (agama) Allah, dan janganlah kamu bercerai berai.” (QS. Ali ‘Imran [3]: 103, Kemenag RI)',
+      connection:
+        'Sebagaimana himpunan bagian sejati (A ⊂ B) yang termuat utuh di dalam himpunan induknya, kelompok tugas yang lebih khusus tetap menyatu dalam persatuan yang lebih luas.',
+    },
     islamicValueTitle: 'Nilai Keterikatan & Kebersamaan',
     islamicValueDesc:
       'Memahami relasi himpunan bagian mengajarkan bahwa kelompok kecil yang khusus tetap harmonis menjadi bagian dari kesatuan umat yang lebih luas.',
@@ -379,6 +411,14 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Dalam kegiatan bakti sosial madrasah, kelompok santri yang bertugas mengumpulkan infak (A) dan kelompok santri yang menyalurkan paket sembako (B) bergabung dalam satu tim panitia (A ∪ B). Jika ada santri yang bertugas di kedua bagian, ia tetap dihitung sebagai satu pribadi yang aktif berkontribusi.',
+    islamicDalil: {
+      reference: 'QS. Al-Ma’idah [5]: 2',
+      arabic: 'وَتَعَاوَنُوْا عَلَى الْبِرِّ وَالتَّقْوٰىۖ وَلَا تَعَاوَنُوْا عَلَى الْاِثْمِ وَالْعُدْوَانِ',
+      translation:
+        '“Dan tolong-menolonglah kamu dalam (mengerjakan) kebajikan dan takwa, dan jangan tolong-menolong dalam berbuat dosa dan permusuhan.” (QS. Al-Ma’idah [5]: 2, Kemenag RI)',
+      connection:
+        'Operasi gabungan (A ∪ B) memadukan seluruh anggota dari dua kelompok berbeda ke dalam satu barisan kolaborasi kebaikan tanpa menghitung orang yang sama dua kali.',
+    },
     islamicValueTitle: 'Nilai Amanah & Teliti',
     islamicValueDesc:
       'Mencatat anggota gabungan tanpa menggandakan nama melatih ketelitian dan kejujuran data.',
@@ -459,10 +499,18 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Santri yang mengikuti program Tilawah sekaligus Tahfiz memiliki komitmen ganda dalam menjaga keindahan bacaan dan hafalan Al-Qur’an. Irisan menunjukkan titik temu dua kebaikan yang saling menguatkan.',
+    islamicDalil: {
+      reference: 'HR. Bukhari no. 5027',
+      arabic: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+      translation:
+        '“Sebaik-baik orang di antara kalian adalah yang mempelajari Al-Qur’an dan mengajarkannya.” (HR. Bukhari no. 5027, dari ‘Utsman bin ‘Affan r.a.)',
+      connection:
+        'Kata penghubung “dan” menggambarkan irisan (A ∩ B): keutamaan utama lahir pada titik temu dua himpunan—yakni tekun belajar sekaligus berbagi ilmu.',
+    },
     islamicValueTitle: 'Nilai Istiqamah & Sinergi',
     islamicValueDesc:
       'Menemukan irisan berarti mengenali kesamaan tujuan untuk memperkuat kolaborasi dalam kebaikan.',
-    islamicSource: 'Hadits keutamaan mempelajari dan mengajarkan Al-Qur’an (HR. Bukhari).',
+    islamicSource: 'HR. Bukhari no. 5027 tentang keutamaan mempelajari dan mengajarkan Al-Qur’an.',
     quickCheck: [
       {
         id: 'm5-q1',
@@ -535,10 +583,18 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Saat pembina madrasah ingin menjadwalkan pelatihan khusus bagi santri yang baru ikut Tilawah dan belum ikut Tahfiz, data yang dicari adalah A − B. Pengelompokan ini membantu pembinaan sesuai kebutuhan masing-masing santri.',
+    islamicDalil: {
+      reference: 'QS. Al-Baqarah [2]: 286',
+      arabic: 'لَا يُكَلِّفُ اللّٰهُ نَفْسًا اِلَّا وُسْعَهَا',
+      translation:
+        '“Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.” (QS. Al-Baqarah [2]: 286, Kemenag RI)',
+      connection:
+        'Menentukan selisih (A − B) membantu pembina mengenali santri yang hanya berada di kelompok A agar pembinaan disusun bertahap dan proporsional sesuai kapasitas.',
+    },
     islamicValueTitle: 'Nilai Proporsional & Tepat Sasaran',
     islamicValueDesc:
       'Menempatkan program pembinaan sesuai kebutuhan peserta didik mencerminkan sikap bijaksana.',
-    islamicSource: 'Prinsip pendidikan bertahap dalam Islam; Kurikulum Merdeka Matematika Kelas VII.',
+    islamicSource: 'QS. Al-Baqarah [2]: 286; Kurikulum Merdeka Matematika Kelas VII.',
     quickCheck: [
       {
         id: 'm6-q1',
@@ -611,10 +667,18 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Jika Himpunan Semesta (S) adalah seluruh waktu shalat wajib, maka selain shalat 4 rakaat (Aᶜ) terdapat Subuh dan Magrib yang memiliki jumlah rakaat berbeda. Mengenal komplemen melatih kita melihat gambaran utuh, bukan hanya satu sisi.',
+    islamicDalil: {
+      reference: 'QS. Az-Zariyat [51]: 49',
+      arabic: 'وَمِنْ كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ لَعَلَّكُمْ تَذَكَّرُوْنَ',
+      translation:
+        '“Segala sesuatu Kami ciptakan berpasang-pasangan agar kamu mengingat (kebesaran Allah).” (QS. Az-Zariyat [51]: 49, Kemenag RI)',
+      connection:
+        'Dalam semesta S, himpunan A dan komplemennya (Aᶜ) saling melengkapi menjadi pasangan utuh: setiap elemen S pasti termasuk A atau Aᶜ sehingga n(A) + n(Aᶜ) = n(S).',
+    },
     islamicValueTitle: 'Nilai Keseimbangan & Wawasan Utuh',
     islamicValueDesc:
       'Memperhatikan apa yang berada di luar himpunan melatih kita untuk tidak mengabaikan bagian lain dari semesta masalah.',
-    islamicSource: 'Fiqih Shalat Lima Waktu; Kurikulum Merdeka Matematika Kelas VII.',
+    islamicSource: 'QS. Az-Zariyat [51]: 49; Fiqih Shalat Lima Waktu.',
     quickCheck: [
       {
         id: 'm7-q1',
@@ -689,10 +753,18 @@ export const SUBMATERI_LIST: SubmateriItem[] = [
     islamicTitle: 'Konteks & Nilai Islam',
     islamicStory:
       'Panitia penyaluran zakat fitrah di satu RW mencatat 40 kepala keluarga (n(S) = 40). Sebanyak 22 keluarga merupakan muzakki dan 14 keluarga merupakan mustahik, serta tidak ada irisan antara keduanya (n(A ∩ B) = 0). Dengan himpunan, panitia langsung tahu ada 4 keluarga yang berstatus netral.',
+    islamicDalil: {
+      reference: 'QS. Ar-Rahman [55]: 9',
+      arabic: 'وَاَقِيْمُوا الْوَزْنَ بِالْقِسْطِ وَلَا تُخْسِرُوا الْمِيْزَانَ',
+      translation:
+        '“Dan tegakkanlah timbangan itu dengan adil dan janganlah kamu mengurangi neraca itu.” (QS. Ar-Rahman [55]: 9, Kemenag RI)',
+      connection:
+        'Rumus inklusi-eksklusi n(A ∪ B) = n(A) + n(B) − n(A ∩ B) menjaga neraca perhitungan tetap tepat: tidak ada anggota yang dihitung ganda maupun terlewat.',
+    },
     islamicValueTitle: 'Nilai Akuntabilitas & Kejujuran',
     islamicValueDesc:
       'Menghitung kardinalitas secara cermat menjaga agar amanah umat tercatat tepat tanpa selisih.',
-    islamicSource: 'Manajemen Zakat Produktif; Kurikulum Merdeka Matematika Kelas VII.',
+    islamicSource: 'QS. Ar-Rahman [55]: 9 tentang ketepatan neraca; Kurikulum Merdeka Matematika Kelas VII.',
     quickCheck: [
       {
         id: 'm8-q1',

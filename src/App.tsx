@@ -322,6 +322,7 @@ export default function App() {
           completedCount={progress.completedSubmateriIds.length}
           quizHistory={quizHistory}
           onClearLocalData={handleClearLocalData}
+          onNavigate={navigateTo}
         />
       )}
 
