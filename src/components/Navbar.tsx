@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import type { AppPage } from '../types/bayanset';
 import { NB_EASE } from '../utils/motionPresets';
 import type { ThemeMode } from '../utils/storage';
@@ -20,191 +20,163 @@ const NAV_ITEMS: { id: Exclude<AppPage, 'hasil-kuis'>; label: string; icon: stri
 ];
 
 export function Navbar({ currentPage, onNavigate, theme, onToggleTheme }: NavbarProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [isTappedOpen, setIsTappedOpen] = useState(false);
+  const pillRef = useRef<HTMLDivElement>(null);
 
   const activeNavId = currentPage === 'hasil-kuis' ? 'kuis' : currentPage;
   const isDark = theme === 'dark';
-  const isCompact = isScrolled && !isHovered && !isFocused && !mobileMenuOpen;
+  const isCompact = isScrolled && !isHovered && !isFocused && !isTappedOpen;
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 36);
+      const y = window.scrollY;
+      setIsScrolled((prev) => (prev ? y > 24 : y > 48));
+      if (y <= 24) {
+        setIsTappedOpen(false);
+      }
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Collapse tapped expansion when tapping outside or scrolling while expanded
   useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
+    if (!isTappedOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (pillRef.current && !pillRef.current.contains(e.target as Node)) {
+        setIsTappedOpen(false);
+      }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+    const handleScrollClose = () => {
+      if (window.scrollY > 48) {
+        setIsTappedOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('scroll', handleScrollClose, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('scroll', handleScrollClose);
+    };
+  }, [isTappedOpen]);
+
+  const handleBrandClick = () => {
+    if (isCompact) {
+      setIsTappedOpen(true);
+      return;
+    }
+    setIsTappedOpen(false);
+    onNavigate('beranda');
+  };
 
   const handleNavClick = (page: AppPage) => {
-    setMobileMenuOpen(false);
+    setIsTappedOpen(false);
     onNavigate(page);
   };
 
   return (
-    <header className="sticky top-0 z-40 h-[72px] md:h-[82px] px-sm sm:px-lg md:px-2xl flex items-center justify-center pointer-events-none">
+    <header className="sticky top-0 z-40 h-[60px] md:h-[82px] px-sm sm:px-lg md:px-2xl flex items-center justify-center pointer-events-none">
       <div className="relative w-full max-w-7xl flex justify-center">
         <motion.div
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
+          ref={pillRef}
+          layout
+          style={{ borderRadius: 9999 }}
+          onPointerEnter={(e) => {
+            if (e.pointerType === 'mouse') setIsHovered(true);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === 'mouse') setIsHovered(false);
+          }}
           onFocusCapture={() => setIsFocused(true)}
           onBlurCapture={() => setIsFocused(false)}
           initial={false}
           animate={{
             y: isScrolled ? 2 : 0,
           }}
-          transition={{ duration: 0.2, ease: NB_EASE }}
-          className={`pointer-events-auto flex items-center justify-between rounded-full bg-white border-[3px] border-black transition-[max-width,padding,gap,box-shadow] duration-200 ease-out ${
+          transition={{
+            y: { duration: 0.2, ease: NB_EASE },
+            layout: { duration: 0.24, ease: NB_EASE },
+          }}
+          className={`pointer-events-auto flex items-center bg-white border-[3px] border-black ${
             isCompact
-              ? 'w-full max-w-[460px] md:max-w-[760px] px-sm sm:px-md py-1.5 gap-sm shadow-[4px_4px_0px_#000]'
-              : 'w-full max-w-7xl px-md sm:px-lg py-2 gap-md md:gap-lg shadow-[5px_5px_0px_#000]'
+              ? 'w-fit justify-center px-3.5 py-1.5 shadow-[4px_4px_0px_#000]'
+              : 'w-full max-w-7xl justify-between px-3 sm:px-md md:px-lg py-1 md:py-2 gap-sm md:gap-md shadow-[5px_5px_0px_#000]'
           }`}
         >
           {/* Brand Logo & Name */}
-          <button
+          <motion.button
+            layout="position"
             type="button"
-            onClick={() => handleNavClick('beranda')}
-            className="inline-flex items-center gap-sm sm:gap-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-full pr-xs shrink-0 group"
+            onClick={handleBrandClick}
+            aria-label={isCompact ? 'Perluas bilah navigasi BayanSet' : 'BayanSet — Kembali ke Beranda'}
+            className={`inline-flex items-center gap-2 sm:gap-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-full shrink-0 group ${
+              isCompact ? 'px-0.5' : 'pr-xs'
+            }`}
           >
             <span
-              className={`inline-flex items-center justify-center rounded-full bg-[#FFEE32] border-[2.5px] border-black shadow-[2px_2px_0px_#000] transition-all duration-state-change group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:translate-y-0.5 shrink-0 ${
-                isCompact ? 'w-9 h-9' : 'w-10 h-10'
+              className={`inline-flex items-center justify-center rounded-full bg-[#FFEE32] border-[2.5px] border-black shadow-[2px_2px_0px_#000] transition-transform duration-state-change group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:translate-y-0.5 shrink-0 ${
+                isCompact ? 'w-7 h-7 md:w-8 md:h-8' : 'w-8 h-8 md:w-10 md:h-10'
               }`}
               aria-hidden="true"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg
+                className={isCompact ? 'w-[16px] h-[16px] md:w-[17px] md:h-[17px]' : 'w-[16px] h-[16px] md:w-[20px] md:h-[20px]'}
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
                 <circle cx="9.5" cy="12" r="6" fill="#60A5FA" fillOpacity="0.75" stroke="#000000" strokeWidth="2" />
                 <circle cx="14.5" cy="12" r="6" fill="#F472B6" fillOpacity="0.7" stroke="#000000" strokeWidth="2" />
               </svg>
             </span>
             <span className="flex flex-col">
               <span
-                className={`font-display font-black tracking-tight text-black leading-tight whitespace-nowrap transition-all duration-200 ${
-                  isCompact ? 'text-[17px] md:text-[18px]' : 'text-[18px] md:text-[20px]'
+                className={`font-display font-black tracking-tight text-black leading-tight whitespace-nowrap ${
+                  isCompact ? 'text-[15px] md:text-[16px]' : 'text-[16px] md:text-[20px]'
                 }`}
               >
                 BayanSet
               </span>
-              <span
-                className={`font-label text-label-sm font-bold text-black/80 whitespace-nowrap overflow-hidden transition-all duration-200 ${
-                  isCompact ? 'hidden' : 'hidden lg:inline'
-                }`}
-              >
-                Himpunan Terintegrasi Islam
-              </span>
+              {!isCompact && (
+                <span className="hidden lg:inline font-label text-label-sm font-bold text-black/80 whitespace-nowrap">
+                  Himpunan Terintegrasi Islam
+                </span>
+              )}
             </span>
-          </button>
+          </motion.button>
 
-          {/* Desktop Navigation Pills */}
-          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-xs lg:gap-sm">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeNavId === item.id;
-              return (
-                <motion.button
-                  key={item.id}
-                  type="button"
-                  whileTap={{ x: 1.5, y: 1.5 }}
-                  transition={{ duration: 0.08 }}
-                  onClick={() => handleNavClick(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-full border-[2.5px] font-headline font-extrabold whitespace-nowrap shrink-0 transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                    isCompact ? 'px-md py-1.5 text-label-md' : 'px-lg py-1.5 text-label-lg'
-                  } ${
-                    isActive
-                      ? 'bg-[#FFEE32] text-black border-black shadow-[2px_2px_0px_#000]'
-                      : 'bg-transparent text-black border-transparent hover:bg-[#A3E635] hover:border-black hover:shadow-[2px_2px_0px_#000]'
-                  }`}
-                >
-                  <span
-                    className={`material-symbols-outlined text-[16px] shrink-0 ${
-                      isActive ? 'material-symbols-filled' : ''
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {item.icon}
-                  </span>
-                  <span>{item.label}</span>
-                </motion.button>
-              );
-            })}
-          </nav>
-
-          {/* Mobile Actions: Theme Toggle + Menu */}
-          <div className="md:hidden flex items-center gap-xs sm:gap-sm">
-            <motion.button
-              type="button"
-              whileTap={{ x: 1.5, y: 1.5 }}
-              transition={{ duration: 0.08 }}
-              onClick={onToggleTheme}
-              aria-pressed={isDark}
-              aria-label={isDark ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'}
-              className={`theme-toggle-btn inline-flex items-center justify-center gap-1 min-w-[44px] h-[44px] px-2.5 rounded-full border-[2.5px] border-black font-headline font-black text-label-sm shadow-[2px_2px_0px_#000] active:shadow-none transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                isDark ? 'bg-[#FFEE32] text-black' : 'bg-[#141416] text-[#FFEE32]'
-              }`}
+          {/* Expanded Controls: Desktop Navigation Pills + Theme Toggle */}
+          {!isCompact && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.18, delay: 0.05, ease: NB_EASE }}
+              className="flex items-center gap-xs md:gap-sm lg:gap-md shrink-0"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                {isDark ? 'light_mode' : 'dark_mode'}
-              </span>
-              <span className="hidden sm:inline">{isDark ? 'Terang' : 'Gelap'}</span>
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileTap={{ x: 1.5, y: 1.5 }}
-              transition={{ duration: 0.08 }}
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-menu"
-              aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              className="inline-flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#FFEE32] text-black border-[2.5px] border-black shadow-[2px_2px_0px_#000] active:shadow-none transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                {mobileMenuOpen ? 'close' : 'menu'}
-              </span>
-            </motion.button>
-          </div>
-        </motion.div>
-
-        {/* Floating Mobile Dropdown Drawer */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.nav
-              id="mobile-menu"
-              aria-label="Navigasi seluler"
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.98 }}
-              transition={{ duration: 0.16, ease: NB_EASE }}
-              className="md:hidden pointer-events-auto absolute top-full mt-2 inset-x-0 mx-auto max-w-[460px] rounded-2xl border-[3px] border-black bg-[#FFFDF5] p-md shadow-[5px_5px_0px_#000]"
-            >
-              <div className="flex flex-col gap-xs">
+              {/* Desktop Navigation Pills */}
+              <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-xs lg:gap-sm">
                 {NAV_ITEMS.map((item) => {
                   const isActive = activeNavId === item.id;
                   return (
-                    <button
+                    <motion.button
                       key={item.id}
                       type="button"
+                      whileTap={{ x: 1.5, y: 1.5 }}
+                      transition={{ duration: 0.08 }}
                       onClick={() => handleNavClick(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`min-h-[44px] px-lg py-sm rounded-full border-[2.5px] font-headline font-extrabold text-label-lg flex items-center gap-sm text-left transition-all duration-state-change ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border-[2.5px] font-headline font-extrabold whitespace-nowrap shrink-0 px-3 lg:px-lg py-1.5 text-label-md lg:text-label-lg transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
                         isActive
                           ? 'bg-[#FFEE32] text-black border-black shadow-[2px_2px_0px_#000]'
-                          : 'bg-white text-black border-black/40 hover:border-black hover:bg-[#A3E635] shadow-[2px_2px_0px_#000]'
+                          : 'bg-transparent text-black border-transparent hover:bg-[#A3E635] hover:border-black hover:shadow-[2px_2px_0px_#000]'
                       }`}
                     >
                       <span
-                        className={`material-symbols-outlined text-[18px] ${
+                        className={`material-symbols-outlined text-[16px] shrink-0 ${
                           isActive ? 'material-symbols-filled' : ''
                         }`}
                         aria-hidden="true"
@@ -212,13 +184,32 @@ export function Navbar({ currentPage, onNavigate, theme, onToggleTheme }: Navbar
                         {item.icon}
                       </span>
                       <span>{item.label}</span>
-                    </button>
+                    </motion.button>
                   );
                 })}
-              </div>
-            </motion.nav>
+              </nav>
+
+              {/* Theme Toggle (Mobile & Desktop in Expanded State) */}
+              <motion.button
+                type="button"
+                whileTap={{ x: 1.5, y: 1.5 }}
+                transition={{ duration: 0.08 }}
+                onClick={onToggleTheme}
+                aria-pressed={isDark}
+                aria-label={isDark ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'}
+                title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+                className={`theme-toggle-btn inline-flex items-center justify-center gap-1 min-w-[40px] h-[36px] md:h-[38px] px-2.5 rounded-full border-[2.5px] border-black font-headline font-black text-label-sm shadow-[2px_2px_0px_#000] active:shadow-none transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                  isDark ? 'bg-[#FFEE32] text-black' : 'bg-[#141416] text-[#FFEE32]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                  {isDark ? 'light_mode' : 'dark_mode'}
+                </span>
+                <span className="hidden sm:inline md:hidden xl:inline">{isDark ? 'Terang' : 'Gelap'}</span>
+              </motion.button>
+            </motion.div>
           )}
-        </AnimatePresence>
+        </motion.div>
       </div>
     </header>
   );
